@@ -31,10 +31,10 @@ CACHE = P("ghcn_cache")
 GHCN = "https://www.ncei.noaa.gov/pub/data/ghcn/daily"
 
 
-def parquet_yaz(df, yol):
-    """pyarrow gerektirmeden DuckDB ile Parquet yazar."""
+def parquet_yaz(df, yol, anahtar):
+    """pyarrow gerektirmeden DuckDB ile, anahtar sutunlara gore sirali Parquet yazar."""
     duckdb.register("_df", df)
-    duckdb.sql(f"COPY _df TO '{yol.replace(chr(92), '/')}' (FORMAT PARQUET)")
+    duckdb.sql(f"COPY (SELECT * FROM _df ORDER BY {anahtar}) TO '{yol.replace(chr(92), '/')}' (FORMAT PARQUET)")
     duckdb.unregister("_df")
 
 
@@ -86,7 +86,7 @@ def main():
     g = duckdb.sql(f"""SELECT istasyon, ANY_VALUE(plaj) plaj, ANY_VALUE(ilce) ilce,
         ANY_VALUE(lat) lat, ANY_VALUE(lon) lon, COUNT(*) n, COUNT(DISTINCT year(tarih)) yil,
         MIN(tarih) ilk, MAX(tarih) son
-        FROM '{P('veri', 'ent_gun.parquet')}' GROUP BY 1""").df()
+        FROM '{P('veri', 'ent_gun.parquet')}' GROUP BY 1 ORDER BY 1""").df()
     g = g[(g.n >= MIN_OLCUM) & (g.yil >= MIN_YIL)].reset_index(drop=True)
     koordinatsiz = int(g.lat.isna().sum())
     g = g.dropna(subset=["lat"]).reset_index(drop=True)
@@ -142,8 +142,8 @@ def main():
             uzun.append(dict(istasyon=r.istasyon, sira=sira, gid=gid, tip=gid[:3], km=d,
                              kapsamA=float(np.isfinite(seri[gid][ti]).mean()),
                              kapsamB=float(np.isfinite(seri[gid][di]).mean())))
-    parquet_yaz(pd.DataFrame(uzun), P("veri", "yagis_adaylar.parquet"))
-    parquet_yaz(tani, P("veri", "yagis_istasyon_tani.parquet"))
+    parquet_yaz(pd.DataFrame(uzun), P("veri", "yagis_adaylar.parquet"), "istasyon, sira")
+    parquet_yaz(tani, P("veri", "yagis_istasyon_tani.parquet"), "istasyon")
 
     for MK in KM_LIST:
         for KP in KAPSAM_LIST:
@@ -193,9 +193,9 @@ def main():
                          ana_kaynak=ks.mode().iloc[0] if len(ks) else None,
                          ana_kaynak_pay=float(ks.value_counts(normalize=True).iloc[0]) if len(ks) else 0,
                          ort_km=float(np.nanmean(mesafe)) if np.isfinite(mesafe).any() else np.nan))
-    parquet_yaz(pd.concat(parcalar), P("veri", "yagis_gunluk.parquet"))
+    parquet_yaz(pd.concat(parcalar), P("veri", "yagis_gunluk.parquet"), "istasyon, tarih")
     oz = pd.DataFrame(ozet)
-    parquet_yaz(oz, P("veri", "yagis_eslesme.parquet"))
+    parquet_yaz(oz, P("veri", "yagis_eslesme.parquet"), "istasyon")
     print(f"\nsecim {a.secim} {MK} km {KP}: eslesen {len(oz)} | farkli NOAA ana kaynak: {oz.ana_kaynak.nunique()}")
     print(oz[["n_kaynak", "ana_kaynak_pay", "ort_km"]].describe().round(2).to_string())
 

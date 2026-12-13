@@ -22,3 +22,19 @@ Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Son bulgul
 - Eşikleri ve varsayılan ayarları `betikler/ayarlar.py` içinde tut, betiklere sabit sayı yazma.
 - Aşım tanımı: Enterococcus > `ENT_SINIR` (104). `ENT_SINIR_DUYARLILIK` (110) yalnızca duyarlılık analizi içindir.
 - Dosya yollarını proje köküne (`KOK`) göre kur.
+
+## Tekrar üretilebilirlik
+- Rastgelelik kullanan her hesapta tohumu `betikler/ayarlar.py` içinden oku.
+- Ara tabloları kaydetmeden önce anahtar sütunlara göre (istasyon, tarih, olay_id) sırala. Satır sırası bootstrap sonucunu değiştirir.
+
+## Kod yazım kuralları
+Bu bir öğrenci projesi; kod derste anlatılabilmeli. Kısa veya zekice değil, anlaşılır ve sade yaz.
+- Her betiğin başında kısa bir açıklama olsun: ne yapıyor, hangi dosyaları okuyor, hangilerini üretiyor, nasıl çalıştırılıyor.
+- Kodu küçük fonksiyonlara böl. Her fonksiyon tek bir iş yapsın ve kısa bir docstring'i olsun.
+- Değişken ve fonksiyon adları anlamlı, Türkçe ve mevcut betiklerle tutarlı olsun (ör. `kuru_referans`, `olay_sonrasi_gun`). Döngü sayaçları dışında tek harfli ad kullanma.
+- Yorumlar kodun "ne" yaptığını değil, "neden" öyle yapıldığını açıklasın. Örnek: `# Sansürlü '<' değerleri asla aşım sayılmaz, çünkü gerçek değer sınırın altında.`
+- İç içe geçmiş uzun tek satırlık ifade, gereksiz sınıf ve gereksiz soyutlama kullanma. Uzun pandas zincirlerini ara değişkenlerle adım adım yaz.
+- Sabit sayıları koda gömme; `ayarlar.py`'den oku.
+- Betik, hangi adımda olduğunu ve önemli sayıları ekrana yazdırsın.
+- Kullanılmayan kod, eski deneme ve yorum satırına alınmış kod bırakma.
+- Mevcut betikleri baştan yazma. Değiştirmen gereken betiği sadeleştirebilirsin; çıktılarının birebir aynı kaldığını göster.

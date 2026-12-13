@@ -44,17 +44,18 @@ def md(df, fmt="{:.3f}"):
     return tablo_md(d) + "\n"
 
 
-def parquet_yaz(df, ad):
+def parquet_yaz(df, ad, anahtar):
+    """Anahtar sutunlara gore sirali yazar; satir sirasi tekrar uretilebilirligi etkiler."""
     duckdb.register("_df", df)
-    duckdb.sql(f"COPY _df TO '{P('veri', ad)}' (FORMAT PARQUET)")
+    duckdb.sql(f"COPY (SELECT * FROM _df ORDER BY {anahtar}) TO '{P('veri', ad)}' (FORMAT PARQUET)")
     duckdb.unregister("_df")
 
 
 # ======================================================== GOREV 3: harita
-tani = q(f"SELECT * FROM '{P('veri', 'yagis_istasyon_tani.parquet')}'")
-ad = q(f"SELECT * FROM '{P('veri', 'yagis_adaylar.parquet')}'")
+tani = q(f"SELECT * FROM '{P('veri', 'yagis_istasyon_tani.parquet')}' ORDER BY istasyon")
+ad = q(f"SELECT * FROM '{P('veri', 'yagis_adaylar.parquet')}' ORDER BY istasyon, sira")
 eski = ad[(ad.sira <= FIZ_ADAY) & (ad.km <= MAX_KM) & (ad.kapsamA >= MIN_KAPSAM)].istasyon.unique()
-yeni = q(f"SELECT istasyon FROM '{P('veri', 'yagis_eslesme.parquet')}'").istasyon.values
+yeni = q(f"SELECT istasyon FROM '{P('veri', 'yagis_eslesme.parquet')}' ORDER BY istasyon").istasyon.values
 tani["durum"] = np.where(tani.istasyon.isin(yeni),
                          np.where(tani.istasyon.isin(eski), "her iki ayarda eslesti",
                                   "yalniz yeni ayarda eslesti"), "eslesmedi (yeni ayar)")
@@ -70,8 +71,8 @@ ax.set_aspect(1.2)
 fig.savefig(P("sekiller", "g3_eslesme_harita.png"), bbox_inches="tight"); plt.close(fig)
 
 # ======================================================== GOREV 4: kuru hava referansi
-ref = q(f"SELECT * FROM '{P('veri', 'kuru_referans.parquet')}'")
-gy = q(f"SELECT * FROM '{P('veri', 'gun_yagis.parquet')}'")
+ref = q(f"SELECT * FROM '{P('veri', 'kuru_referans.parquet')}' ORDER BY istasyon, mevsim")
+gy = q(f"SELECT * FROM '{P('veri', 'gun_yagis.parquet')}' ORDER BY istasyon, tarih")
 r4 = []
 for mev in ["tum", "yaz", "kis"]:
     r = ref[(ref.mevsim == mev)]
@@ -90,7 +91,7 @@ yk["kosul"] = np.where(yk.kuru, "kuru (7 gun < 1 mm)", "yagisli (7 gunde >= 1 mm
 pv = ref[ref.n_kuru >= MIN_KURU].pivot(index="istasyon", columns="mevsim", values="p0").dropna(subset=["yaz", "kis"])
 fark = pv.kis - pv.yaz
 # en yuksek referans
-ad_ = q(f"SELECT istasyon, ANY_VALUE(plaj_adi) plaj_adi, ANY_VALUE(ilce) ilce FROM '{P('veri', 'ent_gun.parquet')}' GROUP BY 1")
+ad_ = q(f"SELECT istasyon, ANY_VALUE(plaj_adi) plaj_adi, ANY_VALUE(ilce) ilce FROM '{P('veri', 'ent_gun.parquet')}' GROUP BY 1 ORDER BY 1")
 top = ref[(ref.mevsim == "tum") & (ref.n_kuru >= MIN_KURU)].merge(ad_, on="istasyon").nlargest(10, "p0")
 yaz_md("g4.md", "### Kuru hava referansi (mevsime gore)\n\n" + md(r4) +
        "\n### Kuru ve yagisli gunlerde havuzlanmis asim orani\n\n" +
@@ -103,10 +104,10 @@ yaz_md("g4.md", "### Kuru hava referansi (mevsime gore)\n\n" + md(r4) +
 # istasyon tipi: aciklamada dere/drenaj ifadesi gecen noktalar sorf bolgesi plaj noktasi olmayabilir
 sta = q(f"""SELECT TRY_CAST(Station_id AS INTEGER) istasyon, ANY_VALUE(Station_Description) aciklama,
           ANY_VALUE(pointZero) pointzero
-          FROM read_csv('{P('ham', 'beach-monitoring-stations.csv')}', all_varchar=true, header=true) GROUP BY 1""")
+          FROM read_csv('{P('ham', 'beach-monitoring-stations.csv')}', all_varchar=true, header=true) GROUP BY 1 ORDER BY 1""")
 sta["dere_drenaj"] = sta.aciklama.fillna("").str.lower().str.contains(
     r"creek|drain|channel|outfall|river|culvert|storm|lagoon|estuary|upstream|\bmouth\b")
-parquet_yaz(sta, "istasyon_tipi.parquet")
+parquet_yaz(sta, "istasyon_tipi.parquet", "istasyon")
 rt = ref[(ref.n_kuru >= MIN_KURU)].merge(sta, on="istasyon")
 tip = rt.groupby(["mevsim", "dere_drenaj"]).p0.agg(istasyon="size", medyan="median",
                                                     ceyrek3=lambda x: x.quantile(.75)).reset_index()
@@ -124,7 +125,7 @@ ax.text(0.98, 0.02, "kesikli cizgi: esitlik", transform=ax.transAxes, ha="right"
 fig.savefig(P("sekiller", "g4_kuru_referans_kis_yaz.png"), bbox_inches="tight"); plt.close(fig)
 
 # ======================================================== GOREV 5: istasyon ici egri
-oo = q(f"SELECT * FROM '{P('veri', 'olay_olcum.parquet')}' WHERE asim IS NOT NULL")
+oo = q(f"SELECT * FROM '{P('veri', 'olay_olcum.parquet')}' WHERE asim IS NOT NULL ORDER BY olay_id, tarih")
 rs = ref[ref.mevsim != "tum"][["istasyon", "mevsim", "p0", "n_kuru"]]
 oo = oo.merge(rs, on=["istasyon", "mevsim"], how="left")
 n_once = len(oo)
@@ -138,7 +139,7 @@ oo["onceki"] = np.select([oo.onceki_olcum_asim.isna(), oo.onceki_olcum_asim >= 0
                          ["olay oncesi 30 gunde olcum yok", "onceki olcum asim"], "onceki olcum asim degil")
 oo["istasyon_tipi"] = np.where(oo.istasyon.map(sta.set_index("istasyon").dere_drenaj).fillna(False),
                                "dere/drenaj noktasi", "plaj noktasi")
-parquet_yaz(oo, "egri_olay_olcum.parquet")
+parquet_yaz(oo, "egri_olay_olcum.parquet", "olay_id, tarih")
 
 
 def egri(d, boot=True):
@@ -188,7 +189,7 @@ ilp = iln.join(ilp).reset_index().sort_values("n_olcum", ascending=False)
 g5 += "\n### Ilceye gore istasyon ici fark (olcum agirlikli ortalama)\n\n" + md(ilp)
 yaz_md("g5.md", g5)
 parquet_yaz(pd.concat([ana.assign(katman="tum")] + [k.rename(columns={c: "deger"}).assign(katman=c)
-                                                     for c, k in kat.items()]), "egri_ozet.parquet")
+                                                     for c, k in kat.items()]), "egri_ozet.parquet", "katman, deger, gun")
 
 
 def ciz(ad_dosya, tablo, kol, sira, baslik):
@@ -247,7 +248,7 @@ g6 += ("\n### Olay sonrasi olcumlerde takip ornegi suphesi (onceki olcum <= 3 gu
 # kis olculen vs yalniz yaz olculen istasyonlar
 temiz = q(f"""SELECT istasyon, ANY_VALUE(ilce) ilce, ANY_VALUE(ab411) ab411, ANY_VALUE(su_tipi) su_tipi,
         COUNT(*) n, AVG((month(tarih) NOT BETWEEN {YAZ_AYLARI[0]} AND {YAZ_AYLARI[1]})::INT) kis_payi
-        FROM '{P('veri', 'ent_temiz.parquet')}' GROUP BY 1""")
+        FROM '{P('veri', 'ent_temiz.parquet')}' GROUP BY 1 ORDER BY 1""")
 temiz["grup"] = pd.cut(temiz.kis_payi, [-0.01, 0.05, 0.2, 1], labels=["yalniz yaz (<%5 kis)", "az kis (%5-20)", "kis olculen (>=%20)"])
 temiz = temiz[temiz.istasyon.isin(gy.istasyon.unique())]
 ry = ref[(ref.mevsim == "yaz") & (ref.n_kuru >= MIN_KURU)][["istasyon", "p0"]].rename(columns={"p0": "yaz_kuru_p0"})
@@ -268,6 +269,6 @@ g6 += ("\n### Kis olculen ve yalniz yaz olculen istasyonlar (yagisla eslesen ist
        "\n#### Ilce dagilimi\n\n" + tablo_md(ilc.reset_index()) +
        "\n\n#### Su kutlesi tipi\n\n" + tablo_md(su.reset_index()) + "\n")
 yaz_md("g6.md", g6)
-parquet_yaz(t6.astype({"grup": str}), "istasyon_mevsim_grubu.parquet")
+parquet_yaz(t6.astype({"grup": str}), "istasyon_mevsim_grubu.parquet", "istasyon")
 print(open(os.path.join(OUT, "g4.md"), encoding="utf-8").read()[:3000])
 print(md(ana))

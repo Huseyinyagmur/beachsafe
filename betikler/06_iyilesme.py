@@ -90,10 +90,10 @@ def siniflandir(d):
     return d
 
 
-oo = q(f"SELECT istasyon, olay_id, gun, asim, mevsim, olay_mevsim FROM '{P('veri', 'olay_olcum.parquet')}' WHERE asim IS NOT NULL")
-gy = q(f"SELECT istasyon, asim, mevsim FROM '{P('veri', 'gun_yagis.parquet')}' WHERE kuru AND asim IS NOT NULL")
-tip = q(f"SELECT istasyon, dere_drenaj FROM '{P('veri', 'istasyon_tipi.parquet')}'")
-adlar = q(f"SELECT istasyon, ANY_VALUE(plaj_adi) plaj_adi, ANY_VALUE(ilce) ilce FROM '{P('veri', 'ent_gun.parquet')}' GROUP BY 1")
+oo = q(f"SELECT istasyon, olay_id, gun, asim, mevsim, olay_mevsim FROM '{P('veri', 'olay_olcum.parquet')}' WHERE asim IS NOT NULL ORDER BY olay_id, tarih")
+gy = q(f"SELECT istasyon, asim, mevsim FROM '{P('veri', 'gun_yagis.parquet')}' WHERE kuru AND asim IS NOT NULL ORDER BY istasyon, tarih")
+tip = q(f"SELECT istasyon, dere_drenaj FROM '{P('veri', 'istasyon_tipi.parquet')}' ORDER BY istasyon")
+adlar = q(f"SELECT istasyon, ANY_VALUE(plaj_adi) plaj_adi, ANY_VALUE(ilce) ilce FROM '{P('veri', 'ent_gun.parquet')}' GROUP BY 1 ORDER BY 1")
 
 k = oo.groupby(["istasyon", "olay_id"]).gun.agg(erken=lambda g: (g <= ERKEN_GUN).any(), gec=lambda g: (g > ERKEN_GUN).any())
 kars = (k.erken & k.gec).groupby("istasyon").sum()
@@ -109,7 +109,7 @@ for senaryo, ev_f, kuru_f in [("kis", oo.olay_mevsim == "kis", gy.mevsim == "kis
     for ist, ev in ev_all[ev_all.istasyon.isin(kars_ist)].groupby("istasyon"):
         kuru = kg.get(ist, pd.Series(dtype=float)).to_numpy(float)
         satirlar.append(dict(senaryo=senaryo, istasyon=ist, **istasyon_analiz(ev, kuru)))
-    eksik = set(kars_ist) - set(ev_all.istasyon)
+    eksik = sorted(set(kars_ist) - set(ev_all.istasyon))
     for ist in eksik:
         satirlar.append(dict(senaryo=senaryo, istasyon=ist, belirsiz=True, n_olay=0, gun=np.nan,
                              ga_alt=np.nan, ga_ust=np.nan))
@@ -117,7 +117,7 @@ d = siniflandir(pd.DataFrame(satirlar))
 d = d.merge(tip, on="istasyon", how="left").merge(adlar, on="istasyon", how="left")
 d["eski296"] = d.istasyon.isin(eski296)
 duckdb.register("_d", d)
-duckdb.sql(f"COPY _d TO '{P('veri', 'iyilesme.parquet')}' (FORMAT PARQUET)")
+duckdb.sql(f"COPY (SELECT * FROM _d ORDER BY senaryo, istasyon) TO '{P('veri', 'iyilesme.parquet')}' (FORMAT PARQUET)")
 
 SIRA = ["72 saatten once", "72 saatte", "72 saatten sonra", "GA genis (karar verilemez)", "belirsiz (yetersiz ornek)"]
 

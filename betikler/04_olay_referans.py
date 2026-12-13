@@ -31,9 +31,10 @@ P = lambda *a: os.path.join(KOK, *a).replace("\\", "/")
 KURU_PENCERE = int(sys.argv[1]) if len(sys.argv) > 1 else VARSAYILAN_KURU_PENCERE
 
 
-def parquet_yaz(df, yol):
+def parquet_yaz(df, yol, anahtar):
+    """Anahtar sutunlara gore sirali yazar; satir sirasi bootstrap sonucunu etkiler."""
     duckdb.register("_df", df)
-    duckdb.sql(f"COPY _df TO '{yol}' (FORMAT PARQUET)")
+    duckdb.sql(f"COPY (SELECT * FROM _df ORDER BY {anahtar}) TO '{yol}' (FORMAT PARQUET)")
     duckdb.unregister("_df")
 
 
@@ -49,7 +50,8 @@ def wilson(k, n, z=Z_95):
 yag = duckdb.sql(f"SELECT istasyon, tarih, yagis_mm FROM '{P('veri', 'yagis_gunluk.parquet')}' "
                  "ORDER BY istasyon, tarih").df()
 gun = duckdb.sql(f"""SELECT * FROM '{P('veri', 'ent_gun.parquet')}'
-                     WHERE istasyon IN (SELECT DISTINCT istasyon FROM '{P('veri', 'yagis_gunluk.parquet')}')""").df()
+                     WHERE istasyon IN (SELECT DISTINCT istasyon FROM '{P('veri', 'yagis_gunluk.parquet')}')
+                     ORDER BY istasyon, tarih""").df()
 
 olay_l, gy_l, oo_l = [], [], []
 for ist, y in yag.groupby("istasyon", sort=False):
@@ -139,10 +141,10 @@ ref = pd.DataFrame(ref)
 ref["p0"] = ref.asim_k / ref.n_kuru
 ref["ga_alt"], ref["ga_ust"] = wilson(ref.asim_k.values, ref.n_kuru.values)
 
-parquet_yaz(gy.drop(columns=["max_w"]), P("veri", "gun_yagis.parquet"))
-parquet_yaz(ol.drop(columns=["b", "e", "sonraki_yagis_i", "bagimsiz"]), P("veri", "olaylar.parquet"))
-parquet_yaz(oo, P("veri", "olay_olcum.parquet"))
-parquet_yaz(ref, P("veri", "kuru_referans.parquet"))
+parquet_yaz(gy.drop(columns=["max_w"]), P("veri", "gun_yagis.parquet"), "istasyon, tarih")
+parquet_yaz(ol.drop(columns=["b", "e", "sonraki_yagis_i", "bagimsiz"]), P("veri", "olaylar.parquet"), "olay_id")
+parquet_yaz(oo, P("veri", "olay_olcum.parquet"), "olay_id, tarih")
+parquet_yaz(ref, P("veri", "kuru_referans.parquet"), "istasyon, mevsim")
 
 print(f"KURU_PENCERE={KURU_PENCERE} gun")
 print(f"eslesen istasyon: {gy.istasyon.nunique()} | istasyon-gun: {len(gy):,}")

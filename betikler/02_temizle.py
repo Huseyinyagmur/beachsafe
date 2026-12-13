@@ -88,7 +88,8 @@ FROM t6 t LEFT JOIN st ON st.istasyon = TRY_CAST(t.Station_id AS INTEGER)
 """)
 con.execute("""CREATE TABLE temiz2 AS SELECT *,
   COUNT(*) OVER (PARTITION BY istasyon, tarih) AS ayni_gun_n FROM temiz""")
-con.execute(f"COPY temiz2 TO '{P('veri', 'ent_temiz.parquet')}' (FORMAT PARQUET, COMPRESSION ZSTD)")
+# Sira sabitlenir: ara tablolarin satir sirasi sonraki bootstrap adimlarini etkiler.
+con.execute(f"COPY (SELECT * FROM temiz2 ORDER BY istasyon, tarih, saat, qualifier, sonuc, yontem, birim) TO '{P('veri', 'ent_temiz.parquet')}' (FORMAT PARQUET, COMPRESSION ZSTD)")
 say("7. ent_temiz.parquet", "temiz2")
 
 # istasyon-gun tablosu: ayni gun birden cok sonuc -> asim orani (0-1), log10 ortalamasi
@@ -96,10 +97,10 @@ con.execute(f"""
 COPY (
   SELECT istasyon, ANY_VALUE(plaj) plaj, ANY_VALUE(plaj_adi) plaj_adi, ANY_VALUE(ilce) ilce,
          ANY_VALUE(lat) lat, ANY_VALUE(lon) lon, tarih,
-         COUNT(*) n_olcum, AVG(asim) asim, COUNT(asim) n_asim_belirli,
-         AVG(log10_sonuc) log10_ort, MAX(log10_sonuc) log10_max,
+         COUNT(*) n_olcum, AVG(asim ORDER BY asim) asim, COUNT(asim) n_asim_belirli,
+         AVG(log10_sonuc ORDER BY log10_sonuc) log10_ort, MAX(log10_sonuc) log10_max,
          BOOL_OR(yorum_takip) yorum_takip
-  FROM temiz2 GROUP BY istasyon, tarih
+  FROM temiz2 GROUP BY istasyon, tarih ORDER BY istasyon, tarih
 ) TO '{P('veri', 'ent_gun.parquet')}' (FORMAT PARQUET)
 """)
 say("8. ent_gun.parquet (istasyon-gun)", f"'{P('veri', 'ent_gun.parquet')}'")

@@ -14,6 +14,8 @@ Rapordaki her sayı `betikler\` altındaki betiklerin çıktısıdır. Çalışt
 
 `python betikler\03_yagis_eslestir.py --aday 25 --grid_cikti yagis_grid_aday25.csv --secim C --km 20 --kapsam 0.7` komutu, rapordaki eşleşme ayarını üretir. `06_iyilesme.py 500` komutu 500 bootstrap tekrarı kullanır.
 
+**Güncelleme (2026-12-13).** Ara tabloların satır sırası sabitlendi, çünkü sıra değişince bootstrap aynı tohumla farklı satırları çekiyordu. Artık 02–06 her çalıştırmada birebir aynı çıktıyı veriyor. Yalnızca Bölüm 7'deki "GA'ya göre" sınıflar değişti: önce 123 → 122, 72 saatte 2 → 1, karar verilemez 340 → 342, kesin sınıflı istasyon 134 → 132. Nokta tahminleri, Bölüm 1–6 ve şekiller aynı kaldı.
+
 ---
 
 ## 1. Veri sözlüğü
@@ -314,17 +316,17 @@ Tam tablo: [cikti/asama2/g7.md](../cikti/asama2/g7.md).
 
 | Sınıf | Kış: nokta tahmini | Kış: GA'ya göre | Kış: eski 296 alt kümesi | Tüm yıl: nokta | Kış: kalıcı dönüş (duyarlılık) |
 |---|---|---|---|---|---|
-| 72 saatten önce | 233 | 123 | 81 | 284 | 65 |
-| 72 saatte | 107 | 2 | 52 | 120 | 22 |
+| 72 saatten önce | 233 | 122 | 81 | 284 | 65 |
+| 72 saatte | 107 | 1 | 52 | 120 | 22 |
 | 72 saatten sonra | 134 | 9 | 63 | 203 | 387 |
-| GA çok geniş, karar verilemez | – | 340 | – | – | – |
+| GA çok geniş, karar verilemez | – | 342 | – | – | – |
 | Belirsiz (yetersiz örnek) | 182 | 182 | 91 | 49 | 182 |
 
 ![İyileşme günü](../sekiller/g7_iyilesme_gunu.png)
 
 Yorum:
 - **Nokta tahminine göre** belirsiz olmayan 474 istasyonun dağılımı: 0. gün 34, 1. gün 89, 2. gün 110, 3. gün 107, 4. gün 65, 5–10. gün 65, >10 gün 4.
-- **Bootstrap GA'sı yalnızca 134 istasyonda** tek bir sınıfı kesin olarak gösteriyor: 123 önce, 2 tam 72 saatte, 9 sonra. Diğer 340 istasyonda aralık birden fazla sınıfı kapsıyor.
+- **Bootstrap GA'sı yalnızca 132 istasyonda** tek bir sınıfı kesin olarak gösteriyor: 122 önce, 1 tam 72 saatte, 9 sonra. Diğer 342 istasyonda aralık birden fazla sınıfı kapsıyor.
 - **Tanıma duyarlılık çok yüksek.**
   - "İlk kez döndüğü gün" tanımı gürültüye açık ve erken yanlı. Örneğin Rincon (2) için 0. gündeki oran 0,10, referansın GA üst sınırı 0,113. İstasyon 0. günde "dönmüş" sayılıyor, ama 3. gündeki oran 0,18.
   - "Kalıcı dönüş" tanımında, değerlendirilebilen sonraki bütün günler de GA içinde kalmalı. Bu tanım çoklu test nedeniyle geç yanlı ve 387 istasyonu "72 saatten sonra" sınıfına koyuyor.
@@ -344,7 +346,7 @@ Ortalama bir plaj için kabaca evet. Kendi kuru referansına göre tipik istasyo
 - >25 mm'lik yağışlarda, sezonun ilk yağışında, dere/drenaj noktalarında ve Tijuana, Long Beach ve bazı Orange plajlarında fazlalık 72 saatten sonra da sürüyor.
 - Küçük yağışlarda (2,5–10 mm) ve Santa Cruz, San Mateo gibi kuzey ilçelerinde oran çoğunlukla 2. gün civarında normale dönüyor.
 
-İstasyon düzeyinde bu ön hesap henüz güvenilir değil. Bootstrap aralıkları 474 istasyonun yalnızca 134'ünde kesin bir sınıf veriyor, sonuç iyileşme tanımına çok duyarlı, ve takip örnekleri yağış sonrası oranı yukarı çekiyor. Bu nedenle bu bulgular plaj bazında bir "güvenli" veya "güvensiz" kararı için kullanılmamalı. Yalnızca modelleme aşamasında test edilecek hipotezler olarak okunmalı.
+İstasyon düzeyinde bu ön hesap henüz güvenilir değil. Bootstrap aralıkları 474 istasyonun yalnızca 132'sinde kesin bir sınıf veriyor, sonuç iyileşme tanımına çok duyarlı, ve takip örnekleri yağış sonrası oranı yukarı çekiyor. Bu nedenle bu bulgular plaj bazında bir "güvenli" veya "güvensiz" kararı için kullanılmamalı. Yalnızca modelleme aşamasında test edilecek hipotezler olarak okunmalı.
 
 ---
 
