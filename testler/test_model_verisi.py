@@ -1,0 +1,94 @@
+"""Sizinti kurallarinin ve metriklerin kucuk, elle hesaplanabilir orneklerle sinanmasi.
+Kullanim: python -m pytest testler
+"""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "betikler"))
+from ortak import (ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, kat_verisi,  # noqa: E402
+                   kuru_referans_oncesi, metrikleri_birlestir, onceki_olcum_ekle, sezon_metrikleri, su_yili)
+
+
+def tablo(satirlar, sutunlar):
+    """Tarih sutunu cevrilmis kucuk DataFrame."""
+    sonuc = pd.DataFrame(satirlar, columns=sutunlar)
+    sonuc["tarih"] = pd.to_datetime(sonuc["tarih"])
+    return sonuc
+
+
+def test_su_yili_ekimde_baslar():
+    tarihler = pd.Series(pd.to_datetime(["2010-09-30", "2010-10-01", "2011-01-15"]))
+    assert su_yili(tarihler).tolist() == [2010, 2011, 2011]
+
+
+def test_ilk_yagis_kesik_seride_bilinmez():
+    durum = ilk_yagis_durumu(pd.Series([60, 59, 59, 80]), pd.Series([False, False, True, True]))
+    assert durum[[0, 1, 3]].tolist() == [1, 0, 1]
+    assert np.isnan(durum[2])
+
+
+def test_onceki_olcum_ayni_gunu_ve_baska_istasyonu_kullanmaz():
+    gecmis = tablo([[1, "2010-01-01", 1], [1, "2010-01-05", 0], [2, "2010-01-04", 1]], ["istasyon", "tarih", "asim"])
+    satirlar = tablo([[1, "2010-01-05"], [2, "2010-01-04"], [1, "2010-01-09"]], ["istasyon", "tarih"])
+    sonuc = onceki_olcum_ekle(satirlar, gecmis)
+    assert sonuc["tarih"].tolist() == satirlar["tarih"].tolist()  # satir sirasi korunur
+    assert sonuc["onceki_asim"].tolist()[0::2] == [1, 0]
+    assert sonuc["onceki_gun"].tolist()[0::2] == [4, 4]
+    assert np.isnan(sonuc["onceki_asim"][1])
+
+
+def test_kuru_referans_yalniz_onceki_gunleri_sayar():
+    gunler = [[1, "2010-01-01", "kis", 1], [1, "2010-01-02", "kis", 0], [1, "2010-06-01", "yaz", 0],
+              [1, "2010-12-01", "kis", 1]]
+    kuru = tablo(gunler, ["istasyon", "tarih", "mevsim", "asim"])
+    satirlar = tablo([[1, "2010-12-01", "kis"], [1, "2010-01-01", "kis"]], ["istasyon", "tarih", "mevsim"])
+    ayni_mevsim = kuru_referans_oncesi(satirlar, kuru, ["istasyon", "mevsim"], en_az_gun=2)
+    butun_yil = kuru_referans_oncesi(satirlar, kuru, ["istasyon"], en_az_gun=3)
+    assert ayni_mevsim[0] == 0.5
+    assert butun_yil[0] == pytest.approx(1 / 3)
+    assert np.isnan(ayni_mevsim[1]) and np.isnan(butun_yil[1])
+
+
+def test_ayni_ozgullukte_duyarlilik():
+    gercek = np.array([0, 0, 0, 0, 1, 1])
+    olasilik = np.array([0.1, 0.2, 0.3, 0.8, 0.5, 0.9])
+    assert ayni_ozgullukte_duyarlilik(gercek, olasilik, 0.75) == 1.0
+    assert ayni_ozgullukte_duyarlilik(gercek, olasilik, 1.0) == 0.5
+    # Tek degerli tahmin hicbir sey ayirt etmez: duyarlilik = 1 - ozgulluk.
+    assert ayni_ozgullukte_duyarlilik(gercek, np.full(6, 0.3), 0.6) == pytest.approx(0.4)
+
+
+def test_ayni_firtina_tek_sezonda_kalir():
+    olaylar = pd.DataFrame({
+        "ilce": ["A", "A", "A", "B"],
+        "olay_bas": pd.to_datetime(["2010-10-01", "2010-09-30", "2010-10-05", "2010-10-01"]),
+        "olay_bit": pd.to_datetime(["2010-10-01", "2010-09-30", "2010-10-05", "2010-10-01"])})
+    # A ilcesinde ilk iki olay ardisik gunlerde: ayni firtina. Besinci gundeki olay ve B ilcesi ayri.
+    assert firtina_sezonu(olaylar).tolist() == [2010, 2010, 2011, 2011]
+
+
+def test_kat_verisi_test_sezonunun_olcumunu_kullanmaz():
+    gecmis = tablo([[1, "2009-12-01", 0, 2010], [1, "2010-12-01", 1, 2011], [1, "2010-12-08", 0, 2011],
+                    [1, "2011-12-01", 0, 2012]], ["istasyon", "tarih", "asim", "su_yili"])
+    model = gecmis.assign(olay_id=[1, 2, 2, 3])
+    egitim, test = kat_verisi(model, gecmis, 2011)
+    # Test satirlari da sonraki egitim sezonu da 2011 olcumlerini degil, 2009'daki olcumu gorur.
+    assert test["onceki_gun"].tolist() == [365, 372]
+    assert egitim["onceki_gun"].tolist()[1] == 730
+    with pytest.raises(ValueError):
+        kat_verisi(model.assign(olay_id=[1, 2, 2, 2]), gecmis, 2011)
+
+
+def test_siralama_metrikleri_sezon_icinde_hesaplanir():
+    # Iki sezonda da uyari kusursuz, ama oranlar kattan kata degisiyor. Birlesik siralama bunu bozardi.
+    tahminler = pd.DataFrame({"su_yili": [1, 1, 1, 2, 2, 2], "asim": [0, 0, 1, 0, 1, 1],
+                              "kural_72": [0.1, 0.1, 0.3, 0.4, 0.6, 0.6]})
+    tahminler["uyari_gunu"] = tahminler["asim"] == 1
+    sezonlar = sezon_metrikleri(tahminler, {"kural_72": "kural"})
+    sonuc = metrikleri_birlestir(sezonlar).iloc[0]
+    assert (sonuc["roc_auc"], sonuc["duyarlilik"], sonuc["ozgulluk"], sonuc["brier_skill"]) == (1, 1, 1, 0)
+    assert sonuc["brier"] == pytest.approx(((tahminler["asim"] - tahminler["kural_72"]) ** 2).mean())

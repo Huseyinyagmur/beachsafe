@@ -104,3 +104,13 @@ BOOT_EGRI = 400               # 05: istasyon bootstrap tekrari [proje]
 BOOT_IYILESME = 500           # 06: olay bootstrap tekrari [proje]
 TOHUM_EGRI = 42               # 05: rastgele sayi tohumu, tekrar uretilebilirlik icin [proje]
 TOHUM_IYILESME = 2026         # 06: rastgele sayi tohumu, tekrar uretilebilirlik icin [proje]
+MIN_KATMAN_ISTASYON = 10      # 20: bundan az istasyonu olan katmanda gun egrisi cizilmez [proje]
+
+# ------------------------------------------------------------ Model verisi ve dogrulama (Asama 4, 21-22)
+SU_YILI_ILK_AY = 10           # su yili (sezon) 1 Ekim'de baslar, 30 Eylul'de biter [kullanici karari]
+SON_OLCUM_GUN = 7             # "son olcum" yontemi: onceki olcum en fazla bu kadar gun onceyse gecerli [kullanici karari]
+OLASILIK_KIRPMA = 0.001       # log loss icin olasiliklar [0,001; 0,999] araligina kirpilir; 0 olasilik verilip
+                              # asim cikarsa log loss sonsuz olurdu [proje]
+KALIBRASYON_SINIRLARI = [0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1]  # tahmin olasiligi kutulari [proje]
+NOWCAST_DUYARLILIK = 0.30     # NowCast olcutu: en az bu duyarlilik ... [kullanici karari, kaynagi dogrulanmadi]
+NOWCAST_FARK = 0.10           # ... ve mevcut yontemden en az bu kadar yuksek [kullanici karari, kaynagi dogrulanmadi]

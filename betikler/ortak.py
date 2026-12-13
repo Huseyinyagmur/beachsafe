@@ -6,21 +6,26 @@ kullanmali. Hesap tek yerde durunca senaryolar arasindaki fark yalnizca girdiden
 Icerik:
   dosya ve tablo yardimcilari : yol, sorgu, parquet_yaz, metin_yaz, tablo_md, uzaklik_km
   istasyon tipi               : kontrol_listesi_oku, kontrol_listesi_yaz, istasyon_tipleri
-  yagis olaylari              : olaylari_bul, olay_ve_gun_tablolari, olay_olcum_tablosu
+  yagis olaylari              : olaylari_bul, olay_ve_gun_tablolari, olay_olcum_tablosu, ilk_yagis_durumu
   kuru hava referansi         : wilson_araligi, kuru_referans_hesapla
   istasyon ici egri           : egri_verisi_hazirla, gun_egrisi
   iyilesme gunu               : karsilastirilabilir_istasyonlar, iyilesme_tablosu, siniflandir
   tum adimlar                 : senaryo_calistir
+  model verisi ve dogrulama   : su_yili, firtina_sezonu, onceki_olcum_ekle, kuru_referans_oncesi,
+                                kat_verisi, ayni_ozgullukte_duyarlilik, tahmin_metrikleri,
+                                sezon_metrikleri, metrikleri_birlestir, kalibrasyon_tablosu
 """
 import os
 
 import duckdb
 import numpy as np
 import pandas as pd
+from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score, roc_curve
 
-from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, KURU_ESIK_MM, KURU_PENCERE, MIN_IST_GUN, MIN_KURU,
-                     MIN_N, MIN_OLAY, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, TOHUM_EGRI,
-                     TIP_ONCELIGI, TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
+from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI,
+                     KURU_ESIK_MM, KURU_PENCERE, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY, OLASILIK_KIRPMA,
+                     ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, SU_YILI_ILK_AY, TIP_ONCELIGI, TOHUM_EGRI,
+                     TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
@@ -260,6 +265,14 @@ def olay_olcum_tablosu(olaylar, gun_yagis):
     return tablo.sort_values(["olay_id", "tarih"]).reset_index(drop=True)
 
 
+def ilk_yagis_durumu(onceki_kuru_gun, kuru_sayim_kesik):
+    """Sezonun ilk yagisi mi? 1 evet, 0 hayir, bos: bilinmiyor.
+
+    Yagis serisi olaydan kisa sure once basliyorsa gercek kuru gun sayisi daha uzun olabilir; 0 denemez."""
+    durum = (onceki_kuru_gun >= ILK_YAGIS_KURU_GUN).astype(float)
+    return durum.mask((durum == 0) & kuru_sayim_kesik)
+
+
 # ---------------------------------------------------------------- kuru hava referansi
 def wilson_araligi(oran, olcum_sayisi):
     """Bir oranin Wilson %95 guven araligi. Oran 0 veya 1 iken de anlamli aralik verir."""
@@ -454,3 +467,130 @@ def senaryo_calistir(yagis_gunluk, istasyon_gun, kuru_pencere=KURU_PENCERE):
     iyilesme = iyilesme_tablosu(olay_olcum, gun_yagis, "kis", np.random.default_rng(TOHUM_IYILESME))
     return dict(olaylar=olaylar, gun_yagis=gun_yagis, olay_olcum=olay_olcum, egri_verisi=egri_verisi,
                 egri=egri, iyilesme=iyilesme)
+
+
+# ---------------------------------------------------------------- model verisi ve dogrulama
+def su_yili(tarihler):
+    """Ekim-Eylul sezonu, bittigi yilla adlandirilir: 2010-10-01 -> 2011."""
+    return tarihler.dt.year + (tarihler.dt.month >= SU_YILI_ILK_AY).astype(int)
+
+
+def firtina_sezonu(olaylar):
+    """Her olayin sezonu: ayni ilcede ust uste binen veya ardisik gunlere denk gelen olaylar tek firtinadir.
+
+    Firtina ilk gununun sezonunu alir. Yoksa 30 Eylul-1 Ekim yagisi bazi istasyonlarda egitime,
+    komsularinda teste girerdi."""
+    sirali = olaylar.sort_values(["ilce", "olay_bas", "olay_bit"])
+    onceki_bitis = sirali.groupby("ilce")["olay_bit"].cummax().groupby(sirali["ilce"]).shift(1)
+    # Ilcenin ilk olayinda onceki_bitis bostur; karsilastirma False verir ve olay yeni firtina sayilir.
+    devam = sirali["olay_bas"] <= onceki_bitis + pd.Timedelta(days=1)
+    firtina = (~devam).cumsum()
+    firtina_basi = sirali.groupby(firtina)["olay_bas"].transform("min")
+    return su_yili(firtina_basi).reindex(olaylar.index)
+
+
+def onceki_olcum_ekle(satirlar, gecmis):
+    """Her satira ayni istasyonun daha eski tarihli son olcumunu ekler (onceki_asim, onceki_gun).
+
+    gecmis: istasyon, tarih, asim. Egitim disi tutulacak olcumler gecmisten onceden cikarilmalidir."""
+    sag = gecmis[["istasyon", "tarih", "asim"]].rename(columns={"asim": "onceki_asim"})
+    sag = sag.assign(onceki_tarih=sag["tarih"]).sort_values("tarih")
+    sol = satirlar.drop(columns=["onceki_asim", "onceki_gun"], errors="ignore")
+    sol = sol.assign(satir_sirasi=np.arange(len(sol))).sort_values("tarih")
+    # Ayni gunun olcumu sonucu zaten icerir; bu yuzden yalniz kesin olarak daha eski tarihler aranir.
+    sonuc = pd.merge_asof(sol, sag, on="tarih", by="istasyon", allow_exact_matches=False)
+    sonuc["onceki_gun"] = (sonuc["tarih"] - sonuc["onceki_tarih"]).dt.days
+    sonuc = sonuc.sort_values("satir_sirasi").drop(columns=["satir_sirasi", "onceki_tarih"])
+    sonuc.index = satirlar.index
+    return sonuc
+
+
+def kuru_referans_oncesi(satirlar, kuru_gunler, gruplar, en_az_gun):
+    """Her satir icin, o tarihten onceki kuru gunlerin asim orani; gun sayisi yetmezse bos.
+
+    gruplar: referansin ayri hesaplandigi sutunlar, ornegin ["istasyon", "mevsim"]."""
+    birikimli = kuru_gunler.sort_values("tarih")[gruplar + ["tarih", "asim"]].copy()
+    birikimli["n_kuru"] = birikimli.groupby(gruplar).cumcount() + 1
+    birikimli["asim_k"] = birikimli.groupby(gruplar)["asim"].cumsum()
+    sol = satirlar[gruplar + ["tarih"]].assign(satir_sirasi=np.arange(len(satirlar))).sort_values("tarih")
+    sonuc = pd.merge_asof(sol, birikimli.drop(columns="asim"), on="tarih", by=gruplar, allow_exact_matches=False)
+    sonuc = sonuc.sort_values("satir_sirasi")
+    oran = (sonuc["asim_k"] / sonuc["n_kuru"]).where(sonuc["n_kuru"] >= en_az_gun)
+    return oran.set_axis(satirlar.index)
+
+
+def kat_verisi(model, gecmis, sezon):
+    """Bir sezonu test, digerlerini egitim yapar ve onceki olcumu yalniz egitim olcumlerinden yeniden bulur.
+
+    Test sezonunun olcumleri gecmisten cikar; yoksa test sonuclari "onceki olcum" uzerinden sizardi."""
+    egitim_gecmisi = gecmis[gecmis["su_yili"] != sezon]
+    satirlar = onceki_olcum_ekle(model, egitim_gecmisi)
+    egitim = satirlar[satirlar["su_yili"] != sezon]
+    test = satirlar[satirlar["su_yili"] == sezon]
+    ortak_olaylar = set(egitim["olay_id"].dropna()) & set(test["olay_id"].dropna())
+    if ortak_olaylar:
+        raise ValueError(f"{sezon}: {len(ortak_olaylar)} olay hem egitimde hem testte")
+    return egitim, test
+
+
+def ayni_ozgullukte_duyarlilik(gercek, olasilik, ozgulluk):
+    """Verilen ozgullukte ROC egrisinden okunan duyarlilik.
+
+    Az sayida farkli deger veren yontemde bu ozgulluge tam denk gelen esik olmayabilir. O zaman iki komsu
+    esigin arasi dogrusal doldurulur; bu, iki esik arasinda rastgele secim yapmaya karsilik gelir."""
+    yanlis_alarm, duyarlilik, _ = roc_curve(gercek, olasilik, drop_intermediate=False)
+    # Ayni yanlis alarm oraninda en yuksek duyarlilik gecerlidir.
+    en_iyi = pd.Series(duyarlilik).groupby(yanlis_alarm).max()
+    return float(np.interp(1 - ozgulluk, en_iyi.index, en_iyi.values))
+
+
+def tahmin_metrikleri(gercek, olasilik, referans_olasilik, ozgulluk):
+    """Bir yontemin metrikleri. referans_olasilik: 72 saat kuralinin olasiliklari (skill score paydasi)."""
+    brier = brier_score_loss(gercek, olasilik)
+    return dict(brier=brier, brier_skill=1 - brier / brier_score_loss(gercek, referans_olasilik),
+                log_loss=log_loss(gercek, np.clip(olasilik, OLASILIK_KIRPMA, 1 - OLASILIK_KIRPMA)),
+                pr_auc=average_precision_score(gercek, olasilik), roc_auc=roc_auc_score(gercek, olasilik),
+                duyarlilik=ayni_ozgullukte_duyarlilik(gercek, olasilik, ozgulluk))
+
+
+def sezon_metrikleri(tahminler, yontemler):
+    """Her sezon ve yontem icin metrikler. yontemler: {olasilik sutunu: gorunen ad}.
+
+    tahminler'de su_yili, asim, kural_72 ve uyari_gunu (72 saat kuralinin uyardigi gunler) bulunmalidir."""
+    satirlar = []
+    for sezon, grup in tahminler.groupby("su_yili"):
+        asim = grup["asim"] == 1
+        ozgulluk = (~grup.loc[~asim, "uyari_gunu"]).mean()
+        for sutun, ad in yontemler.items():
+            metrikler = tahmin_metrikleri(grup["asim"], grup[sutun], grup["kural_72"], ozgulluk)
+            satirlar.append(dict(su_yili=sezon, satir=len(grup), asim_sayisi=int(asim.sum()),
+                                 asim_orani=asim.mean(), yontem=ad, **metrikler, ozgulluk=ozgulluk))
+    return pd.DataFrame(satirlar)
+
+
+def metrikleri_birlestir(sezonlar):
+    """Sezon metriklerinin agirlikli ortalamasi; ilk yontem 72 saat kurali olmalidir.
+
+    Brier ve log loss satir sayisiyla agirliklanir; sonuc butun satirlarin ortalamasina esittir. Siralama
+    metrikleri (PR-AUC, ROC-AUC, duyarlilik) sezon icinde hesaplanir: yontemin orani kattan kata biraz
+    degisir ve sezonlar karistirilinca bu oynama siralamayi yapay olarak bozar."""
+    satirlar = []
+    for ad, grup in sezonlar.groupby("yontem", sort=False):
+        temiz_sayisi = grup["satir"] - grup["asim_sayisi"]
+        agirliklar = {"brier": grup["satir"], "log_loss": grup["satir"], "pr_auc": grup["asim_sayisi"],
+                      "roc_auc": grup["asim_sayisi"], "duyarlilik": grup["asim_sayisi"], "ozgulluk": temiz_sayisi}
+        ortalamalar = {metrik: np.average(grup[metrik], weights=agirlik) for metrik, agirlik in agirliklar.items()}
+        satirlar.append(dict(yontem=ad, **ortalamalar))
+    sonuc = pd.DataFrame(satirlar)
+    sonuc.insert(2, "brier_skill", 1 - sonuc["brier"] / sonuc["brier"].iloc[0])
+    return sonuc
+
+
+def kalibrasyon_tablosu(gercek, olasilik):
+    """Tahmin olasiligi kutularinda ortalama tahmin ve gerceklesen asim orani."""
+    kutu = pd.cut(olasilik, KALIBRASYON_SINIRLARI, include_lowest=True)
+    veri = pd.DataFrame({"tahmin": olasilik, "gercek": gercek})
+    ozet = veri.groupby(kutu, observed=True).agg(n=("gercek", "size"), ortalama_tahmin=("tahmin", "mean"),
+                                                 gerceklesen=("gercek", "mean"))
+    ozet["fark"] = ozet["gerceklesen"] - ozet["ortalama_tahmin"]
+    return ozet.rename_axis("olasilik_kutusu").reset_index()
