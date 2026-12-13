@@ -4,17 +4,14 @@ Okur : ham/beach-monitoring-stations.csv, veri/istasyon_tipi.parquet, veri/kuru_
 Yazar: cikti/istasyon_tipi_kontrol.csv
 Kullanim: python betikler/10_istasyon_kontrol_listesi.py   (once 02-05)
 Dosya Turkce Excel'de dogru acilsin diye noktali virgul ve ondalik virgul kullanir.
-Betik yeniden calisirsa daha once doldurulan elle_tip degerleri korunur.
+Betik yeniden calisirsa elle_tip degerleri ve 14 betiginin onerileri korunur.
 """
 import os
 
 import numpy as np
-import pandas as pd
 
 from ayarlar import KONTROL_ILK_N, MIN_KURU
-from ortak import sorgu, yol
-
-CIKTI = yol("cikti", "istasyon_tipi_kontrol.csv")
+from ortak import KONTROL_LISTESI, kontrol_listesi_oku, kontrol_listesi_yaz, sorgu, yol
 
 
 def istasyonlari_oku():
@@ -45,14 +42,14 @@ def oncelik_sirala(tablo):
     return sirali.drop(columns=["oncelik", "n_kuru"])
 
 
-def elle_tipleri_koru(tablo):
-    """Var olan dosyadaki elle_tip degerlerini tasir; yoksa sutunu bos acar."""
-    if not os.path.exists(CIKTI):
+def eklenen_sutunlari_koru(tablo):
+    """Var olan dosyadaki elle_tip degerlerini ve 14 betiginin onerilerini tasir; yoksa elle_tip'i bos acar."""
+    if not os.path.exists(KONTROL_LISTESI):
         return tablo.assign(elle_tip="")
-    onceki = pd.read_csv(CIKTI, sep=None, engine="python", encoding="utf-8-sig", dtype=str)
-    doldurulan = onceki.assign(istasyon_id=onceki["istasyon_id"].astype(int)).set_index("istasyon_id")["elle_tip"]
-    print(f"  korunan elle_tip degeri: {doldurulan.notna().sum()}")
-    return tablo.assign(elle_tip=tablo["istasyon_id"].map(doldurulan).fillna(""))
+    onceki = kontrol_listesi_oku().set_index("istasyon_id")
+    print(f"  korunan elle_tip degeri: {onceki['elle_tip'].notna().sum()}")
+    eklenenler = [sutun for sutun in onceki.columns if sutun not in tablo.columns]
+    return tablo.join(onceki[eklenenler], on="istasyon_id")
 
 
 def main():
@@ -62,9 +59,7 @@ def main():
                             for enlem, boylam in zip(tablo["enlem"], tablo["boylam"])]
     tablo["kuru_referans"] = tablo["kuru_referans"].round(3)
     print("2/2 Liste yaziliyor...")
-    tablo = elle_tipleri_koru(tablo)
-    # utf-8-sig: Excel, isaret olmadan dosyayi UTF-8 saymiyor ve harfleri bozuyor.
-    tablo.to_csv(CIKTI, index=False, sep=";", decimal=",", encoding="utf-8-sig")
+    kontrol_listesi_yaz(eklenen_sutunlari_koru(tablo))
     print(f"{len(tablo)} istasyon -> cikti/istasyon_tipi_kontrol.csv")
 
 

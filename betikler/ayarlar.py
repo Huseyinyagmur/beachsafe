@@ -54,6 +54,19 @@ SIK_OLCUM_GUN = 3             # olcum araligi medyani en fazla bu olan istasyon 
 # ------------------------------------------------------------ Istasyon kontrol listesi (Asama 3, Gorev 3)
 KONTROL_ILK_N = 50            # bayragi 0 olup kuru referansi en yuksek kac istasyon one alinir [proje]
 
+# ------------------------------------------------------------ Istasyon tipi onerisi, OpenStreetMap (13-14)
+SU_YOLU_MAX_M = 150           # bu mesafede dere/kanal/desarj varsa istasyon dere_drenaj [kullanici karari]
+SU_YOLU_KESIN_M = 50          # bundan uzaktaki dere, isimde destek yoksa elle kontrol ister [proje]
+KORUNAKLI_ALAN_M = 50         # marina/liman/koy alanina en fazla bu kadar uzak istasyon icinde sayilir [proje]
+KIYI_MAX_M = 200              # kiyi cizgisine daha uzak istasyonda aciklik olculmez [proje]
+SU_ALANI_MAX_M = 100          # kiyidan uzak istasyonun bagli sayilacagi su alani icin en fazla mesafe [proje]
+ACIKLIK_MENZIL_M = 20000      # denize bakis isininin uzunlugu; San Francisco Korfezi (~20 km) acik deniz
+                              # sanilmasin diye uzun, aciktaki adalara degmesin diye sinirli [proje]
+ACIKLIK_ISIN = 72             # isin sayisi (5 derecede bir) [proje]
+ACIKLIK_BASLANGIC_M = 20      # isinlar kiyidan bu kadar denize itilmis noktadan cikar [proje]
+ACIKLIK_KAPALI = 0.15         # acik isin payi bundan kucukse su korunakli; duz acik kiyida pay ~0,4-0,5 [proje]
+ACIKLIK_BELIRSIZ = (0.05, 0.22)  # bu araliktaki paylar elle kontrol ister [proje]
+
 # ------------------------------------------------------------ Uyari verisi (Asama 3, Gorev 4)
 KURAL_GUN = 3                 # sinanan kural: yagmur uyarisi 72 saat = 3 gun [AB 411 uygulamasi, proje sorusu]
 UYARI_TOLERANS_GUN = 1        # uyari ile yagis arasinda izin verilen gun farki (onceden veya gec ilan) [proje]

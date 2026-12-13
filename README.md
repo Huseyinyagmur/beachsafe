@@ -15,7 +15,7 @@ Veri Madenciliği dönem projesi.
 | Fizibilite: yeterli ölçüm ve yağış olayı var mı? | ✓ | [cikti/ozet.txt](cikti/ozet.txt) |
 | Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
 | Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
-| İstasyon tiplerinin elle kontrolü | sırada | [cikti/istasyon_tipi_kontrol.csv](cikti/istasyon_tipi_kontrol.csv) |
+| İstasyon tipleri: OpenStreetMap ile öneri hazır, işaretli satırların elle kontrolü | sırada | [cikti/istasyon_tipi_kontrol.csv](cikti/istasyon_tipi_kontrol.csv) |
 | Modelleme: aşım olasılığı ve toparlanma süresi | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
@@ -29,8 +29,11 @@ Ham ve ara veri bu repoda yok. Ölçüm dosyası tek başına yaklaşık 1,8 GB.
 |---|---|---|
 | [BeachWatch, California Open Data](https://data.ca.gov/dataset/b9c8ce91-40ff-4ad3-8164-bc17c46afb44) | Su kalitesi ölçümleri, istasyonlar, uyarılar, plaj bilgileri | `betikler/00_veri_indir.py`, `ham/` klasörüne |
 | [NOAA GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | Günlük yağış | Fizibilite betiği ve `03_yagis_eslestir.py`, `ghcn_cache/` klasörüne |
+| [OpenStreetMap, Geofabrik Kaliforniya dosyası](https://download.geofabrik.de/north-america/us/california.html) | Dere, drenaj, liman, mendirek ve kıyı çizgisi | `betikler/13_osm_hazirla.py`, `ham/osm/` klasörüne (yaklaşık 1,3 GB) |
 
 Veri sözlüğü: [kaynaklar/sozluk/beach-watch-data-dictionary.pdf](kaynaklar/sozluk/beach-watch-data-dictionary.pdf)
+
+İstasyon tipi önerileri © OpenStreetMap katkıcılarının verisinden üretildi ([ODbL](https://www.openstreetmap.org/copyright)).
 
 Kaynak veriler güncellenebilir. Bugün indirilen dosyalarla rapordaki sayılar birebir çıkmayabilir.
 
@@ -69,6 +72,8 @@ python betikler/09_takip_ornegi.py
 python betikler/10_istasyon_kontrol_listesi.py
 python betikler/11_uyari_verisi.py
 python betikler/12_duyarlilik.py
+python betikler/13_osm_hazirla.py
+python betikler/14_istasyon_tipi_oneri.py
 ```
 
 | Betik | İşi |
@@ -87,7 +92,9 @@ python betikler/12_duyarlilik.py
 | `10_istasyon_kontrol_listesi.py` | Dere/drenaj noktaları için elle kontrol listesi |
 | `11_uyari_verisi.py` | Resmi uyarıların süresi, nedeni ve yağışla eşleşmesi |
 | `12_duyarlilik.py` | Bütün senaryolar tek tabloda |
-| `ortak.py` | 04–12'nin paylaştığı hesaplar; tek başına çalıştırılmaz |
+| `13_osm_hazirla.py` | OpenStreetMap dosyasını indirir, istasyon çevresindeki öğeleri ayıklar |
+| `14_istasyon_tipi_oneri.py` | Kontrol listesine istasyon tipi önerisi ve `kontrol_et` işareti yazar |
+| `ortak.py` | 04–14'ün paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
 

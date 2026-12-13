@@ -119,6 +119,37 @@ Her grup kuru referansa göre azalan sırada. İkinci grupta gözden kaçan dere
 
 Dosya Türkçe Excel için noktalı virgülle ayrıldı ve ondalık virgül kullanıyor. `elle_tip` sütunu doldurulduktan sonra betik yeniden çalışırsa girilen değerler korunur. Analizler bu sütunu henüz kullanmıyor.
 
+### OpenStreetMap ile tip önerisi
+
+`14_istasyon_tipi_oneri.py` listeye üç sütun ekler: `oneri_tip`, `kontrol_et` ve kararın kısa gerekçesi olan `oneri_gerekce`. `elle_tip` sütununa dokunmaz. Analizlerde `elle_tip` doluysa o, boşsa `oneri_tip` geçerli; bu kural `ortak.istasyon_tipleri()` içinde.
+
+| Öneri | Kural (OpenStreetMap) | İsimde ikinci kanıt |
+|---|---|---|
+| `dere_drenaj` | 150 m içinde dere, nehir, kanal, drenaj hattı veya boru ağzı | creek, drain, outfall, channel, river |
+| `kapali_koy` | Liman, marina ya da koy alanında veya denize bakışı kapalı | harbor, bay, cove, lagoon, marina |
+| `acik_plaj` | Yukarıdakilerin dışında kalanlar | |
+| `belirsiz` | Kıyı çizgisine 200 m'den uzak ve başka kanıt yok | |
+
+Kaliforniya'da `natural=bay` etiketlerinin çoğu alan değil nokta. Nokta, koyun sınırını göstermiyor. Bu yüzden istasyonun önünden her yöne 20 km uzunluğunda ışın çizdik; kıyıya veya mendireğe çarpmayan ışınların payına "açıklık" diyoruz. Pay 0,15'in altındaysa istasyon kapalı sayılıyor. Mendirek koruması da bu ölçünün içinde.
+
+| `oneri_tip` | `kontrol_et` = 0 | `kontrol_et` = 1 | Toplam |
+|---|---|---|---|
+| acik_plaj | 214 | 34 | 248 |
+| dere_drenaj | 147 | 142 | 289 |
+| kapali_koy | 135 | 27 | 162 |
+| belirsiz | 0 | 9 | 9 |
+| **Toplam** | **496** | **212** | **708** |
+
+`kontrol_et` = 1 şu durumlarda yazılıyor: isim ile harita çelişiyor, dere 50–150 m uzakta ve isimde ipucu yok, istasyon hem dereye hem kapalı suya uyuyor, açıklık sınıra yakın (0,05–0,22) veya veri yetersiz.
+
+Sınırlar:
+- Eşikler proje tercihi; doğruluğu elle etiketlenmiş bir örnekle ölçülmedi. `kontrol_et` = 0 satırlarında da hata olabilir.
+- Haritada çizilmemiş küçük drenajlar, isimde de geçmiyorsa gözden kaçar.
+- Haritadaki dere hattı yazın kuru olabilir veya yer altından geçebilir.
+- Ölçülen kirlilik (kuru referans) öneride kullanılmadı. Tip daha sonra kirliliği açıklamak için kullanılacağından, kullanmak döngüsel olurdu.
+
+Sayılar: [cikti/asama3/g3_tip_onerisi.md](../cikti/asama3/g3_tip_onerisi.md). Harita verisi © OpenStreetMap katkıcıları, [ODbL](https://www.openstreetmap.org/copyright).
+
 ## 4. Uyarı verisi
 
 Uyarı dosyası 35.748 kayıt ve 98 sütun; plaj bilgisi dosyası 576 plaj ve 25 sütun içeriyor. Tam tablolar: [g4_uyari.md](../cikti/asama3/g4_uyari.md).
@@ -235,7 +266,7 @@ Resmi uyarılar da son yağışlı günden ortanca 3 gün sonra kalkıyor, ama d
 | Kuru referans | Yalnızca eğitim yıllarından, istasyon × mevsim; `kuru_referans.parquet` bütün yılları kullandığı için modele giremez |
 | Ölçüm seçimi | Tüm ölçümler. Önceki ölçümün sonucu ve üzerinden geçen gün modele girdi olabilir, çünkü ölçüm sıklığını bunlar etkiliyor. "Şüpheliler hariç" sonucu yanında verilmeli |
 | Orange `>=` satırları | Kurum doğrulayana kadar belirsiz kalsın; sonuç buna duyarlı değil |
-| İstasyon tipi | `elle_tip` doldurulunca o; o zamana kadar otomatik bayrak |
+| İstasyon tipi | `elle_tip` doluysa o, boşsa `oneri_tip` |
 | Uyarı verisi | Girdi değil, yalnızca karşılaştırma |
 
-Modelden önce sizden beklenen: `cikti/istasyon_tipi_kontrol.csv` dosyasındaki `elle_tip` sütunu, en azından ilk 184 satır.
+Modelden önce sizden beklenen: `cikti/istasyon_tipi_kontrol.csv` dosyasında `kontrol_et` = 1 olan 212 satır. Öneri yanlışsa `elle_tip` sütununa doğru tipi yazın, doğruysa boş bırakın.

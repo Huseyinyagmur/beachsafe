@@ -5,6 +5,7 @@ kullanmali. Hesap tek yerde durunca senaryolar arasindaki fark yalnizca girdiden
 
 Icerik:
   dosya ve tablo yardimcilari : yol, sorgu, parquet_yaz, metin_yaz, tablo_md, uzaklik_km
+  istasyon tipi               : kontrol_listesi_oku, kontrol_listesi_yaz, istasyon_tipleri
   yagis olaylari              : olaylari_bul, olay_ve_gun_tablolari, olay_olcum_tablosu
   kuru hava referansi         : wilson_araligi, kuru_referans_hesapla
   istasyon ici egri           : egri_verisi_hazirla, gun_egrisi
@@ -22,6 +23,8 @@ from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, KURU_ESIK_MM, KURU_PEN
                      TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
+ISTASYON_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy", "belirsiz"]
 GUN_SAYISI = PENCERE_GUN + 1        # 0. gun dahil
 DONMEDI = GUN_SAYISI                # pencere icinde kuru duzeye donmeyen istasyonun kodu
 SINIF_SIRASI = ["72 saatten once", "72 saatte", "72 saatten sonra", "GA genis (karar verilemez)",
@@ -75,6 +78,31 @@ def uzaklik_km(enlem1, boylam1, enlem2, boylam2):
     ara = (np.sin((enlem2 - enlem1) / 2) ** 2
            + np.cos(enlem1) * np.cos(enlem2) * np.sin((boylam2 - boylam1) / 2) ** 2)
     return 6371 * 2 * np.arcsin(np.sqrt(ara))
+
+
+# ---------------------------------------------------------------- istasyon tipi
+def kontrol_listesi_oku():
+    """Elle doldurulan istasyon listesini okur. Excel dosyayi Turkce Windows kodlamasiyla kaydetmis olabilir."""
+    try:
+        return pd.read_csv(KONTROL_LISTESI, sep=";", decimal=",", encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        return pd.read_csv(KONTROL_LISTESI, sep=";", decimal=",", encoding="cp1254")
+
+
+def kontrol_listesi_yaz(tablo):
+    """Listeyi Turkce Excel'in dogru actigi bicimde yazar."""
+    tablo.to_csv(KONTROL_LISTESI, index=False, sep=";", decimal=",", encoding="utf-8-sig")
+
+
+def istasyon_tipleri():
+    """Analizlerin kullanacagi istasyon tipi: elle_tip doluysa her zaman o, bossa oneri_tip."""
+    liste = kontrol_listesi_oku()
+    elle = liste["elle_tip"].astype("string").str.strip().replace("", pd.NA)
+    taninmayan = sorted(set(elle.dropna()) - set(ISTASYON_TIPLERI))
+    if taninmayan:
+        raise ValueError(f"elle_tip icinde taninmayan deger: {taninmayan}. Gecerli: {ISTASYON_TIPLERI}")
+    return pd.DataFrame({"istasyon": liste["istasyon_id"], "tip": elle.fillna(liste["oneri_tip"]),
+                         "kaynak": np.where(elle.notna(), "elle", "oneri")})
 
 
 # ---------------------------------------------------------------- yagis olaylari
