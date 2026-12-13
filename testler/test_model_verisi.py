@@ -7,11 +7,13 @@ import sys
 import numpy as np
 import pandas as pd
 import pytest
+from scipy.sparse import csr_matrix
+from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "betikler"))
-from ortak import (ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, kat_verisi,  # noqa: E402
-                   kuru_referans_oncesi, metrikleri_birlestir, onceki_olcum_ekle, sezon_metrikleri, su_yili,
-                   takip_supheli_mi)
+from ortak import (DONMEDI, ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, kat_verisi,  # noqa: E402
+                   kuru_referans_oncesi, lojistik_kur, metrikleri_birlestir, onceki_olcum_ekle, sezon_metrikleri, su_yili,
+                   takip_supheli_mi, tasarim_matrisi, toparlanma_gunu)
 
 
 def tablo(satirlar, sutunlar):
@@ -104,3 +106,44 @@ def test_siralama_metrikleri_sezon_icinde_hesaplanir():
     sonuc = metrikleri_birlestir(sezonlar).iloc[0]
     assert (sonuc["roc_auc"], sonuc["duyarlilik"], sonuc["ozgulluk"], sonuc["brier_skill"]) == (1, 1, 1, 0)
     assert sonuc["brier"] == pytest.approx(((tahminler["asim"] - tahminler["kural_72"]) ** 2).mean())
+
+
+def ornek_satirlar():
+    """Iki kuru, dort yagis sonrasi satir; tasarim matrisi ve model testlerinde kullanilir."""
+    return pd.DataFrame({
+        "istasyon": [1, 2, 1, 2, 1, 2], "olay_sonrasi": [0, 0, 1, 1, 1, 1], "gun": [np.nan, np.nan, 0, 3, 10, 1],
+        "log_yagis": [np.nan, np.nan, 2.0, 3.0, 1.0, 2.5], "onceki_kuru_gun": [np.nan, np.nan, 12, 80, 5, 30],
+        "ilk_yagis": [np.nan, np.nan, 0, 1, 0, 0], "mevsim": ["yaz", "kis", "kis", "kis", "yaz", "kis"],
+        "tip": ["acik_plaj", "dere_drenaj"] * 3, "ilce": ["A", "B"] * 3, "onceki_asim": [0, 1, np.nan, 0, 1, 0],
+        "onceki_gun": [7, 2, np.nan, 7, 30, 1], "takip_supheli": [False, True, False, False, False, False],
+        "yil": [2010, 2011, 2012, 2013, 2014, 2015]})
+
+
+def test_tasarim_matrisi_kuru_satirda_yagis_girdisi_tasimaz():
+    satirlar = ornek_satirlar()
+    matris, adlar = tasarim_matrisi(satirlar, ["A", "B"], [1, 2])
+    tablo_ = pd.DataFrame(matris.toarray(), columns=adlar)
+    yagis_sutunlari = [ad for ad in adlar if ad.startswith("yagis")]
+    assert tablo_.notna().all().all()
+    assert (tablo_.loc[:1, yagis_sutunlari] == 0).all().all()
+    assert (tablo_.loc[2:, "yagis"] == 1).all()
+
+
+def test_lojistik_cezasi_sklearn_ile_ayni():
+    uretec = np.random.default_rng(0)
+    x = uretec.normal(size=(400, 3))
+    y = (uretec.random(400) < 1 / (1 + np.exp(1 - x[:, 0]))).astype(int)
+    bizim, _ = lojistik_kur(csr_matrix(x), y, np.full(3, 2.0))
+    onlarin = LogisticRegression(C=0.5, fit_intercept=False, tol=1e-10, max_iter=1000).fit(x, y)
+    assert bizim == pytest.approx(onlarin.coef_[0], abs=1e-5)
+    # Agirlik 2, satirin iki kez yazilmasiyla ayni olmali (bootstrap buna dayaniyor).
+    agirlik = np.where(np.arange(400) < 100, 2, 1)
+    agirlikli, _ = lojistik_kur(csr_matrix(x), y, np.full(3, 2.0), agirlik=agirlik)
+    tekrarli, _ = lojistik_kur(csr_matrix(np.vstack([x, x[:100]])), np.append(y, y[:100]), np.full(3, 2.0))
+    assert agirlikli == pytest.approx(tekrarli, abs=1e-6)
+
+
+def test_toparlanma_gunu_ilk_dusus():
+    fazla = np.array([[0.10, 0.03, 0.01, 0.05], [0.01, 0.0, 0.0, 0.0], [0.5, 0.4, 0.3, 0.2]])
+    # Son satir hic dusmuyor: pencere icinde donmedi kodu.
+    assert toparlanma_gunu(fazla, 0.02).tolist() == [2, 0, DONMEDI]

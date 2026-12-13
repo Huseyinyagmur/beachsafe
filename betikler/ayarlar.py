@@ -116,3 +116,41 @@ OLASILIK_KIRPMA = 0.001       # log loss icin olasiliklar [0,001; 0,999] araligi
 KALIBRASYON_SINIRLARI = [0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1]  # tahmin olasiligi kutulari [proje]
 NOWCAST_DUYARLILIK = 0.30     # NowCast olcutu: en az bu duyarlilik ... [kullanici karari, kaynagi dogrulanmadi]
 NOWCAST_FARK = 0.10           # ... ve mevcut yontemden en az bu kadar yuksek [kullanici karari, kaynagi dogrulanmadi]
+
+# ------------------------------------------------------------ Lojistik regresyon (Asama 4, 23 ve 25)
+GUN_DUGUMLERI = [0, 2, 4, 10] # gun spline'inin dugumleri; hizli inis ilk gunlerde oldugu icin orada sik [proje]
+REFERANS_YAGIS_MM = 15        # yagis bu degere gore ortalanir; ana katsayilar 15 mm icin okunur [proje]
+REFERANS_KURU_GUN = 12        # onceki kuru gun sayisi bu degere gore ortalanir (model verisinde medyan 12) [veri]
+REFERANS_OLCUM_GUN = 7        # onceki olcumun yasi bu degere gore ortalanir (medyan 7) [veri]
+REFERANS_YIL = 2012           # yil egilimi bu yila gore, 10 yillik birimle [proje]
+TIP_REFERANS = "acik_plaj"    # katsayilarin karsilastirildigi istasyon tipi [proje]
+ILCE_REFERANS = "Orange"      # katsayilarin karsilastirildigi ilce (en cok satir) [proje]
+CEZA_IZGARASI = [0.3, 1, 3, 10, 30]  # istasyon katsayilarinin L2 cezasi icin denenen degerler [proje]
+SABIT_CEZA = 0.001            # diger katsayilara yalniz sayisal kararlilik icin verilen cok kucuk ceza [proje]
+IC_KAT = 4                    # ceza secimi icin ic capraz dogrulama: egitim sezonlari 4 gruba bolunur [proje]
+NEWTON_EN_COK = 50            # Newton yonteminin en fazla adim sayisi [proje]
+NEWTON_HASSASIYET = 1e-6      # en buyuk katsayi degisimi bundan kucukse dur [proje]
+NEWTON_EN_BUYUK_ADIM = 4      # bir adimda katsayi en fazla bu kadar degisir [proje]
+ISLEM_SAYISI = 8              # ayni anda calisan islem sayisi; sonucu degistirmez, yalniz sureyi kisaltir [proje]
+ILERI_ILK_SEZON = 2005        # yalniz gecmisle egitim denemesinde ilk test sezonu [proje]
+
+# ------------------------------------------------------------ LightGBM (Asama 4, 24)
+LGBM_AYARLARI = {"objective": "binary", "metric": "binary_logloss", "learning_rate": 0.05, "num_leaves": 31,
+                 "min_data_in_leaf": 200, "feature_fraction": 0.8, "cat_smooth": 50, "cat_l2": 20,
+                 "deterministic": True, "force_row_wise": True, "num_threads": 8, "verbosity": -1}
+                              # kucuk agaclar ve buyuk yaprak: istasyon kimligini ezberlemesin diye [proje]
+LGBM_EN_COK_AGAC = 2000       # en fazla agac; gercek sayiyi ic dogrulama secer [proje]
+LGBM_SABIR = 50               # ic dogrulama bu kadar agac boyunca iyilesmezse egitim durur [proje]
+KALIBRASYON_HATA_SINIRI = 0.01  # ic dogrulamada ortalama kalibrasyon hatasi bunu asarsa duzeltilir [proje]
+SHAP_ORNEK = 50000            # SHAP hesaplanan satir sayisi [proje]
+TOHUM_LGBM = 2026             # 24: rastgele sayi tohumu [proje]
+
+# ------------------------------------------------------------ Istasyon bazinda toparlanma (Asama 4, 25)
+SENARYOLAR = [("5 mm", 5, 0), ("15 mm", 15, 0), ("30 mm", 30, 0), ("30 mm, ilk yagis", 30, 1)]
+                              # (ad, yagis mm, sezonun ilk yagisi mi) [kullanici karari]
+DELTA = 0.02                  # fazla risk bunun altina inince istasyon toparlandi sayilir [kullanici karari]
+DELTA_DUYARLILIK = [0.01, 0.05]  # duyarlilik analizinde denenen DELTA degerleri [proje]
+TAHMIN_YILI = 2025            # senaryolarin yili: verideki son tam takvim yili [proje]
+BOOT_TOPARLANMA = 200         # 25: kume bootstrap tekrari [kullanici karari]
+TOHUM_TOPARLANMA = 2026       # 25: rastgele sayi tohumu [proje]
+KESINLIK = 0.9                # tekrarlarin en az bu payi ayni sonucu verirse istasyon icin sonuc "guclu" [proje]

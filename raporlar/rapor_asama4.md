@@ -177,3 +177,90 @@ Kuru referansın üstünlüğü zamanla azalıyor. 2001–2009'da skill 0,073 il
 - **Log loss** için olasılıklar 0,001–0,999 arasına kırpıldı; kuru referansı 0 olan istasyonlar bu seçime duyarlı.
 
 Sezon tabloları: [g1_kiyas.md](../cikti/asama4/g1_kiyas.md), [g1_sezon.csv](../cikti/asama4/g1_sezon.csv).
+
+## 2. Lojistik regresyon (ana model)
+
+### Model
+
+Görev tanımındaki girdiler ve üç etkileşim (gün × log yağış, gün × istasyon tipi, gün × ilk yağış). Eklenen ayrıntılar:
+- Gün, kübik spline ile giriyor (düğümler 0, 2, 4, 10). Yağış girdileri kuru satırlarda sıfır; model kuru seviyeyi ayrı öğreniyor.
+- Önceki ölçümün sonucu ile yaşının çarpımı da var, çünkü eski bir aşım yeni bir aşım kadar bilgi vermez. `belirsiz` tipin (4 istasyon) ayrı gün eğrisi yok.
+- L2 cezası yalnızca istasyon katsayılarında. scikit-learn bütün katsayılara aynı cezayı verdiği için model Newton yöntemiyle `ortak.lojistik_kur` içinde kuruldu; eşit ceza verildiğinde sonucu scikit-learn ile aynı (`testler/`).
+- Ceza her test sezonu için yalnızca eğitim sezonlarında, 4 parçalı iç doğrulamayla seçildi. 29 sezonun hepsinde 1 çıktı.
+
+### Başarı
+
+Bütün satırlar:
+
+| Yöntem | Brier | Brier skill | Log loss | PR-AUC | ROC-AUC | Duyarlılık (özgüllük 0,918) |
+|---|---|---|---|---|---|---|
+| 72 saat kuralı | 0,0704 | 0 | 0,265 | 0,125 | 0,596 | 0,274 |
+| Kuru referans (önceki yıllar) | 0,0644 | 0,086 | 0,244 | 0,294 | 0,756 | 0,361 |
+| Kuru referans (tüm eğitim) | 0,0626 | 0,111 | 0,233 | 0,327 | 0,787 | 0,400 |
+| **Lojistik** | **0,0561** | **0,204** | **0,204** | **0,4435** | **0,842** | **0,542** |
+| Lojistik, gecikme 2 gün | 0,0565 | 0,198 | 0,206 | 0,436 | 0,8395 | 0,5335 |
+
+Yalnızca yağış sonrası satırlar:
+
+| Yöntem | Brier | Brier skill | Log loss | PR-AUC | ROC-AUC | Duyarlılık (özgüllük 0,592) |
+|---|---|---|---|---|---|---|
+| 72 saat kuralı | 0,1222 | 0 | 0,405 | 0,2095 | 0,632 | 0,672 |
+| Kuru referans (önceki yıllar) | 0,1188 | 0,028 | 0,434 | 0,353 | 0,716 | 0,720 |
+| Kuru referans (tüm eğitim) | 0,1173 | 0,040 | 0,416 | 0,379 | 0,742 | 0,752 |
+| **Lojistik** | **0,0931** | **0,238** | **0,308** | **0,545** | **0,843** | **0,880** |
+| Lojistik, gecikme 2 gün | 0,0937 | 0,233 | 0,310 | 0,539 | 0,841 | 0,878 |
+
+- **Model 29 sezonun hepsinde 72 saat kuralından iyi.** Skill medyanı 0,180.
+- **NowCast ölçütünü karşılıyor:** bütün satırlarda duyarlılık kuraldan 0,269, yağış sonrasında 0,208 yüksek.
+- **Laboratuvar gecikmesi az etkiliyor:** 2 gün gecikmede skill 0,204'ten 0,198'e iniyor.
+
+**Yalnızca geçmişle eğitim.** Sezon dışarıda düzeninde model, test sezonundan sonraki yılları da görüyor. Gerçek kullanıma daha yakın bir deneme için 2005'ten sonraki her sezonu yalnızca kendinden önceki sezonlarla eğitilen modelle tahmin ettik. Skill 0,174'ten 0,164'e düştü; 22 sezonun 22'sinde yine kuraldan iyi.
+
+### Kalibrasyon
+
+![Kalibrasyon](../sekiller/g14_lojistik_kalibrasyon.png)
+
+Tahminlerin çoğu gerçekleşen orana yakın. Sapma en yüksek kutuda: yağış sonrası ortalama 0,704 dediği satırlarda gerçekleşen oran 0,650. Model çok kirli günlerde riski biraz abartıyor.
+
+### Odds oranları
+
+Odds, aşım olasılığının aşmama olasılığına oranı. Odds oranı 2 ise koşul, odds'u iki katına çıkarıyor. Bu, olasılığın iki katına çıkması demek değil; düşük olasılıklarda ikisi yakındır.
+
+![Odds oranları](../sekiller/g15_lojistik_odds.png)
+
+15 mm yağıştan sonra, aynı istasyonun kuru gününe göre (%95 GA):
+
+| Gün | acik_plaj | dere_drenaj | kapali_koy |
+|---|---|---|---|
+| 0 | 11,5 (9,8–13,6) | 10,1 (8,6–11,9) | 11,4 (8,6–15,0) |
+| 1 | 5,7 (4,9–6,8) | 6,1 (5,2–7,1) | 7,4 (5,4–10,2) |
+| 2 | 2,3 (1,9–2,7) | 2,4 (2,1–2,7) | 3,4 (2,7–4,4) |
+| 3 | 1,5 (1,3–1,7) | 1,6 (1,5–1,8) | 1,8 (1,5–2,2) |
+| 4 | 1,4 (1,2–1,6) | 1,6 (1,4–1,8) | 1,2 (1,0–1,3) |
+| 5 | 1,3 (1,1–1,6) | 1,5 (1,3–1,7) | 0,9 (0,8–1,1) |
+| 7 | 1,3 (1,1–1,5) | 1,2 (1,1–1,4) | 1,0 (0,8–1,1) |
+
+| Koşul | Odds oranı (%95 GA) |
+|---|---|
+| Yağış 15 mm yerine 30 mm: 0. gün | 1,83 (1,71–1,97) |
+| Yağış 15 mm yerine 30 mm: 3. gün | 1,24 (1,17–1,31) |
+| Yağış 15 mm yerine 30 mm: 5. gün | 1,09 (1,04–1,16) |
+| Sezonun ilk yağışı / diğer yağış: 1. gün | 2,37 (1,75–3,20) |
+| Sezonun ilk yağışı / diğer yağış: 3. gün | 1,20 (0,85–1,69) |
+| Sezonun ilk yağışı / diğer yağış: 5. gün | 1,50 (1,22–1,85) |
+| Önceki ölçüm aşım / temiz: 1 gün önce | 4,33 (3,88–4,82) |
+| Önceki ölçüm aşım / temiz: 7 gün önce | 2,79 (2,55–3,06) |
+| Önceki ölçüm aşım / temiz: 30 gün önce | 2,31 (1,91–2,79) |
+| dere_drenaj / acik_plaj, kuru gün | 2,31 (1,89–2,82) |
+| kapali_koy / acik_plaj, kuru gün | 2,60 (2,06–3,27) |
+| Kasım–Mart / Nisan–Ekim, kuru gün | 1,53 (1,44–1,63) |
+| 10 yıl sonra / önce | 0,81 (0,76–0,88) |
+
+Sade okuma:
+- **Yağmurun etkisi ilk iki günde çok büyük, 3. günde küçük ama bitmiş değil.** 3. günde odds kuru güne göre hâlâ 1,5–1,8 kat.
+- **Kapalı koylarda etki ilk günlerde daha güçlü, 5. günde bitiyor.** Dere/drenaj noktalarında 4–6. günlerde 1,35–1,57 düzeyinde sürüyor.
+- **Daha çok yağmur daha yüksek risk** demek, ama fark günler geçtikçe kapanıyor.
+- **Önceki aşım güçlü bir işaret.** Bir ay önceki aşım bile odds'u iki kattan fazla artırıyor; kirlilik aynı istasyonlarda ve dönemlerde kümeleniyor.
+- **Aşım odds'u on yılda yaklaşık %19 düşüyor.** Ölçülen istasyonlar ve ölçüm sıklığı da yıllar içinde değiştiği için bu, suyun temizlendiğinin kanıtı değil.
+
+Odds oranları ilişki gösterir, neden-sonuç göstermez. Güven aralıkları aynı ilçe ve sezondaki ölçümleri birbirine bağımlı sayıyor ve istasyon etkisinin belirsizliğini içeriyor. Bütün günler ve ilçeler: [g2_odds.csv](../cikti/asama4/g2_odds.csv); tam tablolar: [g2_lojistik.md](../cikti/asama4/g2_lojistik.md).

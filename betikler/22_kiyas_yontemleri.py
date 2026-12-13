@@ -19,10 +19,11 @@ Ek satirlar (duyarlilik):
 import numpy as np
 import pandas as pd
 
-from ayarlar import ERKEN_GUN, KURAL_GUN, LAB_GECIKME_DUYARLILIK, MIN_KURU, NOWCAST_DUYARLILIK, NOWCAST_FARK, SON_OLCUM_GUN
+from ayarlar import ERKEN_GUN, KURAL_GUN, LAB_GECIKME_DUYARLILIK, MIN_KURU, SON_OLCUM_GUN
 from grafik import YAZI2, cizgi, plt
 from ortak import (kalibrasyon_tablosu, kat_verisi, kuru_referans_oncesi, metin_yaz, metrikleri_birlestir,
-                   onceki_olcum_ekle, parquet_yaz, sezon_metrikleri, sorgu, tablo_md, yol)
+                   nowcast_tablosu, onceki_olcum_ekle, parquet_yaz, sezon_metrikleri, sezon_ozeti, sorgu,
+                   tablo_md, yol)
 
 YONTEMLER = {"kural_72": "a) 72 saat kurali", "son_olcum": "b) Son olcum",
              "kuru_ref": "c) Kuru referans (onceki yillar)",
@@ -107,18 +108,6 @@ def isaret_basarisi(gercek, isaret):
     return dict(duyarlilik=isaret[asim].mean(), ozgulluk=(~isaret[~asim]).mean())
 
 
-def nowcast_tablosu(metrikler):
-    """NowCast olcutu: duyarlilik esigi ve mevcut yontemden (72 saat kurali) fark."""
-    tablo = metrikler[["yontem", "duyarlilik", "ozgulluk"]].copy()
-    tablo["kuraldan_fark"] = tablo["duyarlilik"] - tablo["duyarlilik"].iloc[0]
-    yeterli = tablo["duyarlilik"] >= NOWCAST_DUYARLILIK
-    daha_iyi = tablo["kuraldan_fark"] >= NOWCAST_FARK
-    tablo["duyarlilik_yeterli"] = np.where(yeterli, "evet", "hayir")
-    tablo["olcut"] = np.where(yeterli & daha_iyi, "karsiliyor", "karsilamiyor")
-    tablo.loc[0, "olcut"] = "(mevcut yontem)"
-    return tablo
-
-
 def uyari_tablosu(tahminler):
     """Evet/hayir uyarisi veren yontemlerin kendi calisma noktasi."""
     isaretler = {"kural_72": "uyari_gunu", "son_olcum": "son_asim", "son_olcum_gecikme2": "son_asim_gecikme2"}
@@ -129,16 +118,6 @@ def uyari_tablosu(tahminler):
                              uyarida_asim_orani=tahminler.loc[isaret, "asim"].mean(),
                              **isaret_basarisi(tahminler["asim"], isaret)))
     return pd.DataFrame(satirlar)
-
-
-def sezon_ozeti(sezonlar):
-    """Sezonlar arasindaki dagilim ve kuraldan iyi olunan sezon sayisi."""
-    ozet = sezonlar.groupby("yontem", sort=False).agg(
-        brier_medyan=("brier", "median"), brier_en_dusuk=("brier", "min"), brier_en_yuksek=("brier", "max"),
-        skill_medyan=("brier_skill", "median"), roc_auc_medyan=("roc_auc", "median"),
-        pr_auc_medyan=("pr_auc", "median"), duyarlilik_medyan=("duyarlilik", "median"),
-        kuraldan_iyi_sezon=("brier_skill", lambda skill: int((skill > 0).sum())), sezon=("su_yili", "size"))
-    return ozet.reset_index()
 
 
 def sezon_genis(sezonlar, metrik):

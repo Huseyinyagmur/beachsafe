@@ -14,19 +14,29 @@ Icerik:
   model verisi ve dogrulama   : su_yili, firtina_numarasi, firtina_sezonu, onceki_olcum_ekle,
                                 takip_supheli_mi, kuru_referans_oncesi,
                                 kat_verisi, ayni_ozgullukte_duyarlilik, tahmin_metrikleri,
-                                sezon_metrikleri, metrikleri_birlestir, kalibrasyon_tablosu
+                                sezon_metrikleri, metrikleri_birlestir, nowcast_tablosu, sezon_ozeti,
+                                kalibrasyon_tablosu
+  lojistik regresyon          : tasarim_matrisi, ceza_vektoru, lojistik_olasilik, lojistik_kur,
+                                istasyon_cezasi_sec
+  toparlanma                  : toparlanma_gunu
 """
 import os
 
 import duckdb
 import numpy as np
 import pandas as pd
+from scipy.sparse import csr_matrix, hstack
+from scipy.special import expit
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score, roc_curve
+from sklearn.preprocessing import SplineTransformer
 
-from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI,
-                     KURU_ESIK_MM, KURU_PENCERE, LAB_GECIKME_GUN, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY,
-                     OLASILIK_KIRPMA, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, SU_YILI_ILK_AY, TAKIP_GUN,
-                     TIP_ONCELIGI, TOHUM_EGRI, TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
+from ayarlar import (BOOT_EGRI, BOOT_IYILESME, CEZA_IZGARASI, ERKEN_GUN, GUN_DUGUMLERI, IC_KAT, ILCE_REFERANS,
+                     ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI, KURU_ESIK_MM, KURU_PENCERE, LAB_GECIKME_GUN,
+                     MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY, NEWTON_EN_BUYUK_ADIM, NEWTON_EN_COK,
+                     NEWTON_HASSASIYET, NOWCAST_DUYARLILIK, NOWCAST_FARK, OLASILIK_KIRPMA, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN,
+                     REFERANS_KURU_GUN, REFERANS_OLCUM_GUN, REFERANS_YAGIS_MM, REFERANS_YIL, SABIT_CEZA,
+                     SU_YILI_ILK_AY, TAKIP_GUN, TIP_ONCELIGI, TIP_REFERANS, TOHUM_EGRI, TOHUM_IYILESME,
+                     YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
@@ -592,6 +602,28 @@ def metrikleri_birlestir(sezonlar):
     return sonuc
 
 
+def nowcast_tablosu(metrikler):
+    """NowCast olcutu: duyarlilik esigi ve mevcut yontemden (72 saat kurali) fark."""
+    tablo = metrikler[["yontem", "duyarlilik", "ozgulluk"]].copy()
+    tablo["kuraldan_fark"] = tablo["duyarlilik"] - tablo["duyarlilik"].iloc[0]
+    yeterli = tablo["duyarlilik"] >= NOWCAST_DUYARLILIK
+    daha_iyi = tablo["kuraldan_fark"] >= NOWCAST_FARK
+    tablo["duyarlilik_yeterli"] = np.where(yeterli, "evet", "hayir")
+    tablo["olcut"] = np.where(yeterli & daha_iyi, "karsiliyor", "karsilamiyor")
+    tablo.loc[0, "olcut"] = "(mevcut yontem)"
+    return tablo
+
+
+def sezon_ozeti(sezonlar):
+    """Sezonlar arasindaki dagilim ve kuraldan iyi olunan sezon sayisi."""
+    ozet = sezonlar.groupby("yontem", sort=False).agg(
+        brier_medyan=("brier", "median"), brier_en_dusuk=("brier", "min"), brier_en_yuksek=("brier", "max"),
+        skill_medyan=("brier_skill", "median"), roc_auc_medyan=("roc_auc", "median"),
+        pr_auc_medyan=("pr_auc", "median"), duyarlilik_medyan=("duyarlilik", "median"),
+        kuraldan_iyi_sezon=("brier_skill", lambda skill: int((skill > 0).sum())), sezon=("su_yili", "size"))
+    return ozet.reset_index()
+
+
 def kalibrasyon_tablosu(gercek, olasilik):
     """Tahmin olasiligi kutularinda ortalama tahmin ve gerceklesen asim orani."""
     kutu = pd.cut(olasilik, KALIBRASYON_SINIRLARI, include_lowest=True)
@@ -600,3 +632,114 @@ def kalibrasyon_tablosu(gercek, olasilik):
                                                  gerceklesen=("gercek", "mean"))
     ozet["fark"] = ozet["gerceklesen"] - ozet["ortalama_tahmin"]
     return ozet.rename_axis("olasilik_kutusu").reset_index()
+
+
+# ---------------------------------------------------------------- lojistik regresyon
+def gun_egrisi_sutunlari(gunler):
+    """Gun icin kubik spline sutunlari; hepsi 0. gunde sifirdir, yani 0. gun referanstir."""
+    donusturucu = SplineTransformer(knots=np.reshape(GUN_DUGUMLERI, (-1, 1)), degree=3, include_bias=True)
+    sutunlar = donusturucu.fit(np.reshape(GUN_DUGUMLERI, (-1, 1))).transform(np.reshape(gunler, (-1, 1)))
+    # Sutunlarin toplami her gun 1'dir; biri atilmazsa "yagis" sutunuyla ayni bilgiyi tasir.
+    sifir_gunu = donusturucu.transform([[0]])
+    return (sutunlar - sifir_gunu)[:, 1:]
+
+
+def tasarim_matrisi(satirlar, ilceler, istasyonlar):
+    """Lojistik modelin girdi matrisi (seyrek) ve sutun adlari. Istasyon sutunlari en sondadir.
+
+    "yagis" ile baslayan sutunlar kuru satirlarda 0'dir; model kuru seviyeyi geri kalanlardan ogrenir."""
+    yagis = satirlar["olay_sonrasi"].to_numpy(float)
+    log_yagis = satirlar["log_yagis"].fillna(0).to_numpy() - np.log(REFERANS_YAGIS_MM)
+    log_kuru = np.log(satirlar["onceki_kuru_gun"].fillna(REFERANS_KURU_GUN).to_numpy(float) / REFERANS_KURU_GUN)
+    ilk_yagis = satirlar["ilk_yagis"].fillna(0).to_numpy(float)
+    onceki_asim = satirlar["onceki_asim"].fillna(0).to_numpy(float)
+    log_onceki = np.log(satirlar["onceki_gun"].fillna(REFERANS_OLCUM_GUN).to_numpy(float) / REFERANS_OLCUM_GUN)
+    sutunlar = {
+        "sabit": np.ones(len(satirlar)),
+        "kis": (satirlar["mevsim"] == "kis").to_numpy(float),
+        "yil_10": (satirlar["yil"].to_numpy(float) - REFERANS_YIL) / 10,
+        "onceki_asim": onceki_asim,
+        "onceki_gun_log": log_onceki,
+        "onceki_asim x gun_log": onceki_asim * log_onceki,
+        "onceki_yok": satirlar["onceki_asim"].isna().to_numpy(float),
+        "takip_supheli": satirlar["takip_supheli"].to_numpy(float),
+        "yagis": yagis,
+        "yagis: log_mm": yagis * log_yagis,
+        "yagis: log_kuru_gun": yagis * log_kuru,
+        "yagis: ilk_yagis": yagis * ilk_yagis}
+    for tip in ISTASYON_TIPLERI:
+        if tip != TIP_REFERANS:
+            sutunlar[f"tip {tip}"] = (satirlar["tip"] == tip).to_numpy(float)
+    for ilce in ilceler:
+        if ilce != ILCE_REFERANS:
+            sutunlar[f"ilce {ilce}"] = (satirlar["ilce"] == ilce).to_numpy(float)
+    # 4 istasyonluk "belirsiz" tipin ayri bir gun egrisini ogrenecek kadar verisi yok.
+    egrili_tipler = [tip for tip in ISTASYON_TIPLERI if tip not in (TIP_REFERANS, "belirsiz")]
+    for tip in egrili_tipler:
+        sutunlar[f"yagis: {tip}"] = yagis * sutunlar[f"tip {tip}"]
+    egri = gun_egrisi_sutunlari(satirlar["gun"].fillna(0).to_numpy(float))
+    carpanlar = {"": yagis, " x log_mm": sutunlar["yagis: log_mm"], " x ilk_yagis": sutunlar["yagis: ilk_yagis"]}
+    carpanlar.update({f" x {tip}": sutunlar[f"yagis: {tip}"] for tip in egrili_tipler})
+    for ek, carpan in carpanlar.items():
+        for sira in range(egri.shape[1]):
+            sutunlar[f"yagis: gun_{sira + 1}{ek}"] = carpan * egri[:, sira]
+    istasyon_sirasi = pd.Categorical(satirlar["istasyon"], categories=istasyonlar).codes
+    if (istasyon_sirasi < 0).any():
+        raise ValueError("istasyon listesinde olmayan istasyon var")
+    istasyon_matrisi = csr_matrix((np.ones(len(satirlar)), (np.arange(len(satirlar)), istasyon_sirasi)),
+                                  shape=(len(satirlar), len(istasyonlar)))
+    matris = hstack([csr_matrix(np.column_stack(list(sutunlar.values()))), istasyon_matrisi], format="csr")
+    return matris, list(sutunlar) + [f"istasyon {istasyon}" for istasyon in istasyonlar]
+
+
+def ceza_vektoru(adlar, istasyon_cezasi):
+    """Yalniz istasyon katsayilari cezalandirilir: az verili istasyon kendi tipinin ortalamasina cekilir."""
+    return np.array([istasyon_cezasi if ad.startswith("istasyon ") else SABIT_CEZA for ad in adlar])
+
+
+def lojistik_olasilik(matris, katsayi):
+    """Modelin asim olasiliklari."""
+    return expit(matris @ katsayi)
+
+
+def lojistik_kur(matris, asim, ceza, agirlik=None, baslangic=None):
+    """L2 cezali lojistik regresyonu Newton yontemiyle kurar; katsayilari ve ikinci turev matrisini dondurur.
+
+    Cezali log-olabilirlik: toplam(agirlik * log-olabilirlik) - 0.5 * toplam(ceza * katsayi^2).
+    scikit-learn butun katsayilara ayni cezayi verir; burada her katsayinin cezasi ayri."""
+    asim = np.asarray(asim, float)
+    agirlik = np.ones(len(asim)) if agirlik is None else np.asarray(agirlik, float)
+    katsayi = np.zeros(matris.shape[1]) if baslangic is None else baslangic.copy()
+    for _ in range(NEWTON_EN_COK):
+        olasilik = lojistik_olasilik(matris, katsayi)
+        egim = matris.T @ (agirlik * (asim - olasilik)) - ceza * katsayi
+        satir_agirligi = agirlik * olasilik * (1 - olasilik)
+        ikinci_turev = (matris.T @ matris.multiply(satir_agirligi[:, None]).tocsr()).toarray()
+        ikinci_turev[np.diag_indices_from(ikinci_turev)] += ceza
+        adim = np.linalg.solve(ikinci_turev, egim)
+        # Cok buyuk adim olasiliklari 0 veya 1'e yapistirir ve yontem iraksar.
+        katsayi = katsayi + adim * min(1, NEWTON_EN_BUYUK_ADIM / np.abs(adim).max())
+        if np.abs(adim).max() < NEWTON_HASSASIYET:
+            return katsayi, ikinci_turev
+    raise RuntimeError("lojistik regresyon yakinsamadi")
+
+
+def istasyon_cezasi_sec(matris, satirlar, adlar):
+    """Istasyon cezasini sezon gruplariyla ic capraz dogrulamada, log loss'a gore secer."""
+    sezonlar = np.sort(satirlar["su_yili"].unique())
+    grup = satirlar["su_yili"].map({sezon: sira % IC_KAT for sira, sezon in enumerate(sezonlar)}).to_numpy()
+    asim = satirlar["asim"].to_numpy()
+    kayiplar = np.zeros(len(CEZA_IZGARASI))
+    for kat in range(IC_KAT):
+        egitim, sinama = np.where(grup != kat)[0], np.where(grup == kat)[0]
+        katsayi = None
+        for sira, deger in enumerate(CEZA_IZGARASI):
+            katsayi, _ = lojistik_kur(matris[egitim], asim[egitim], ceza_vektoru(adlar, deger), baslangic=katsayi)
+            kayiplar[sira] += log_loss(asim[sinama], lojistik_olasilik(matris[sinama], katsayi), normalize=False)
+    return CEZA_IZGARASI[int(np.argmin(kayiplar))], kayiplar / len(satirlar)
+
+
+def toparlanma_gunu(fazla_risk, delta):
+    """Son eksendeki gunlerde fazla riskin delta'nin altina indigi ilk gun; hic inmezse DONMEDI."""
+    dustu = fazla_risk < delta
+    return np.where(dustu.any(axis=-1), dustu.argmax(axis=-1), DONMEDI)
