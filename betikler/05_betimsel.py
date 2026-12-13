@@ -3,7 +3,7 @@ Girdi : veri/*.parquet (01-04 betikleri)
 Cikti : cikti/asama2/*.md tablolar, sekiller/*.png, veri/egri_*.parquet
 Istasyon ici fark: her olay-sonrasi olcum, kendi istasyonunun AYNI MEVSIMDEKI kuru hava oranindan
 cikarilir (fark = asim - p0). Mevsim referansinda >= MIN_KURU kuru gun olmayan olcumler disarida.
-Guven araliklari: istasyon duzeyinde kume bootstrap (B=BOOT), yuzdelik %95.
+Guven araliklari: istasyon duzeyinde kume bootstrap (BOOT_EGRI tekrar, ortak.py), yuzdelik %95.
 """
 import os
 
@@ -13,8 +13,8 @@ import pandas as pd
 
 from ayarlar import (FIZ_ADAY, ILK_YAGIS_KURU_GUN, MAX_KM, MIKTAR_SINIRLARI, MIN_IST_GUN, MIN_KAPSAM,
                      MIN_KURU, TOHUM_EGRI, YAZ_AYLARI)
-from ayarlar import BOOT_EGRI as BOOT
 from grafik import RENK, YAZI2, cizgi, plt
+from ortak import gun_egrisi, parquet_yaz
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(KOK, *a).replace("\\", "/")
@@ -42,13 +42,6 @@ def md(df, fmt="{:.3f}"):
         if d[c].dtype.kind == "f":
             d[c] = d[c].map(lambda v: "" if pd.isna(v) else fmt.format(v))
     return tablo_md(d) + "\n"
-
-
-def parquet_yaz(df, ad, anahtar):
-    """Anahtar sutunlara gore sirali yazar; satir sirasi tekrar uretilebilirligi etkiler."""
-    duckdb.register("_df", df)
-    duckdb.sql(f"COPY (SELECT * FROM _df ORDER BY {anahtar}) TO '{P('veri', ad)}' (FORMAT PARQUET)")
-    duckdb.unregister("_df")
 
 
 # ======================================================== GOREV 3: harita
@@ -142,31 +135,7 @@ oo["istasyon_tipi"] = np.where(oo.istasyon.map(sta.set_index("istasyon").dere_dr
 parquet_yaz(oo, "egri_olay_olcum.parquet", "olay_id, tarih")
 
 
-def egri(d, boot=True):
-    """gun bazinda: ham oran, ortalama referans, fark (olcum agirlikli), oran, istasyon medyani + bootstrap GA."""
-    a = d.groupby(["istasyon", "gun"]).agg(s_asim=("asim", "sum"), s_p0=("p0", "sum"), n=("asim", "size")).reset_index()
-    tab = a.groupby("gun")[["s_asim", "s_p0", "n"]].sum()
-    out = pd.DataFrame({"n_olcum": tab.n, "ham_oran": tab.s_asim / tab.n, "kuru_ref": tab.s_p0 / tab.n})
-    out["fark"] = out.ham_oran - out.kuru_ref
-    out["oran"] = out.ham_oran / out.kuru_ref
-    a["f"] = (a.s_asim - a.s_p0) / a.n
-    sm = a[a.n >= MIN_IST_GUN].groupby("gun").f.agg(["median", "size"])
-    out["ist_medyan_fark"], out["n_ist"] = sm["median"], sm["size"]
-    if boot:
-        ist = a.istasyon.unique()
-        W = a.pivot_table(index="istasyon", columns="gun", values=["s_asim", "s_p0", "n"], aggfunc="sum", fill_value=0)
-        S, R, N = W["s_asim"].values, W["s_p0"].values, W["n"].values
-        bs = []
-        for _ in range(BOOT):
-            ix = rng.integers(0, len(ist), len(ist))
-            bs.append((S[ix].sum(0) - R[ix].sum(0)) / np.maximum(N[ix].sum(0), 1))
-        bs = np.array(bs)
-        out["fark_ga_alt"] = pd.Series(np.percentile(bs, 2.5, axis=0), index=W["n"].columns)
-        out["fark_ga_ust"] = pd.Series(np.percentile(bs, 97.5, axis=0), index=W["n"].columns)
-    return out.reset_index()
-
-
-ana = egri(oo)
+ana = gun_egrisi(oo, rng)
 sat = [f"Olay-sonrasi olcum (asim belirli): {n_once:,}; ayni mevsim kuru referansi >= {MIN_KURU} gun olan: "
        f"{len(oo):,} (istasyon {oo.istasyon.nunique()}, istasyon-olay {oo.olay_id.nunique():,})\n"]
 g5 = "### Yagis sonrasi gun bazinda asim orani ve istasyon ici fark (tum olaylar)\n\n" + sat[0] + "\n" + md(ana)
@@ -175,7 +144,7 @@ for kol, ad_k in [("miktar", "Yagis miktari"), ("ilk_yagis", "Sezonun ilk yagisi
                   ("istasyon_tipi", "Istasyon tipi")]:
     parts = []
     for v, d in oo.groupby(kol, observed=True):
-        e = egri(d); e.insert(0, kol, v); parts.append(e)
+        e = gun_egrisi(d, rng); e.insert(0, kol, v); parts.append(e)
     kat[kol] = pd.concat(parts)
     if kol != "onceki":
         g5 += f"\n### {ad_k} katmanlari\n\n" + md(kat[kol][[kol, "gun", "n_olcum", "ham_oran", "kuru_ref", "fark", "fark_ga_alt", "fark_ga_ust", "oran"]])
@@ -241,7 +210,7 @@ oo2 = oo.merge(s[["istasyon", "tarih", "onceki_gun", "onceki_asim"]], on=["istas
 oo2["takip_suphe"] = (oo2.onceki_gun <= 3) & (oo2.onceki_asim >= 0.5)
 ts = oo2.groupby("gun").agg(n=("asim", "size"), takip_suphesi_pay=("takip_suphe", "mean"),
                             yorum_takip=("yorum_takip", "sum")).reset_index()
-e_ts = egri(oo2[~oo2.takip_suphe], boot=False)[["gun", "n_olcum", "ham_oran", "fark"]].rename(
+e_ts = gun_egrisi(oo2[~oo2.takip_suphe])[["gun", "n_olcum", "ham_oran", "fark"]].rename(
     columns={"n_olcum": "n_supheli_haric", "ham_oran": "ham_oran_supheli_haric", "fark": "fark_supheli_haric"})
 ts = ts.merge(e_ts, on="gun").merge(ana[["gun", "fark"]], on="gun")
 g6 += ("\n### Olay sonrasi olcumlerde takip ornegi suphesi (onceki olcum <= 3 gun once ve asim)\n\n" + md(ts))

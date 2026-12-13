@@ -1,0 +1,415 @@
+"""Birden cok betigin kullandigi hesaplar (tek basina calistirilmaz).
+
+Neden ayri dosya: Ana analiz (04-06) ile duyarlilik senaryolari (08, 09, 12) ayni tanimlari
+kullanmali. Hesap tek yerde durunca senaryolar arasindaki fark yalnizca girdiden gelir.
+
+Icerik:
+  dosya ve tablo yardimcilari : yol, sorgu, parquet_yaz, metin_yaz, tablo_md, uzaklik_km
+  yagis olaylari              : olaylari_bul, olay_ve_gun_tablolari, olay_olcum_tablosu
+  kuru hava referansi         : wilson_araligi, kuru_referans_hesapla
+  istasyon ici egri           : egri_verisi_hazirla, gun_egrisi
+  iyilesme gunu               : karsilastirilabilir_istasyonlar, iyilesme_tablosu, siniflandir
+  tum adimlar                 : senaryo_calistir
+"""
+import os
+
+import duckdb
+import numpy as np
+import pandas as pd
+
+from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, KURU_ESIK_MM, KURU_PENCERE, MIN_IST_GUN, MIN_KURU,
+                     MIN_N, MIN_OLAY, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, TOHUM_EGRI,
+                     TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GUN_SAYISI = PENCERE_GUN + 1        # 0. gun dahil
+DONMEDI = GUN_SAYISI                # pencere icinde kuru duzeye donmeyen istasyonun kodu
+SINIF_SIRASI = ["72 saatten once", "72 saatte", "72 saatten sonra", "GA genis (karar verilemez)",
+                "belirsiz (yetersiz ornek)"]
+
+
+# ---------------------------------------------------------------- dosya ve tablo yardimcilari
+def yol(*parcalar):
+    """Proje kokune gore dosya yolu."""
+    return os.path.join(KOK, *parcalar).replace("\\", "/")
+
+
+def sorgu(sql):
+    """SQL calistirir, sonucu DataFrame olarak dondurur."""
+    return duckdb.sql(sql).df()
+
+
+def parquet_yaz(tablo, dosya_adi, anahtar):
+    """Tabloyu veri/ altina anahtar sutunlara gore sirali yazar.
+
+    Satir sirasi sabit olmazsa bootstrap ayni tohumla bile farkli satirlari ceker."""
+    duckdb.register("_tablo", tablo)
+    duckdb.sql(f"COPY (SELECT * FROM _tablo ORDER BY {anahtar}) TO '{yol('veri', dosya_adi)}' (FORMAT PARQUET)")
+    duckdb.unregister("_tablo")
+
+
+def metin_yaz(dosya_yolu, metin):
+    """Metni UTF-8 olarak yazar; klasor yoksa olusturur."""
+    os.makedirs(os.path.dirname(dosya_yolu), exist_ok=True)
+    with open(dosya_yolu, "w", encoding="utf-8") as dosya:
+        dosya.write(metin)
+
+
+def tablo_md(tablo, ondalik=3):
+    """DataFrame'i Markdown tablosuna cevirir; bos degerler bos hucre olur."""
+    metin_tablo = tablo.copy()
+    for sutun in metin_tablo.columns:
+        if metin_tablo[sutun].dtype.kind == "f":
+            metin_tablo[sutun] = [("" if pd.isna(deger) else f"{deger:.{ondalik}f}") for deger in metin_tablo[sutun]]
+    metin_tablo = metin_tablo.astype(str)
+    satirlar = ["| " + " | ".join(map(str, metin_tablo.columns)) + " |",
+                "|" + "---|" * len(metin_tablo.columns)]
+    for satir in metin_tablo.values.tolist():
+        satirlar.append("| " + " | ".join(satir) + " |")
+    return "\n".join(satirlar) + "\n"
+
+
+def uzaklik_km(enlem1, boylam1, enlem2, boylam2):
+    """Iki nokta arasindaki kure yuzeyi uzakligi (haversine), km."""
+    enlem1, boylam1, enlem2, boylam2 = map(np.radians, (enlem1, boylam1, enlem2, boylam2))
+    ara = (np.sin((enlem2 - enlem1) / 2) ** 2
+           + np.cos(enlem1) * np.cos(enlem2) * np.sin((boylam2 - boylam1) / 2) ** 2)
+    return 6371 * 2 * np.arcsin(np.sqrt(ara))
+
+
+# ---------------------------------------------------------------- yagis olaylari
+def ardisik_kuru_gun(yagis):
+    """Her gun icin, o gunde biten kesintisiz kuru gun sayisi. Eksik gun diziyi keser."""
+    sayilar = np.zeros(len(yagis), dtype=int)
+    sayac = 0
+    for i, miktar in enumerate(yagis):
+        # NaN < esik her zaman False verir; yani yagisi bilinmeyen gun kuru sayilmaz.
+        sayac = sayac + 1 if miktar < KURU_ESIK_MM else 0
+        sayilar[i] = sayac
+    return sayilar
+
+
+def sonraki_yagis_sirasi(yagis):
+    """Her gun icin, kendisinden sonraki ilk >= YAGIS_ESIK_MM gunun sirasi (yoksa dizi uzunlugu)."""
+    siralar = np.full(len(yagis), len(yagis))
+    sonraki = len(yagis)
+    for i in range(len(yagis) - 1, -1, -1):
+        siralar[i] = sonraki
+        if yagis[i] >= YAGIS_ESIK_MM:
+            sonraki = i
+    return siralar
+
+
+def olaylari_bul(gunler, yagis):
+    """Tek bir plaj istasyonunun gunluk serisindeki bagimsiz yagis olaylarini bulur.
+
+    Olay >= YAGIS_ESIK_MM bir gunle baslar, >= KURU_ESIK_MM ardisik gunlerle uzar."""
+    kuru_gun = ardisik_kuru_gun(yagis)
+    sonraki_yagis = sonraki_yagis_sirasi(yagis)
+    gun_sayisi = len(yagis)
+    olaylar = []
+    i = 0
+    while i < gun_sayisi:
+        if not yagis[i] >= YAGIS_ESIK_MM:
+            i += 1
+            continue
+        bas = i
+        while i + 1 < gun_sayisi and yagis[i + 1] >= KURU_ESIK_MM:
+            i += 1
+        bit = i
+        onceki_kuru = int(kuru_gun[bas - 1]) if bas > 0 else 0
+        if onceki_kuru >= ONCEKI_KURU_GUN:
+            sonraki = sonraki_yagis[bit]
+            # Seri bittiyse sonraki yagis bilinmez; pencere serinin son gununun ertesinde kapanir.
+            sonraki_tarih = gunler[sonraki] if sonraki < gun_sayisi else gunler[-1] + np.timedelta64(1, "D")
+            olaylar.append(dict(toplam_mm=float(np.nansum(yagis[bas:bit + 1])), onceki_kuru_gun=onceki_kuru,
+                                kuru_sayim_kesik=onceki_kuru == bas, olay_bas=gunler[bas], olay_bit=gunler[bit],
+                                sonraki_yagis=sonraki_tarih))
+        i += 1
+    return pd.DataFrame(olaylar)
+
+
+def pencere_ozeti(yagis, pencere):
+    """Her gun icin son `pencere` gunun (o gun dahil) toplam yagisi, en yuksek yagisi ve eksik gun sayisi."""
+    dolu = np.nan_to_num(yagis)
+    eksik = np.isnan(yagis).astype(int)
+    birikimli_yagis = np.concatenate([[0], np.cumsum(dolu)])
+    birikimli_eksik = np.concatenate([[0], np.cumsum(eksik)])
+    sira = np.arange(len(yagis))
+    pencere_basi = np.maximum(sira - pencere + 1, 0)
+    toplam = birikimli_yagis[sira + 1] - birikimli_yagis[pencere_basi]
+    # Seri basindan onceki gunlerin yagisi bilinmez; onlar da eksik sayilir.
+    seri_oncesi = pencere - (sira - pencere_basi + 1)
+    eksik_sayisi = birikimli_eksik[sira + 1] - birikimli_eksik[pencere_basi] + seri_oncesi
+    en_yuksek = pd.Series(dolu).rolling(pencere, min_periods=1).max().to_numpy()
+    return toplam, en_yuksek, eksik_sayisi
+
+
+def olcum_gunlerine_yagis_ekle(olcumler, gunler, yagis, kuru_pencere):
+    """Bir istasyonun olcum gunlerine o gunun ve onceki pencerenin yagisini ekler."""
+    toplam, en_yuksek, eksik = pencere_ozeti(yagis, kuru_pencere)
+    olcum_gunleri = olcumler["tarih"].to_numpy("datetime64[D]")
+    sira = np.minimum(np.searchsorted(gunler, olcum_gunleri), len(gunler) - 1)
+    seride_var = gunler[sira] == olcum_gunleri
+    return olcumler.assign(
+        yag_w=np.where(seride_var, toplam[sira], np.nan),
+        eksik_w=np.where(seride_var, eksik[sira], kuru_pencere),
+        yag_gun=np.where(seride_var, yagis[sira], np.nan),
+        kuru=seride_var & (eksik[sira] == 0) & (en_yuksek[sira] < KURU_ESIK_MM))
+
+
+def yaz_mi(tarihler):
+    """Nisan-Ekim icin True."""
+    return pd.to_datetime(tarihler).dt.month.between(*YAZ_AYLARI)
+
+
+def olay_ve_gun_tablolari(yagis_gunluk, istasyon_gun, kuru_pencere=KURU_PENCERE):
+    """Butun istasyonlar icin bagimsiz olay tablosu ile yagis bilgili olcum gunu tablosunu kurar."""
+    olcum_gruplari = dict(tuple(istasyon_gun.groupby("istasyon")))
+    olay_parcalari, gun_parcalari = [], []
+    for istasyon, seri in yagis_gunluk.groupby("istasyon"):
+        gunler = seri["tarih"].to_numpy("datetime64[D]")
+        yagis = seri["yagis_mm"].to_numpy(float)
+        olay_parcalari.append(olaylari_bul(gunler, yagis).assign(istasyon=istasyon))
+        if istasyon in olcum_gruplari:
+            gun_parcalari.append(olcum_gunlerine_yagis_ekle(olcum_gruplari[istasyon], gunler, yagis, kuru_pencere))
+    olaylar = pd.concat(olay_parcalari, ignore_index=True)
+    olaylar["olay_id"] = np.arange(len(olaylar))
+    gun_yagis = pd.concat(gun_parcalari, ignore_index=True)
+    gun_yagis["kuru_bilinmiyor"] = gun_yagis["eksik_w"] > 0
+    gun_yagis["ay"] = pd.to_datetime(gun_yagis["tarih"]).dt.month
+    gun_yagis["mevsim"] = np.where(yaz_mi(gun_yagis["tarih"]), "yaz", "kis")
+    return olaylar, gun_yagis
+
+
+def onceki_olcumu_bul(olaylar, gun_yagis):
+    """Her olay icin, olay baslamadan onceki en fazla ONCEKI_OLCUM_GUN gun icindeki son olcum."""
+    # Tarih kosulu birlesimin icinde: once butun ciftleri kurmak yuz milyondan fazla satir uretiyor.
+    duckdb.register("_olaylar", olaylar[["olay_id", "istasyon", "olay_bas"]])
+    duckdb.register("_olcumler", gun_yagis[["istasyon", "tarih", "asim"]])
+    return sorgu(f"""
+        SELECT olay.olay_id, olcum.asim AS onceki_olcum_asim,
+               date_diff('day', olcum.tarih::DATE, olay.olay_bas::DATE) AS onceki_olcum_gun_once
+        FROM _olaylar AS olay
+        JOIN _olcumler AS olcum ON olcum.istasyon = olay.istasyon
+             AND olcum.tarih::DATE < olay.olay_bas::DATE
+             AND olcum.tarih::DATE >= olay.olay_bas::DATE - {ONCEKI_OLCUM_GUN}
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY olay.olay_id ORDER BY olcum.tarih DESC) = 1
+        ORDER BY olay.olay_id""")
+
+
+def olay_olcum_tablosu(olaylar, gun_yagis):
+    """Olay bitisinden sonraki 0..PENCERE_GUN gunluk olcumler. Yeni bir yagista pencere kapanir."""
+    olay_sutunlari = ["olay_id", "istasyon", "olay_bas", "olay_bit", "sonraki_yagis", "toplam_mm",
+                      "onceki_kuru_gun", "kuru_sayim_kesik"]
+    olcum_sutunlari = ["istasyon", "tarih", "asim", "log10_ort", "n_olcum", "yorum_takip", "mevsim"]
+    duckdb.register("_olaylar", olaylar[olay_sutunlari])
+    duckdb.register("_olcumler", gun_yagis[olcum_sutunlari])
+    tablo = sorgu(f"""
+        SELECT olay.* EXCLUDE (sonraki_yagis), olcum.* EXCLUDE (istasyon),
+               date_diff('day', olay.olay_bit::DATE, olcum.tarih::DATE) AS gun
+        FROM _olaylar AS olay
+        JOIN _olcumler AS olcum ON olcum.istasyon = olay.istasyon
+             AND olcum.tarih::DATE >= olay.olay_bit::DATE
+             AND olcum.tarih::DATE <= olay.olay_bit::DATE + {PENCERE_GUN}
+             AND olcum.tarih::DATE < olay.sonraki_yagis::DATE
+        ORDER BY olay.olay_id, olcum.tarih""")
+    tablo["olay_mevsim"] = np.where(yaz_mi(tablo["olay_bit"]), "yaz", "kis")
+    tablo = tablo.merge(onceki_olcumu_bul(olaylar, gun_yagis), on="olay_id", how="left")
+    return tablo.sort_values(["olay_id", "tarih"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- kuru hava referansi
+def wilson_araligi(oran, olcum_sayisi):
+    """Bir oranin Wilson %95 guven araligi. Oran 0 veya 1 iken de anlamli aralik verir."""
+    olcum_sayisi = np.asarray(olcum_sayisi, float)
+    payda = 1 + Z_95 ** 2 / olcum_sayisi
+    merkez = (oran + Z_95 ** 2 / (2 * olcum_sayisi)) / payda
+    varyans = oran * (1 - oran) / olcum_sayisi + Z_95 ** 2 / (4 * olcum_sayisi ** 2)
+    yari_genislik = Z_95 * np.sqrt(varyans) / payda
+    return merkez - yari_genislik, merkez + yari_genislik
+
+
+def kuru_referans_hesapla(gun_yagis):
+    """Istasyon x mevsim (yaz, kis, tum) kuru hava asim orani ve Wilson araligi."""
+    kuru_gunler = gun_yagis[gun_yagis["kuru"] & gun_yagis["asim"].notna()]
+    butun_yil = kuru_gunler.assign(mevsim="tum")
+    gruplar = pd.concat([kuru_gunler, butun_yil]).groupby(["istasyon", "mevsim"])["asim"]
+    referans = gruplar.agg(n_kuru="size", asim_k="sum").reset_index()
+    referans["p0"] = referans["asim_k"] / referans["n_kuru"]
+    referans["ga_alt"], referans["ga_ust"] = wilson_araligi(referans["p0"], referans["n_kuru"])
+    return referans
+
+
+# ---------------------------------------------------------------- istasyon ici egri
+def egri_verisi_hazirla(olay_olcum, kuru_referans):
+    """Olay sonrasi olcumlere kendi istasyonunun ayni mevsimdeki kuru referansini ekler."""
+    mevsimlik = kuru_referans.loc[kuru_referans["mevsim"] != "tum", ["istasyon", "mevsim", "p0", "n_kuru"]]
+    belirli = olay_olcum[olay_olcum["asim"].notna()]
+    tablo = belirli.merge(mevsimlik, on=["istasyon", "mevsim"], how="left")
+    # Az sayida kuru gunden hesaplanan referans gurultulu olur; bu istasyon-mevsimler disarida.
+    tablo = tablo[tablo["n_kuru"] >= MIN_KURU].copy()
+    tablo["fark"] = tablo["asim"] - tablo["p0"]
+    return tablo
+
+
+def egri_guven_araligi(istasyon_gun, rastgele):
+    """Istasyonlari yeniden ornekleyerek gun bazinda farkin %95 araligini bulur.
+
+    Olcumler yerine istasyonlar cekilir, cunku ayni istasyonun olcumleri birbirine bagimlidir."""
+    genis = istasyon_gun.pivot_table(index="istasyon", columns="gun", values=["s_asim", "s_p0", "n"],
+                                     aggfunc="sum", fill_value=0)
+    asim, referans, sayi = genis["s_asim"].values, genis["s_p0"].values, genis["n"].values
+    farklar = []
+    for _ in range(BOOT_EGRI):
+        secilen = rastgele.integers(0, len(genis), len(genis))
+        toplam_fark = asim[secilen].sum(0) - referans[secilen].sum(0)
+        farklar.append(toplam_fark / np.maximum(sayi[secilen].sum(0), 1))
+    alt, ust = np.percentile(np.array(farklar), [2.5, 97.5], axis=0)
+    gunler = genis["n"].columns
+    return pd.Series(alt, index=gunler), pd.Series(ust, index=gunler)
+
+
+def gun_egrisi(egri_verisi, rastgele=None):
+    """Gun bazinda ham oran, ortalama kuru referans, fark, oran ve istasyon medyani.
+
+    rastgele verilirse farkin bootstrap araligi da eklenir."""
+    istasyon_gun = egri_verisi.groupby(["istasyon", "gun"]).agg(
+        s_asim=("asim", "sum"), s_p0=("p0", "sum"), n=("asim", "size")).reset_index()
+    toplam = istasyon_gun.groupby("gun")[["s_asim", "s_p0", "n"]].sum()
+    egri = pd.DataFrame({"n_olcum": toplam.n, "ham_oran": toplam.s_asim / toplam.n,
+                         "kuru_ref": toplam.s_p0 / toplam.n})
+    egri["fark"] = egri["ham_oran"] - egri["kuru_ref"]
+    egri["oran"] = egri["ham_oran"] / egri["kuru_ref"]
+    istasyon_gun["istasyon_farki"] = (istasyon_gun.s_asim - istasyon_gun.s_p0) / istasyon_gun.n
+    yeterli = istasyon_gun[istasyon_gun["n"] >= MIN_IST_GUN]
+    medyan = yeterli.groupby("gun")["istasyon_farki"].agg(["median", "size"])
+    egri["ist_medyan_fark"], egri["n_ist"] = medyan["median"], medyan["size"]
+    if rastgele is not None:
+        egri["fark_ga_alt"], egri["fark_ga_ust"] = egri_guven_araligi(istasyon_gun, rastgele)
+    return egri.reset_index()
+
+
+# ---------------------------------------------------------------- iyilesme gunu
+def karsilastirilabilir_istasyonlar(olay_olcum):
+    """En az MIN_OLAY olayda hem ilk 72 saatte hem sonrasinda olcumu olan istasyonlar."""
+    belirli = olay_olcum[olay_olcum["asim"].notna()]
+    gunler = belirli.groupby(["istasyon", "olay_id"])["gun"].agg(["min", "max"])
+    iki_donem_de_var = (gunler["min"] <= ERKEN_GUN) & (gunler["max"] > ERKEN_GUN)
+    uygun_olay = iki_donem_de_var.groupby("istasyon").sum()
+    return uygun_olay[uygun_olay >= MIN_OLAY].index
+
+
+def ilk_donus_gunu(asim_toplami, olcum_sayisi, kuru_oran, kuru_sayi):
+    """Asim oraninin kuru referansin Wilson ust sinirina indigi ilk gun; yoksa DONMEDI."""
+    oran = asim_toplami / np.maximum(olcum_sayisi, 1)
+    ust_sinir = wilson_araligi(kuru_oran, kuru_sayi)[1]
+    dondu = (olcum_sayisi >= MIN_N) & (oran <= np.asarray(ust_sinir)[..., None])
+    return np.where(dondu.any(-1), dondu.argmax(-1), DONMEDI)
+
+
+def kalici_donus_gunu(oran, degerlendirilebilir, ust_sinir):
+    """Sonraki butun degerlendirilebilir gunlerde de kuru duzeyde kalinan ilk gun."""
+    yuksek_gunler = np.where(degerlendirilebilir & (oran > ust_sinir))[0]
+    if len(yuksek_gunler):
+        return int(yuksek_gunler.max() + 1)
+    return int(np.argmax(degerlendirilebilir)) if degerlendirilebilir.any() else DONMEDI
+
+
+def olay_gun_matrisi(olcumler):
+    """Satiri olay, sutunu gun olan iki matris: asim toplami ve olcum sayisi."""
+    olay_sirasi, olaylar = pd.factorize(olcumler["olay_id"])
+    asim_toplami = np.zeros((len(olaylar), GUN_SAYISI))
+    olcum_sayisi = np.zeros((len(olaylar), GUN_SAYISI))
+    np.add.at(asim_toplami, (olay_sirasi, olcumler["gun"].values), olcumler["asim"].values)
+    np.add.at(olcum_sayisi, (olay_sirasi, olcumler["gun"].values), 1)
+    return asim_toplami, olcum_sayisi
+
+
+def istasyon_iyilesmesi(olcumler, kuru_asim, tekrar, rastgele):
+    """Tek istasyonun iyilesme gunu, kalici donus gunu ve bootstrap araligi."""
+    asim_toplami, olcum_sayisi = olay_gun_matrisi(olcumler)
+    gun_asim, gun_sayi = asim_toplami.sum(0), olcum_sayisi.sum(0)
+    olay_sayisi, kuru_sayi = len(asim_toplami), len(kuru_asim)
+    degerlendirilebilir = gun_sayi >= MIN_N
+    ilk_gunler = int(degerlendirilebilir[:5].sum())
+    sonuc = dict(n_olay=olay_sayisi, n_kuru=kuru_sayi, deg_gun_0_4=ilk_gunler, n_olcum=int(gun_sayi.sum()))
+    for gun in range(GUN_SAYISI):
+        sonuc[f"r{gun}"] = gun_asim[gun] / gun_sayi[gun] if gun_sayi[gun] else np.nan
+        sonuc[f"n{gun}"] = int(gun_sayi[gun])
+    # Ilk bes gunun en az ucu gorulmeden donus gunu soylenemez.
+    sonuc["belirsiz"] = kuru_sayi < MIN_KURU or olay_sayisi < MIN_OLAY or ilk_gunler < 3
+    if kuru_sayi == 0:
+        return sonuc
+    kuru_oran = kuru_asim.mean()
+    ust_sinir = float(wilson_araligi(kuru_oran, kuru_sayi)[1])
+    oran = gun_asim / np.maximum(gun_sayi, 1)
+    sonuc.update(p0=kuru_oran, p0_ga_ust=ust_sinir,
+                 gun=int(ilk_donus_gunu(gun_asim, gun_sayi, kuru_oran, kuru_sayi)),
+                 kalici_gun=kalici_donus_gunu(oran, degerlendirilebilir, ust_sinir))
+    # Olaylar butun olarak cekilir: bir olayin gunleri birbirine bagimlidir.
+    secilen_olaylar = rastgele.integers(0, olay_sayisi, (tekrar, olay_sayisi))
+    secilen_kuru = rastgele.integers(0, kuru_sayi, (tekrar, kuru_sayi))
+    boot_gunler = ilk_donus_gunu(asim_toplami[secilen_olaylar].sum(1), olcum_sayisi[secilen_olaylar].sum(1),
+                                 kuru_asim[secilen_kuru].mean(1), kuru_sayi)
+    sonuc.update(ga_alt=float(np.percentile(boot_gunler, 2.5)), ga_ust=float(np.percentile(boot_gunler, 97.5)),
+                 boot_ort=float(boot_gunler.mean()))
+    return sonuc
+
+
+def siniflandir(iyilesme):
+    """Nokta tahmini, bootstrap araligi ve kalici donus icin 72 saat siniflarini ekler."""
+    tablo = iyilesme.copy()
+    once, saatinde, sonra, genis, belirsiz = SINIF_SIRASI
+    for gun_sutunu, sinif_sutunu in [("gun", "sinif"), ("kalici_gun", "kalici_sinif")]:
+        gun = tablo[gun_sutunu]
+        sinif = np.select([gun < ERKEN_GUN, gun == ERKEN_GUN], [once, saatinde], sonra)
+        tablo[sinif_sutunu] = np.where(tablo["belirsiz"], belirsiz, sinif)
+    alt, ust = tablo["ga_alt"], tablo["ga_ust"]
+    # Aralik birden fazla sinifi kapsiyorsa (kesirli uc degerler dahil) hicbir sinif secilmez.
+    kosullar = [ust <= ERKEN_GUN - 1, alt >= ERKEN_GUN + 1, (alt == ERKEN_GUN) & (ust == ERKEN_GUN)]
+    aralik_sinifi = np.select(kosullar, [once, sonra, saatinde], genis)
+    tablo["ga_sinif"] = np.where(tablo["belirsiz"], belirsiz, aralik_sinifi)
+    return tablo
+
+
+def iyilesme_tablosu(olay_olcum, gun_yagis, mevsim, rastgele, tekrar=BOOT_IYILESME):
+    """Karsilastirilabilir istasyonlarin iyilesme siniflari. mevsim: "kis" veya "tum_yil"."""
+    istasyonlar = karsilastirilabilir_istasyonlar(olay_olcum)
+    olcumler = olay_olcum[olay_olcum["asim"].notna()]
+    kuru_gunler = gun_yagis[gun_yagis["kuru"] & gun_yagis["asim"].notna()]
+    if mevsim != "tum_yil":
+        olcumler = olcumler[olcumler["olay_mevsim"] == mevsim]
+        kuru_gunler = kuru_gunler[kuru_gunler["mevsim"] == mevsim]
+    olcum_gruplari = dict(tuple(olcumler.groupby("istasyon")))
+    kuru_gruplari = dict(tuple(kuru_gunler.groupby("istasyon")["asim"]))
+    satirlar = []
+    for istasyon in istasyonlar:
+        if istasyon not in olcum_gruplari:
+            satirlar.append(dict(istasyon=istasyon, n_olay=0, belirsiz=True))
+            continue
+        kuru_asim = kuru_gruplari.get(istasyon, pd.Series(dtype=float)).to_numpy(float)
+        sonuc = istasyon_iyilesmesi(olcum_gruplari[istasyon], kuru_asim, tekrar, rastgele)
+        satirlar.append(dict(istasyon=istasyon, **sonuc))
+    return siniflandir(pd.DataFrame(satirlar))
+
+
+def sinif_sayilari(sinif_sutunu):
+    """Sinif sutunundaki istasyon sayilari, sabit sirayla."""
+    return sinif_sutunu.value_counts().reindex(SINIF_SIRASI).fillna(0).astype(int)
+
+
+# ---------------------------------------------------------------- tum adimlar
+def senaryo_calistir(yagis_gunluk, istasyon_gun, kuru_pencere=KURU_PENCERE):
+    """Bir yagis serisi ve asim tanimiyla 04, 05 ve 06'nin ana hesaplarini bastan sona yapar.
+
+    Her senaryo ayni tohumla baslar; boylece fark rastgelelikten degil girdiden gelir."""
+    istasyonlar = yagis_gunluk["istasyon"].unique()
+    olcumler = istasyon_gun[istasyon_gun["istasyon"].isin(istasyonlar)]
+    olaylar, gun_yagis = olay_ve_gun_tablolari(yagis_gunluk, olcumler, kuru_pencere)
+    olay_olcum = olay_olcum_tablosu(olaylar, gun_yagis)
+    egri_verisi = egri_verisi_hazirla(olay_olcum, kuru_referans_hesapla(gun_yagis))
+    egri = gun_egrisi(egri_verisi, np.random.default_rng(TOHUM_EGRI))
+    iyilesme = iyilesme_tablosu(olay_olcum, gun_yagis, "kis", np.random.default_rng(TOHUM_IYILESME))
+    return dict(olaylar=olaylar, gun_yagis=gun_yagis, olay_olcum=olay_olcum, egri_verisi=egri_verisi,
+                egri=egri, iyilesme=iyilesme)

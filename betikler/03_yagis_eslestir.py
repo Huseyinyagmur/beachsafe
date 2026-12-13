@@ -10,6 +10,8 @@ Cikti:
   veri/yagis_gunluk.parquet      secilen ayarla plaj istasyonu bazinda gunluk yagis (mm)
   veri/yagis_eslesme.parquet     secilen ayarla eslesme ozeti
 Kullanim: python betikler/03_yagis_eslestir.py [--secim [A|B|C]] [--km 30] [--kapsam 0.5] [--aday 10]
+                  [--hizalama yok|obs|dogrulanmis]
+  Ana ayar disindaki her secim, dosya adina ek alir (or. yagis_gunluk_obs.parquet).
   --secim verilmezse yalniz izgara hesaplanir; degersiz --secim, ayarlar.py'deki secimi (C) kullanir.
 """
 import argparse
@@ -23,7 +25,8 @@ import pandas as pd
 import requests
 
 from ayarlar import (ADAY, EN_ERKEN_TARIH, KAPSAM_LIST, KM_LIST, MAX_KM, MIN_KAPSAM, MIN_OLCUM, MIN_YIL,
-                     OLCUM_DONEM_BAS, OLCUM_DONEM_BIT, YAGIS_SECIM, YAGIS_SERI_BIT)
+                     OLCUM_DONEM_BAS, OLCUM_DONEM_BIT, SABAH_SON_SAAT, YAGIS_SECIM, YAGIS_SERI_BIT)
+from ortak import uzaklik_km as km
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(KOK, *a)
@@ -36,12 +39,6 @@ def parquet_yaz(df, yol, anahtar):
     duckdb.register("_df", df)
     duckdb.sql(f"COPY (SELECT * FROM _df ORDER BY {anahtar}) TO '{yol.replace(chr(92), '/')}' (FORMAT PARQUET)")
     duckdb.unregister("_df")
-
-
-def km(a, b, c, d):
-    a, b, c, d = map(np.radians, (a, b, c, d))
-    h = np.sin((c - a) / 2) ** 2 + np.cos(a) * np.cos(c) * np.sin((d - b) / 2) ** 2
-    return 6371 * 2 * np.arcsin(np.sqrt(h))
 
 
 def indir(gid):
@@ -63,14 +60,36 @@ def indir(gid):
     return gid, False
 
 
-def oku(gid, gunler):
+def sabah_okumalarini_kaydir(d):
+    """Sabah okunan yagisi bir gun geri alir, cunku 24 saatin cogu onceki gune aittir."""
+    saat = pd.to_numeric(d["saat"], errors="coerce")
+    sabah = saat.between(1, SABAH_SON_SAAT)
+    d["date"] = d["date"].where(~sabah, d["date"] - pd.Timedelta(days=1))
+    # Okuma saati degisen gunlerde iki olcum ayni gune dusebilir; yagis kaybolmasin diye toplanir.
+    return d.groupby("date", as_index=False)["mm"].sum(min_count=1)
+
+
+def kaydirilacak_kaynaklar(hizalama, kaynaklar):
+    """Hizalama secimine gore tarihi geri alinacak yagis istasyonlari."""
+    if hizalama == "yok":
+        return set()
+    if hizalama == "obs":
+        return set(kaynaklar)
+    karar = duckdb.sql(f"SELECT kaynak FROM '{P('veri', 'kaynak_gecikme.parquet')}' WHERE kaydir").df()
+    return set(karar["kaynak"])
+
+
+def oku(gid, gunler, kaydir=False):
     f = os.path.join(CACHE, f"{gid}.csv.gz")
-    d = pd.read_csv(f, header=None, usecols=[1, 2, 3, 5], names=["date", "el", "val", "q"], dtype=str)
+    d = pd.read_csv(f, header=None, usecols=[1, 2, 3, 5, 7], names=["date", "el", "val", "q", "saat"],
+                    dtype=str)
     d = d[(d["el"] == "PRCP") & d["q"].isna()]
     d["date"] = pd.to_datetime(d["date"], format="%Y%m%d", errors="coerce")
     d = d.dropna(subset=["date"]).drop_duplicates("date")
-    s = pd.Series(pd.to_numeric(d["val"], errors="coerce").values / 10.0, index=d["date"])
-    return s.reindex(gunler).to_numpy(dtype=np.float32)
+    d["mm"] = pd.to_numeric(d["val"], errors="coerce") / 10.0
+    if kaydir:
+        d = sabah_okumalarini_kaydir(d)
+    return d.set_index("date")["mm"].reindex(gunler).to_numpy(dtype=np.float32)
 
 
 def main():
@@ -80,8 +99,16 @@ def main():
     ap.add_argument("--kapsam", type=float, default=MIN_KAPSAM)
     ap.add_argument("--aday", type=int, default=ADAY)
     ap.add_argument("--grid_cikti", default=None, help="varsayilan: yagis_grid_aday<ADAY>.csv")
+    ap.add_argument("--hizalama", default="yok", choices=["yok", "obs", "dogrulanmis"],
+                    help="sabah okumalarini bir gun geri al: hicbiri, hepsi veya 07'nin dogruladiklari")
     a = ap.parse_args()
-    a.grid_cikti = a.grid_cikti or f"yagis_grid_aday{a.aday}.csv"
+    # Ana seri disindaki secimler ayri dosyaya yazilir; 04-06'nin girdisi degismez.
+    ek = "" if a.hizalama == "yok" else f"_{a.hizalama}"
+    a.grid_cikti = a.grid_cikti or f"yagis_grid_aday{a.aday}{ek}.csv"
+    if a.aday != ADAY:
+        ek += f"_aday{a.aday}"
+    if a.secim and (a.secim, a.km, a.kapsam) != (YAGIS_SECIM, MAX_KM, MIN_KAPSAM):
+        ek += f"_{a.secim}_{a.km:g}km_{a.kapsam:g}"
 
     g = duckdb.sql(f"""SELECT istasyon, ANY_VALUE(plaj) plaj, ANY_VALUE(ilce) ilce,
         ANY_VALUE(lat) lat, ANY_VALUE(lon) lon, COUNT(*) n, COUNT(DISTINCT year(tarih)) yil,
@@ -111,7 +138,8 @@ def main():
     gereken = [x for x in gereken if sonuc[x]]
     print(f"indirilebilen: {len(gereken)}")
 
-    seri = {gid: oku(gid, gunler) for gid in gereken}
+    kaydirilan = kaydirilacak_kaynaklar(a.hizalama, gereken)
+    seri = {gid: oku(gid, gunler, gid in kaydirilan) for gid in gereken}
     ti = (gunler >= bas_t) & (gunler <= bit_t)
 
     tani, grid = [], []
@@ -142,8 +170,8 @@ def main():
             uzun.append(dict(istasyon=r.istasyon, sira=sira, gid=gid, tip=gid[:3], km=d,
                              kapsamA=float(np.isfinite(seri[gid][ti]).mean()),
                              kapsamB=float(np.isfinite(seri[gid][di]).mean())))
-    parquet_yaz(pd.DataFrame(uzun), P("veri", "yagis_adaylar.parquet"), "istasyon, sira")
-    parquet_yaz(tani, P("veri", "yagis_istasyon_tani.parquet"), "istasyon")
+    parquet_yaz(pd.DataFrame(uzun), P("veri", f"yagis_adaylar{ek}.parquet"), "istasyon, sira")
+    parquet_yaz(tani, P("veri", f"yagis_istasyon_tani{ek}.parquet"), "istasyon")
 
     for MK in KM_LIST:
         for KP in KAPSAM_LIST:
@@ -193,9 +221,9 @@ def main():
                          ana_kaynak=ks.mode().iloc[0] if len(ks) else None,
                          ana_kaynak_pay=float(ks.value_counts(normalize=True).iloc[0]) if len(ks) else 0,
                          ort_km=float(np.nanmean(mesafe)) if np.isfinite(mesafe).any() else np.nan))
-    parquet_yaz(pd.concat(parcalar), P("veri", "yagis_gunluk.parquet"), "istasyon, tarih")
+    parquet_yaz(pd.concat(parcalar), P("veri", f"yagis_gunluk{ek}.parquet"), "istasyon, tarih")
     oz = pd.DataFrame(ozet)
-    parquet_yaz(oz, P("veri", "yagis_eslesme.parquet"), "istasyon")
+    parquet_yaz(oz, P("veri", f"yagis_eslesme{ek}.parquet"), "istasyon")
     print(f"\nsecim {a.secim} {MK} km {KP}: eslesen {len(oz)} | farkli NOAA ana kaynak: {oz.ana_kaynak.nunique()}")
     print(oz[["n_kaynak", "ana_kaynak_pay", "ort_km"]].describe().round(2).to_string())
 

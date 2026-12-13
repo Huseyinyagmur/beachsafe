@@ -27,6 +27,12 @@ KM_LIST = [20, 30, 40]        # karsilastirma izgarasindaki MAX_KM degerleri [pr
 KAPSAM_LIST = [0.7, 0.5]      # karsilastirma izgarasindaki MIN_KAPSAM degerleri [proje]
 FIZ_ADAY = 3                  # fizibilitede denenen aday sayisi; eski sonuc uretilebilsin diye durur [proje]
 
+# ------------------------------------------------------------ Yagis gunu hizalamasi (Asama 3, Gorev 1)
+SABAH_SON_SAAT = 1200         # OBS-TIME 00:01-12:00 ise okuma "sabah" sayilir (HHMM) [proje]
+HAVAALANI_MAX_KM = 40         # gecikme sinamasinda en yakin havaalani icin en fazla mesafe, km [proje]
+MIN_ORTAK_GUN = 365           # gecikme sinamasi icin en az ortak gun [proje]
+KAYAN_PAY = 0.5               # yagis gunlerinin en az bu payi kayan kaynaktan gelen istasyon "etkilenen" [proje]
+
 # ------------------------------------------------------------ Kuru gun ve yagis olayi (rapor, bolum 4-5)
 KURU_PENCERE = 7              # kuru gun: olcum gunu dahil son 7 gun ... [proje]
 KURU_ESIK_MM = 1.0            # ... hepsinde yagis < 1 mm [proje]
