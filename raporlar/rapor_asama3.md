@@ -159,7 +159,7 @@ Zamanla değişmiş. 1999–2003'te kayıtların çoğu tek tek istasyonlar içi
 | San Luis Obispo | 96 | 4 | 3 | %25 |
 | Long Beach City | 92 | 3 | 3 | %41 |
 
-San Francisco'nun kısa süreleri, oradaki uyarıların farklı işlediğini düşündürüyor (kayıtların bir kısmının kaynağı "Combined Sewer Discharge"); bunu ayrıca doğrulamadım. Yıllık medyan 2006'dan beri çoğu yıl 3–5 gün, 2019'da 6 gün. Monterey'in 10 günlük üst çeyreği, art arda gelen yağışlarda uyarının uzatıldığını gösteriyor olabilir.
+San Francisco'nun kısa süreleri, oradaki uyarıların farklı işlediğini düşündürüyor (kayıtların bir kısmının kaynağı "Combined Sewer Discharge"); bunu ayrıca doğrulamadım. Yıllık medyan 2006'dan beri 3–5 gün; istisnalar 2019 (6 gün) ve yılın ilk aylarını kapsayan 2026 (7 gün). Monterey'in 10 günlük üst çeyreği, art arda gelen yağışlarda uyarının uzatıldığını gösteriyor olabilir.
 
 ### Posting kayıtları ve 104 sınırı
 
@@ -190,3 +190,52 @@ Uyarılar ilçe medyan yağışıyla, ±1 gün toleransla eşleştirildi. Rastla
 Bağımsız olay öncesinde 3 kuru gün ister; art arda gelen yağışlardaki uyarılar bu yüzden ilk sütunda düşük kalıyor. Eşleşmeyen %24'ün olası nedenleri yerel yağış, tahmine dayalı uyarı ve eski istasyon bazlı kayıtlardır.
 
 Ters yönden bakınca, ilçenin uyarı kaydettiği yıllarda 2,5–10 mm olayların %40'ı, 10–25 mm olayların %45'i, >25 mm olayların %60'ı uyarı almış. Yani kayıtlar her yağışı kapsamıyor. Uyarı verisi sonuçları karşılaştırmak için uygun, "uyarı yoksa yağış yoktu" demek için uygun değil.
+
+## 5. Duyarlılık özeti
+
+Her satırda ana analizin tek bir öğesi değişiyor. Parantez içi %95 GA. Tam tablo: [g5_duyarlilik.csv](../cikti/asama3/g5_duyarlilik.csv).
+
+| Senaryo | 2. gün farkı | 3. gün farkı | 4. gün farkı | 3. gün medyanı | Önce / 72 saatte / sonra / belirsiz (nokta) | Önce / 72 saatte / sonra (GA) |
+|---|---|---|---|---|---|---|
+| **Ana analiz (Aşama 2)** | 0,077 (0,066–0,089) | 0,033 (0,025–0,041) | 0,022 (0,015–0,029) | 0,000 | 233 / 107 / 134 / 182 | 122 / 1 / 9 |
+| Sınır 110 | 0,075 (0,065–0,086) | 0,032 (0,025–0,040) | 0,021 (0,015–0,029) | 0,000 | 233 / 108 / 133 / 182 | 127 / 1 / 10 |
+| Orange `>=` satırları `=` | 0,077 (0,066–0,089) | 0,032 (0,024–0,041) | 0,021 (0,014–0,028) | 0,000 | 233 / 106 / 138 / 180 | 124 / 1 / 9 |
+| Yağış B / 30 km / 0,7 | 0,079 (0,067–0,090) | 0,032 (0,024–0,039) | 0,024 (0,017–0,032) | 0,000 | 213 / 99 / 133 / 195 | 122 / 1 / 8 |
+| Kuru gün 3 gün | 0,072 (0,061–0,082) | 0,028 (0,021–0,035) | 0,017 (0,011–0,023) | 0,000 | 232 / 112 / 132 / 180 | 120 / 2 / 7 |
+| Kuru gün 10 gün | 0,080 (0,068–0,092) | 0,035 (0,028–0,043) | 0,024 (0,018–0,032) | 0,003 | 234 / 99 / 135 / 188 | 125 / 3 / 15 |
+| Doğrulanmış kaydırma (Görev 1) | 0,088 (0,078–0,100) | 0,032 (0,024–0,040) | 0,024 (0,017–0,032) | 0,002 | 224 / 111 / 139 / 180 | 112 / 4 / 9 |
+
+![Duyarlılık](../sekiller/g10_duyarlilik.png)
+
+- 3. gün farkı bütün senaryolarda 0,028–0,035 arasında. Senaryolar arası oynama, tek bir senaryonun güven aralığından dar.
+- En büyük etki 2. günde, yağış günü düzeltmesinden geliyor (0,077 → 0,088).
+- Sınırın 104 veya 110 olması sonucu pratikte değiştirmiyor.
+- Orange senaryosunda 5.473 satır `=` sayıldı. Bu satırların belirsiz olanları eğriye 1.036 ölçüm ekliyor, ama eğri aynı kalıyor.
+
+## Sonuç
+
+### Ana sonuç bu kontrollerden sonra da geçerli mi?
+
+**Evet, tipik istasyon için.** Yağış gününü düzeltmek, takip örneklerini çıkarmak, sınırı 110 yapmak, yağış ayarını ve kuru gün tanımını değiştirmek sonucu bozmuyor: istasyon medyanı 3. günde kuru düzeye iniyor (fark −0,002 ile 0,003 arası).
+
+İki çekince de aynen duruyor:
+- **Ortalama fark 3. günde sıfır değil.** Bölüm 1, 2 ve 5 tablolarında 0,019–0,035 ve güven aralığı sıfırı içermiyor. Bir grup istasyon 72 saatten sonra da kuru düzeyin üstünde.
+- **Tek tek istasyonlar için karar verilemiyor.** Bootstrap aralığı, senaryoya göre yalnızca 125–143 istasyonda kesin sınıf veriyor. Sınıf sayıları benzer kalsa da bu, istasyon düzeyindeki belirsizliği azaltmıyor.
+
+Resmi uyarılar da son yağışlı günden ortanca 3 gün sonra kalkıyor, ama dönemlerin %38'inde daha uzun sürüyor.
+
+### Modelleme aşamasında hangi veri seti ve tanımlar kullanılmalı?
+
+| Konu | Öneri |
+|---|---|
+| Ölçüm | `veri/ent_gun.parquet` (istasyon-gün); tek ölçüm gerekiyorsa `ent_temiz.parquet` |
+| Aşım | Enterococcus > 104; 110 yalnızca duyarlılık için |
+| Yağış | `veri/yagis_gunluk_dogrulanmis.parquet`: birleşik seri C, 20 km, 0,7, doğrulanmış kaydırma |
+| Kuru gün | 7 gün, < 1 mm |
+| Kuru referans | Yalnızca eğitim yıllarından, istasyon × mevsim; `kuru_referans.parquet` bütün yılları kullandığı için modele giremez |
+| Ölçüm seçimi | Tüm ölçümler. Önceki ölçümün sonucu ve üzerinden geçen gün modele girdi olabilir, çünkü ölçüm sıklığını bunlar etkiliyor. "Şüpheliler hariç" sonucu yanında verilmeli |
+| Orange `>=` satırları | Kurum doğrulayana kadar belirsiz kalsın; sonuç buna duyarlı değil |
+| İstasyon tipi | `elle_tip` doldurulunca o; o zamana kadar otomatik bayrak |
+| Uyarı verisi | Girdi değil, yalnızca karşılaştırma |
+
+Modelden önce sizden beklenen: `cikti/istasyon_tipi_kontrol.csv` dosyasındaki `elle_tip` sütunu, en azından ilk 184 satır.

@@ -1,6 +1,6 @@
 # BeachSafe çalışma kuralları
 
-Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Son bulgular ve açık sorunlar: raporlar/rapor_asama2.md.
+Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Son bulgular ve modelleme tanımları: raporlar/rapor_asama3.md; açık sorunlar listesi: raporlar/rapor_asama2.md.
 
 ## Veri ve dosyalar
 - `ham/` içindeki dosyaları değiştirme. Ara sonuçları `veri/` klasörüne yaz.
@@ -26,6 +26,7 @@ Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Son bulgul
 ## Tekrar üretilebilirlik
 - Rastgelelik kullanan her hesapta tohumu `betikler/ayarlar.py` içinden oku.
 - Ara tabloları kaydetmeden önce anahtar sütunlara göre (istasyon, tarih, olay_id) sırala. Satır sırası bootstrap sonucunu değiştirir.
+- Birden çok betiğin kullandığı hesabı `betikler/ortak.py` içine koy, kopyalama.
 
 ## Kod yazım kuralları
 Bu bir öğrenci projesi; kod derste anlatılabilmeli. Kısa veya zekice değil, anlaşılır ve sade yaz.

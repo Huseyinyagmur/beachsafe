@@ -14,11 +14,12 @@ Veri Madenciliği dönem projesi.
 |---|---|---|
 | Fizibilite: yeterli ölçüm ve yağış olayı var mı? | ✓ | [cikti/ozet.txt](cikti/ozet.txt) |
 | Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
-| Açık sorunlar: iyileşme tanımı, takip örneği yanlılığı, duyarlılık analizleri | sırada | |
+| Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
+| İstasyon tiplerinin elle kontrolü | sırada | [cikti/istasyon_tipi_kontrol.csv](cikti/istasyon_tipi_kontrol.csv) |
 | Modelleme: aşım olasılığı ve toparlanma süresi | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
-Aşama 2'nin ön bulgusu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. İstasyon bazındaki tahminler henüz güvenilir değil; gerekçesi raporda.
+Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. İstasyon bazındaki tahminler henüz güvenilir değil; gerekçesi raporda.
 
 ## Veri
 
@@ -56,6 +57,20 @@ python betikler/05_betimsel.py
 python betikler/06_iyilesme.py
 ```
 
+Aşama 3 için devamında:
+
+```
+python betikler/07_okuma_saati.py
+python betikler/03_yagis_eslestir.py --secim --hizalama obs
+python betikler/03_yagis_eslestir.py --secim --hizalama dogrulanmis
+python betikler/03_yagis_eslestir.py --secim B --km 30
+python betikler/08_hizalama.py
+python betikler/09_takip_ornegi.py
+python betikler/10_istasyon_kontrol_listesi.py
+python betikler/11_uyari_verisi.py
+python betikler/12_duyarlilik.py
+```
+
 | Betik | İşi |
 |---|---|
 | `00_veri_indir.py` | BeachWatch dosyalarını indirir, var olanı atlar |
@@ -66,6 +81,13 @@ python betikler/06_iyilesme.py
 | `04_olay_referans.py` | Yağış olayları ve kuru hava referansı |
 | `05_betimsel.py` | Tablolar ve şekiller |
 | `06_iyilesme.py` | İstasyon bazında iyileşme günü |
+| `07_okuma_saati.py` | Yağış okuma saatleri; hangi kaynağın tarihi kaymış |
+| `08_hizalama.py` | Üç yağış serisiyle sonuçların karşılaştırması |
+| `09_takip_ornegi.py` | Takip örneği bayrağı ve etkisi |
+| `10_istasyon_kontrol_listesi.py` | Dere/drenaj noktaları için elle kontrol listesi |
+| `11_uyari_verisi.py` | Resmi uyarıların süresi, nedeni ve yağışla eşleşmesi |
+| `12_duyarlilik.py` | Bütün senaryolar tek tabloda |
+| `ortak.py` | 04–12'nin paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
 
