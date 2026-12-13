@@ -2,8 +2,7 @@
 Okur : cikti/istasyon_tipi_kontrol.csv (once 15)
 Yazar: veri/uydu/<istasyon_id>.png
 Kullanim: python betikler/17_uydu_indir.py
-Hangi istasyonlar: oncelikli satirlarda (bayrakli + yuksek referansli) kontrol_et = 1 olanlar ve
-dogrulama_ornegi = 1 olanlar.
+Hangi istasyonlar: kontrol_et = 1 ya da dogrulama_ornegi = 1 olanlar.
 Var olan goruntu yeniden indirilmez; istekler arasinda UYDU_BEKLEME_SN beklenir. Sunucu art arda hata
 verirse betik durur, cunku israr etmek erisim engeline yol acabilir.
 Goruntu: Esri World Imagery. Goruntuler repoya girmez.
@@ -16,7 +15,7 @@ import numpy as np
 import requests
 from PIL import Image, ImageDraw
 
-from ayarlar import UYDU_BEKLEME_SN, UYDU_KENAR_M, UYDU_ONCELIKLI_SATIR, UYDU_PIKSEL
+from ayarlar import UYDU_BEKLEME_SN, UYDU_KENAR_M, UYDU_PIKSEL
 from ortak import kontrol_listesi_oku, yol
 
 SERVIS = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export"
@@ -26,8 +25,7 @@ EN_FAZLA_HATA = 3              # art arda bu kadar hatadan sonra durulur
 
 def bakilacak_satirlar(liste):
     """Uydu goruntusuyle kontrol edilecek istasyonlar."""
-    oncelikli = liste.index < UYDU_ONCELIKLI_SATIR
-    return liste[(oncelikli & (liste["kontrol_et"] == 1)) | (liste["dogrulama_ornegi"] == 1)]
+    return liste[(liste["kontrol_et"] == 1) | (liste["dogrulama_ornegi"] == 1)]
 
 
 def goruntu_siniri(enlem, boylam):

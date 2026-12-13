@@ -30,7 +30,7 @@ Ham ve ara veri bu repoda yok. Ölçüm dosyası tek başına yaklaşık 1,8 GB.
 | [BeachWatch, California Open Data](https://data.ca.gov/dataset/b9c8ce91-40ff-4ad3-8164-bc17c46afb44) | Su kalitesi ölçümleri, istasyonlar, uyarılar, plaj bilgileri | `betikler/00_veri_indir.py`, `ham/` klasörüne |
 | [NOAA GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | Günlük yağış | Fizibilite betiği ve `03_yagis_eslestir.py`, `ghcn_cache/` klasörüne |
 | [OpenStreetMap, Geofabrik Kaliforniya dosyası](https://download.geofabrik.de/north-america/us/california.html) | Dere, drenaj, liman, mendirek ve kıyı çizgisi | `betikler/13_osm_hazirla.py`, `ham/osm/` klasörüne (yaklaşık 1,3 GB) |
-| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | 108 istasyonun 400 m × 400 m uydu görüntüsü | `betikler/17_uydu_indir.py`, `veri/uydu/` klasörüne (istekler arası 1,5 saniye) |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | 242 istasyonun 400 m × 400 m uydu görüntüsü | `betikler/17_uydu_indir.py`, `veri/uydu/` klasörüne (istekler arası 1,5 saniye) |
 
 Veri sözlüğü: [kaynaklar/sozluk/beach-watch-data-dictionary.pdf](kaynaklar/sozluk/beach-watch-data-dictionary.pdf)
 

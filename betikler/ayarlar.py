@@ -73,6 +73,8 @@ DOGRULAMA_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy"]  # belirsiz satir
 TOHUM_DOGRULAMA = 2026        # 15: rastgele sayi tohumu, tekrar uretilebilirlik icin [proje]
 
 # ------------------------------------------------------------ Son istasyon tipi (ortak, 19)
+# plaj_disi kurali: yalniz dere ici tatli su, kiyidan uzak kanal/dere noktalari ve Meksika istasyonlari isaretlenir.
+# Lagun ve liman gibi kapali tuzlu su istasyonlari kiyidan uzak olsa da analizde kalir [kullanici karari]
 TIP_ONCELIGI = ["elle_tip", "uydu_tip", "oneri_tip"]  # ilk dolu olan gecerli; belirsiz uydu_tip atlanir [kullanici karari]
 KIYIDAN_UZAK_M = 300          # kiyi cizgisine bundan uzak istasyonlar plaj_disi adayi olarak listelenir [kullanici karari]
 

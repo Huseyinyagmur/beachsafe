@@ -1,23 +1,61 @@
 ﻿istasyon_id;uydu_tip;uydu_gerekce
+2;dere_drenaj;Rincon Deresi agzi ~75 m'de
 10;acik_plaj;Duz acik okyanus kumsali
 12;dere_drenaj;Ventura Nehri agzi ~100 m'de, kum seddiyle ayrilmis
+21;acik_plaj;Duz acik okyanus kumsali
 26;acik_plaj;Duz acik okyanus kumsali
 27;acik_plaj;Dalga alan acik kiyi, tek mahmuz var
+34;acik_plaj;"Dalga alan kumsal; liman kanali mendiregin obur yaninda"
 37;belirsiz;"Evlerden denize uzanan kazilmis kum hendegi ~20 m'de; drenaj mi emin degilim"
+38;acik_plaj;"Dalga alan kumsal; mendirek ~200 m batida"
+53;belirsiz;"Kumsala acilan kuru yar ~30 m'de; akis kesin degil"
 56;acik_plaj;"Acik kumsal; cikis gorulmuyor"
+59;dere_drenaj;Ormond lagunu ~55 m'de, agzi ~145 m'de
+64;dere_drenaj;"Sycamore Deresi koprusu ve agzi ~105 m'de; sinirda"
+66;acik_plaj;"Acik kiyi; cikis gorulmuyor"
+68;acik_plaj;"Acik kumsal; cikis gorulmuyor"
+73;acik_plaj;"Adi cove ama acik denize bakan kiyi; cikis gorulmuyor"
+74;acik_plaj;"Acik kiyi; cikis gorulmuyor"
+77;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 78;acik_plaj;"Acik kumsal; dere agzi ~180 m'de"
+96;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 111;kapali_koy;Colorado Lagoon'un icinde
+115;kapali_koy;Alamitos Bay icinde
+116;dere_drenaj;Iskele yaninda tabani islak gorunen drenaj hendegi ~60 m'de
+118;kapali_koy;Alamitos Bay icinde
+132;belirsiz;"Kumsalda denize uzanan hendekler ~85 m'de; drenaj mi emin degilim"
+136;acik_plaj;"Genis kumsal; cikis gorulmuyor"
+137;dere_drenaj;Drenaj cikisi ve goleti ~70-90 m'de
+139;belirsiz;"Kumsalda denize uzanan hendek ~80 m'de; drenaj mi emin degilim"
+141;acik_plaj;"Genis kumsal; cikis gorulmuyor"
+142;acik_plaj;"Genis kumsal; kum sekilleri is makinesi izi, cikis gorulmuyor"
+143;acik_plaj;"Acik kumsal; cikis gorulmuyor"
+144;kapali_koy;Alamitos Bay icinde, kopru ve tekne iskeleleri yaninda
 146;kapali_koy;Alamitos Bay icinde, karsida tekne iskeleleri
+147;acik_plaj;"Genis kumsal; en yakin hendek ~180 m'de"
+149;dere_drenaj;Iskele yaninda tabani islak gorunen drenaj hendegi ~35 m'de
+150;acik_plaj;"Genis kumsal; 100 m icinde cikis gorulmuyor"
 153;kapali_koy;Mendirekli Horseshoe Koyu icinde
+155;kapali_koy;"San Francisco Korfezi icinde; ~125 m'de genis bir akis izi de var"
 179;dere_drenaj;Kumsali kesen akinti ~70 m'de
 184;kapali_koy;Dana Point Limani icinde
 193;kapali_koy;Anaheim Bay icinde tekne iskelesi
+196;kapali_koy;Huntington Harbour icinde tekne kanali
 197;kapali_koy;"Huntington Harbour icinde tekne kanali; buradaki channel drenaj degil"
 199;kapali_koy;"Huntington Harbour icinde tekne kanali; buradaki channel drenaj degil"
+209;kapali_koy;Newport Limani icinde
 214;kapali_koy;Newport Limani'nda tekne kanalinin kapali ucu
+221;kapali_koy;Newport Limani icinde
 223;kapali_koy;Newport Dunes lagunu icinde
 227;kapali_koy;Upper Newport Bay halicinin icinde
+229;kapali_koy;Upper Newport Bay icinde
+231;kapali_koy;Newport Bay icinde, kopru ve tekne iskeleleri yaninda
+232;kapali_koy;Newport Limani icinde, tekne iskeleleri arasinda
+237;kapali_koy;Dar ve kapali su kolu (Newport Slough) kiyisi
 246;kapali_koy;Bodega Limani girisinde korunakli koy
+247;belirsiz;"Koy icinde, iki ucunda dere izi var (~115 m ve daha uzak); tip kesin degil"
+249;acik_plaj;"Genis kumsal; dere ~200 m'den uzakta"
+251;acik_plaj;"Dalga alan acik kumsal; cikis gorulmuyor"
 259;dere_drenaj;Kumsalda dere agzi goleti ~25 m'de, isim creek
 260;dere_drenaj;Beton drenaj cikisi ~40 m'de goruluyor, isim drain
 263;belirsiz;"Isaret Newport mendireginin acigindaki suda, konum hatali; Buck Gully bir dere vadisi"
@@ -25,26 +63,50 @@
 270;dere_drenaj;Dere denize isaretin yaninda dokuluyor
 271;belirsiz;"Isaret otel ve yol yaninda, kiyiya ~130 m; isim drain pipe ama cikis gorulmuyor"
 279;dere_drenaj;Isaret San Gabriel Nehri kanalinin icinde
+280;dere_drenaj;Isaret San Gabriel Nehri kanalinin kiyisinda
+282;acik_plaj;"Dar acik kumsal; cikis gorulmuyor"
+288;acik_plaj;"Acik kumsal; Zuma goleti ~135 m'de"
+291;belirsiz;"Isaret yol kenarinda; kuru dere yatagi olabilecek kum alani ~95 m'de"
+293;acik_plaj;"Genis kumsal; en yakin beton yapi ~125 m'de"
+300;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 304;dere_drenaj;Yalniz isim kaniti: at storm drain. Cikis secilmiyor
 306;dere_drenaj;Yagmur suyu cikisi ve goleti ~35 m'de
+307;acik_plaj;"Genis kumsal, tek mahmuz; cikis gorulmuyor"
+309;kapali_koy;Avalon Koyu, tekne baglama alani
 310;kapali_koy;Avalon Koyu, tekne baglama alani
 311;kapali_koy;Avalon Koyu, tekne baglama alani
+312;kapali_koy;Avalon Koyu, tekne baglama alani
+313;acik_plaj;"Genis kumsal; belirgin cikis gorulmuyor"
+314;acik_plaj;"Acik korfez kumsali; cikis gorulmuyor"
+315;acik_plaj;"Bodega Korfezi'ne bakan genis kumsal; cikis gorulmuyor"
+318;dere_drenaj;Dere kumsalda ~50 m'de kiyiya paralel akiyor
+325;belirsiz;"Kumsalda drenaj hatlari ~90-120 m'de; sinirda"
+328;dere_drenaj;Drenaj hendegi kumsali gecip ~75 m'de denize ulasiyor
+329;acik_plaj;"Isaret kiyidan ~100 m acikta; duz okyanus kumsali"
+345;belirsiz;"San Diego Korfezi icinde; ama ayni noktadaki EH-211 istasyonunun adi outlet"
+346;dere_drenaj;Yalniz isim kaniti: outlet. Cikis secilmiyor (San Diego Korfezi ici)
 354;acik_plaj;Hafif girintili ama dalga alan, acik denize bakan kiyi
+363;kapali_koy;Deniz duvariyla korunan kucuk havuz kumsali
 373;dere_drenaj;Yalniz isim kaniti: near outlet. Cikis secilmiyor
 374;acik_plaj;Duz acik okyanus kumsali
 377;acik_plaj;"Acik kumsal; cikis gorulmuyor"
 384;dere_drenaj;Batiquitos Lagunu agzi ~75 m'de
+388;dere_drenaj;Agua Hedionda Lagunu kanali ~50 m'de
 394;dere_drenaj;Buena Vista Lagunu cikisi ~50 m'de
 399;dere_drenaj;San Mateo Deresi lagunu ~100 m'de, kum seddiyle ayrilmis, isim creek
 402;dere_drenaj;Encina Deresi yolun altindan ~50 m'de cikiyor
 418;dere_drenaj;Los Penasquitos Lagunu agzi ~80 m'de
+424;acik_plaj;"Acik denize bakan kumsal; cikis gorulmuyor"
+431;kapali_koy;Tomales Korfezi icinde korunakli kumsal
 437;dere_drenaj;Malibu Lagunu'nun ucu ~80-100 m'de, kum seddiyle ayrilmis
 440;dere_drenaj;Drenaj cikisi ~60 m'de, isim storm drain
 443;acik_plaj;Duz acik okyanus kumsali, iskele yani
 447;dere_drenaj;Topanga Deresi agzi ~80 m'de
+449;dere_drenaj;Santa Monica Canyon kanalinin agzi ~100 m'de
 452;dere_drenaj;Drenaj hatti ve oyulma cukuru ~50 m'de
 457;belirsiz;"Nehir kanali kumulun ~90 m arkasinda ama agiz goruntude yok; isim mouth, agiz yer degistirebilir"
 458;acik_plaj;"Acik kumsal; nehir agzi ~1,2 km guneyde (tarif), lagun kumulun arkasinda"
+475;belirsiz;"Isaret karada bir sokakta; kumsal ~130 m'de kucuk ve yari korunakli"
 483;dere_drenaj;Tecolote Deresi'nin Mission Bay'e acildigi yer
 485;dere_drenaj;Kiyida boru benzeri cikis ~45 m'de, isim drain (korfez ici)
 488;dere_drenaj;Kiyida boru benzeri cikis ~50 m'de, isim drain (korfez ici)
@@ -52,47 +114,113 @@
 494;dere_drenaj;Yalniz isim kaniti: drain. Korfez ici kumsal, cikis secilmiyor
 496;dere_drenaj;"Rose Deresi kanali ~75 m'de Mission Bay'e aciliyor; istasyon ayni zamanda kapali koyda"
 500;dere_drenaj;Kiyida drenaj cikisi ~40 m'de, isim drain (korfez ici)
+502;acik_plaj;"Dalga alan kumsal, Morro Rock yani; cikis gorulmuyor"
+507;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 514;dere_drenaj;Yalniz isim kaniti: drain. Korfez ici, cikis secilmiyor
 523;dere_drenaj;"Isaret SeaWorld'un icinde, kiyiya ~80 m; isim outfall, kiyida yapi var"
 535;kapali_koy;Marina icinde
 537;kapali_koy;Huntington Harbour icinde kucuk kumsal
 544;belirsiz;"Little River agzi kumsalda genis yayiliyor; isarete uzakligi goruntuden kesin degil"
+545;acik_plaj;Duz acik okyanus kumsali
+546;belirsiz;"Isaret Moss Landing liman girisinde; hem liman hem Elkhorn Slough agzi"
+547;dere_drenaj;Redwood Deresi goleti ~100 m'de
 553;belirsiz;"Nehir kanali ~115 m'de, agiz goruntude yok; agiz yer degistirebilir"
+560;dere_drenaj;Aptos Deresi agzi ~100 m'de
 564;acik_plaj;"Kumsal, tek mendirek; yakinda cikis gorulmuyor"
 567;acik_plaj;"Acik kumsal; lagunun ucu ~170 m'de"
+568;acik_plaj;"Adi cove ama dalga alan cep kumsal; cikis gorulmuyor"
+574;acik_plaj;"Acik korfeze bakan kayalik kiyi; cikis gorulmuyor"
+575;acik_plaj;"Acik denize bakan kumsal; cikis gorulmuyor"
+576;acik_plaj;"Adi cove ama acik denize bakan kumsal; cikis gorulmuyor"
+577;belirsiz;"Dere goletinin ucu ~125 m'de, kumun arkasinda; sinirda"
+591;acik_plaj;Adi harbor ama dalga alan okyanus tarafinda kumsal
+596;acik_plaj;"Acik kumsal; cikis gorulmuyor"
+597;dere_drenaj;Lobos Deresi kumsalda ~60 m'de
+598;acik_plaj;"Dalga alan acik kumsal; cikis gorulmuyor"
 601;acik_plaj;Duz acik okyanus kumsali
 606;dere_drenaj;"Kucuk dere goleti ~50 m'de; ayni zamanda mendirek yaninda"
+608;dere_drenaj;Dere cikisi goleti ~85 m'de
+609;acik_plaj;"Adi bay ama dalga alan cep kumsal; cikis gorulmuyor"
+610;dere_drenaj;Beton drenaj cikisi ~65 m'de
+611;acik_plaj;"Kumsal; cikis gorulmuyor"
+612;acik_plaj;"Kumsal; cikis gorulmuyor"
+614;belirsiz;Isaret acik denizde, konum hatali
+618;dere_drenaj;San Gabriel Nehri agzi mahmuzun hemen obur yaninda, ~35 m
 619;acik_plaj;Duz acik okyanus kumsali, iskele yani
+620;acik_plaj;Duz acik okyanus kumsali
+624;acik_plaj;"Isaret kiyidan ~200 m acikta; onu acik deniz, dere agzi gorulmuyor"
+635;dere_drenaj;"Dere agzi ~95 m'de; istasyon ayni zamanda Pillar Point Limani'nda"
+640;belirsiz;Isaret acik denizde, konum hatali
+648;belirsiz;"Dere goleti ~115 m'de, akis yolu daha guneyde; sinirda"
+654;dere_drenaj;Rodeo Lagunu'nun ucu ~60 m'de, kum seddiyle ayrilmis
+656;dere_drenaj;Bitki ortusunden kumsala inen kucuk akis yolu ~60-80 m'de
 660;belirsiz;"Isaret Dana Point marinasinin icinde, tarif ise acik plaji dusunduruyor; konum hatali olabilir"
 663;acik_plaj;"Acik kumsal; tarif desarja uzakligi veriyor, yakinda cikis gorulmuyor"
+664;acik_plaj;Acik denize bakan kayalik cep kumsal
 665;belirsiz;"Acik kiyida site binasi; cikis gorulmuyor ama ayni noktadaki BLULGNZ istasyonu zero point"
 666;acik_plaj;"Acik kumsal; tarif desarja uzakligi veriyor, yakinda cikis gorulmuyor"
 669;dere_drenaj;"Poche goleti ve cikisi ~100-115 m'de; sinirda"
+671;acik_plaj;"Acik kumsal; cikis gorulmuyor"
 673;acik_plaj;"Acik kumsal; 100 m icinde dere agzi gorulmuyor"
+677;acik_plaj;"Acik cep kumsal; golet ~170 m'de"
 678;dere_drenaj;"Kumsalda ~50 m'de drenaj yapisi goruluyor; komsu istasyonun (DSB4Z) adi da drain"
 682;acik_plaj;"Acik kumsal; tarif desarja uzakligi veriyor, yakinda cikis gorulmuyor"
 686;acik_plaj;"Acik kumsal; tarif desarja uzakligi veriyor, yakinda cikis gorulmuyor"
 690;acik_plaj;"Acik kiyi; tarif desarja uzakligi veriyor, yakinda cikis gorulmuyor"
 691;belirsiz;"Dere kumsali ~180 m guneyde geciyor; agiz yer degistirebilir, isim creek"
+693;belirsiz;"Dere goleti ~120 m'de, agzi goruntude kapali; agiz yer degistirebilir"
 696;dere_drenaj;Santa Ana Nehri agzi ~90 m batida
+699;acik_plaj;"Monterey Korfezi'ne acik kucuk kumsal, mendirek yani; cikis gorulmuyor"
+702;belirsiz;"Isaret kiyidan uzakta, yerlesim icinde; konum hatali"
+703;dere_drenaj;Cikis yapisi ve kumda akis izi isaretin yaninda, isim outlet
 707;acik_plaj;"Acik kumsal; lagun yolun arkasinda, agzi goruntude yok"
 708;dere_drenaj;San Elijo Lagunu agzi isaretin yaninda
+713;kapali_koy;Tomales Korfezi icinde korunakli kumsal
+716;acik_plaj;"Acik okyanus kumsali; cikis gorulmuyor"
+719;belirsiz;"Dalgasiz, teknelerin demirledigi koy ama agzi acik; kapali sayilir mi emin degilim"
+724;kapali_koy;San Francisco Korfezi icinde, sig ve dalgasiz kiyi
 731;dere_drenaj;Dere kumsala ~80 m'de cikip kiyiya paralel akiyor
 732;dere_drenaj;Virgin Creek ~80 m'de denize dokuluyor
+733;acik_plaj;"Dalga alan cep kumsal; cikis gorulmuyor"
+736;kapali_koy;San Francisco Korfezi icinde, sig ve dalgasiz kiyi
+739;belirsiz;"Devereux lagunu kumulun ~130 m arkasinda, agzi ~175 m'de; agiz yer degistirebilir"
+743;dere_drenaj;Goleta Slough agzi isaretin yaninda
+751;dere_drenaj;Rincon Deresi agzi ~65 m'de
+756;dere_drenaj;"Tecolote Deresi agzi ~90-110 m'de; sinirda"
 763;dere_drenaj;Los Trancos dere vadisi kumsala ~30 m'de iniyor
+767;belirsiz;"Isaret evlerin uzerinde; drenaj cikisi ~110 m'de, sinirda"
 774;belirsiz;"Acik kumsal; ~90 m'de zayif bir akis izi var, isim creek upcoast"
+775;belirsiz;"Kumsala acilan kuru yarlar ~65-115 m'de; akis kesin degil"
 777;dere_drenaj;Kucuk dere isaretin yaninda (~20 m)
 778;dere_drenaj;Kucuk dere isaretin yaninda (~20 m)
+781;belirsiz;"Yamactan inen koyu islak iz ~40 m'de; drenaj mi emin degilim"
+783;acik_plaj;"Acik okyanus kumsali; cikis gorulmuyor"
+791;kapali_koy;"San Francisco Korfezi icinde, Golden Gate'e yakin; okyanus dalgasi kismen ulasir"
+793;dere_drenaj;Kumsalda akis izi ~55 m'de, onunde bulanik su
+794;dere_drenaj;"Kumsalda kucuk akis izi ~45 m'de; tarif aritma tesisinin onu"
+796;dere_drenaj;"Trancas goletinin agzi ~95-120 m'de; tarif kopruye 50 yard diyor"
+797;acik_plaj;"Acik kumsal; cikis gorulmuyor"
+798;belirsiz;"Yol altindan gelen kuru dere yatagi olabilecek kum alani ~90 m'de; akis gorulmuyor"
+799;acik_plaj;"Genis kumsal, mahmuzlu; cikis gorulmuyor"
 803;dere_drenaj;Drenaj cikisi ~100 m'de, akis izi ~40 m'ye kadar geliyor
 804;dere_drenaj;"Isim storm drain'in 50 yard guneyi; goruntude yapi ~180 m'de"
 805;dere_drenaj;"Isim storm drain'in 50 yard guneyi; cikis secilmiyor"
 806;dere_drenaj;Yagmur suyu cikisi ve goleti ~50 m'de
+807;acik_plaj;"Adi cove ama dalga alan acik kiyi; cikis gorulmuyor"
+808;acik_plaj;"Adi cove ama dalga alan acik kiyi; cikis gorulmuyor"
+809;acik_plaj;"Adi cove ama dalga alan acik kiyi; cikis gorulmuyor"
 812;kapali_koy;"Pillar Point Limani'nin icinde; kucuk dere agzi ~100 m batida olabilir"
+815;acik_plaj;Duz acik okyanus kumsali
+819;acik_plaj;"Adi cove ama acik denize bakan kiyi; cikis gorulmuyor"
 829;belirsiz;"Isaret kiyidan uzakta, arazide; konum hatali"
 830;belirsiz;"Isaret kiyidan uzakta, arazide; konum hatali"
 831;belirsiz;"Acik kiyida site binasi; zero point bir cikisi dusunduruyor ama goruntude yok"
 834;dere_drenaj;Yalniz isim kaniti: street drain. Cikis goruntude secilmiyor
+837;acik_plaj;"Evlerin onunde acik kiyi; cikis gorulmuyor"
 846;dere_drenaj;Kumsalda drenaj yapisi ~50 m'de, tarif drain
+847;dere_drenaj;"Kucuk dere goleti ~50 m'de; ayni zamanda mendirek yaninda"
+854;dere_drenaj;Beton drenaj cikisi ~40 m'de
+857;belirsiz;"Acik denize bakan cep kumsal; zero point bir cikisi dusunduruyor ama goruntude yok"
 871;dere_drenaj;Yalniz isim kaniti: street drain. Cikis secilmiyor
 888;dere_drenaj;Salt Creek goleti ve agzi ~40 m'de
 893;dere_drenaj;San Juan Deresi agzi ~50 m'de
@@ -101,9 +229,15 @@
 935;acik_plaj;"Genis kumsal, iskele yani; cikis gorulmuyor"
 936;acik_plaj;"Acik koya bakan falez dibi kumsal; cikis gorulmuyor"
 940;belirsiz;"Kapali liman girintisi ama ayni zamanda eski dere agzi; iki tipe de uyuyor"
+965;acik_plaj;"Genis kumsal, iskele yani; cikis gorulmuyor"
+966;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 968;acik_plaj;"Genis kumsal, iskele yani; cikis gorulmuyor"
 970;acik_plaj;"Genis kumsal, iskele yani; cikis gorulmuyor"
+975;dere_drenaj;Demiryolu altindan gelen cikis isaretin yaninda, isim zero point
 979;dere_drenaj;Yagmur suyu cikisi ve kumda akis yolu goruluyor
+993;dere_drenaj;Yalniz isim kaniti: canyon SD (storm drain). Cikis secilmiyor
 1006;belirsiz;"Isaret acik denizde, konum hatali; isim creek"
+1007;belirsiz;"Isaret acik denizde, konum hatali; isimdeki SD storm drain olabilir"
 1013;belirsiz;"Isaret acik denizde, konum hatali; isimdeki SD storm drain olabilir"
 1088;belirsiz;"Ormanda, denizden uzak bir tatli su noktasi; uc tipe de uymuyor"
+1120;acik_plaj;"Acik kumsal; dere agzi ~140 m'de"

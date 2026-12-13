@@ -3,8 +3,8 @@ Okur : cikti/istasyon_tipi_kontrol.csv, veri/osm_ogeler.parquet (once 18)
 Yazar: cikti/asama3/g3_son_tip.md
 Kullanim: python betikler/19_son_tip.py
 Son tip ayarlar.TIP_ONCELIGI sirasiyla belirlenir (ortak.istasyon_tipleri).
-Kiyidan uzak istasyonlar yalniz listelenir. plaj_disi isareti elle konur, cunku liman ve lagun plajlari
-da acik deniz kiyisindan uzaktadir ama gercek plajdir.
+Kiyidan uzak istasyonlar yalniz listelenir. plaj_disi isareti ayarlar.py'deki kurala gore elle konur: liman ve
+lagun istasyonlari da acik deniz kiyisindan uzaktadir ama analizde kalir.
 """
 import numpy as np
 import pandas as pd

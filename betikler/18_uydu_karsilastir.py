@@ -13,6 +13,7 @@ Karar kurallari
 Kapali koydaki drenaj dere_drenaj sayilir (14 betigindeki siranin aynisi).
 Kucuk borular goruntude secilmez; isimde "drain" varsa karar isme dayanir ve gerekcede yazar.
 """
+import numpy as np
 import pandas as pd
 
 from ayarlar import UYDU_ONCELIKLI_SATIR
@@ -49,9 +50,11 @@ def main():
     print("2/3 Karsilastiriliyor...")
     bakilan = liste[liste["uydu_tip"].notna()].copy()
     bakilan["sonuc"] = bakilan.apply(sonuc_belirle, axis=1)
-    # Iki grup ayrilir: kontrol_et = 1 satirlari zaten suphelidir, dogruluk icin yalniz rastgele ornek anlamlidir.
-    bakilan["grup"] = bakilan["dogrulama_ornegi"].map({1: "dogrulama ornegi", 0: "oncelikli, kontrol_et = 1"})
-    print(f"  bakilan: {len(bakilan)} satir (ilk {UYDU_ONCELIKLI_SATIR} satirdaki isaretliler + dogrulama ornegi)")
+    # Rastgele ornek ayri durur: kontrol_et = 1 satirlari zaten suphelidir, genel uyumu temsil etmez.
+    onceligi = np.where(bakilan.index < UYDU_ONCELIKLI_SATIR, f"kontrol_et = 1, ilk {UYDU_ONCELIKLI_SATIR} satir",
+                        "kontrol_et = 1, sonraki satirlar")
+    bakilan["grup"] = np.where(bakilan["dogrulama_ornegi"] == 1, "dogrulama ornegi", onceligi)
+    print(f"  bakilan: {len(bakilan)} satir (kontrol_et = 1 olanlar ve dogrulama ornegi)")
     print("3/3 Yaziliyor...")
     sutunlar = ["istasyon_id", "ad", "aciklama", "oneri_tip", "uydu_tip", "uydu_gerekce"]
     ornek = bakilan[bakilan["dogrulama_ornegi"] == 1]
