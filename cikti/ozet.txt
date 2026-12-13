@@ -1,0 +1,66 @@
+=== BeachWatch fizibilite: 4 sayi ===
+Toplam satir: 2,317,268 | Enterococcus satiri: 752,337
+Tarih araligi (Ent, gecerli): 1998-01-05 - 2026-03-05
+Tarihi okunamayan: 1 | 1998-01-01 oncesi/gelecek tarihli: 4,182 | Sayisal sonucu okunamayan: 0
+
+S1. Yeterli Ent olcumu olan istasyon: 733  (plaj: 302)
+    [tanim: >= 100 olcum ve >= 3 farkli yil]
+    koordinati bulunamayan: 2 | 20 km icinde yeterli yagis istasyonu olmayan: 421 | yagisla eslesen: 310 (43 farkli NOAA istasyonu)
+S2. Bagimsiz yagis olayi (NOAA istasyonu bazinda): 11381
+    [tanim: gunluk >= 2.5 mm, oncesinde >= 3 gun < 1.0 mm]
+S3. Sonraki 10 gunde en az bir olcumu olan olay: 6837 / 11381
+    (olay-plaj istasyonu cifti bazinda: 35657 / 74802)
+S4. 72s oncesi/sonrasi karsilastirmasina uygun istasyon: 296  (plaj: 120)
+    [tanim: 0-3. gunde VE 4-10. gunde olcumu olan >= 5 olay]
+
+Yagistan sonraki gune gore asim orani (Ent > 104):
+        n  asim_orani
+gun                  
+0    5177    0.340352
+1    5982    0.299231
+2    6259    0.199073
+3    6063    0.181428
+4    6029    0.182451
+5    5793    0.165717
+6    5337    0.168259
+7    6261    0.158920
+8    6722    0.150253
+9    6772    0.168045
+10   6051    0.167741
+
+Bagimsiz yagis olaylarinin aylara dagilimi:
+ay
+1     1509
+2     1650
+3     1706
+4     1142
+5      620
+6      191
+7       53
+8       63
+9      309
+10     838
+11    1579
+12    1721
+
+Parameter dagilimi (ilk 15):
+      parameter      n
+Total Coliforms 809686
+   Enterococcus 752337
+Fecal Coliforms 499367
+        E. Coli 255878
+
+Qualifier dagilimi (Ent, ilk 15):
+qualifier
+=     389980
+<     329831
+E      21005
+>=      5475
+>       4970
+NA       400
+<=       278
+NS       245
+ND        92
+P         54
+C          6
+CG         1

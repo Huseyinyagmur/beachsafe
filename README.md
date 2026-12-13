@@ -1,0 +1,81 @@
+# BeachSafe
+
+Veri Madenciliği dönem projesi.
+
+**Proje sorusu:** Kaliforniya'da yağmur sonrası tek tip 72 saat uyarısı her plaj için veriyle örtüşüyor mu?
+
+## Temel tanım
+
+> 100 ml'de 104'ün üzerindeki Enterococcus ölçümü, Kaliforniya'nın yasal standardını (AB 411) aşan, hastalık riski yükselmiş su olarak tanımlanır. Proje kesin güvenli/güvensiz kararı vermez; sınırın aşılma olasılığını ve tahmini toparlanma süresini verir. Resmi uyarıların yerine geçmez.
+
+## Durum
+
+| Aşama | Durum | Çıktı |
+|---|---|---|
+| Fizibilite: yeterli ölçüm ve yağış olayı var mı? | ✓ | [cikti/ozet.txt](cikti/ozet.txt) |
+| Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
+| Açık sorunlar: iyileşme tanımı, takip örneği yanlılığı, duyarlılık analizleri | sırada | |
+| Modelleme: aşım olasılığı ve toparlanma süresi | planlandı | |
+| Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
+
+Aşama 2'nin ön bulgusu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. İstasyon bazındaki tahminler henüz güvenilir değil; gerekçesi raporda.
+
+## Veri
+
+Ham ve ara veri bu repoda yok. Ölçüm dosyası tek başına yaklaşık 1,8 GB.
+
+| Kaynak | İçerik | Nasıl indirilir |
+|---|---|---|
+| [BeachWatch, California Open Data](https://data.ca.gov/dataset/b9c8ce91-40ff-4ad3-8164-bc17c46afb44) | Su kalitesi ölçümleri, istasyonlar, uyarılar, plaj bilgileri | `betikler/00_veri_indir.py`, `ham/` klasörüne |
+| [NOAA GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | Günlük yağış | Fizibilite betiği ve `03_yagis_eslestir.py`, `ghcn_cache/` klasörüne |
+
+Veri sözlüğü: [kaynaklar/sozluk/beach-watch-data-dictionary.pdf](kaynaklar/sozluk/beach-watch-data-dictionary.pdf)
+
+Kaynak veriler güncellenebilir. Bugün indirilen dosyalarla rapordaki sayılar birebir çıkmayabilir.
+
+## Kurulum
+
+Python 3.13 ile kullanıldı.
+
+```
+pip install -r requirements.txt
+```
+
+## Çalıştırma sırası
+
+Komutları proje kökünden, bu sırayla çalıştırın:
+
+```
+python betikler/00_veri_indir.py
+python betikler/beachwatch_fizibilite.py
+python betikler/01_ent_ham_parquet.py
+python betikler/02_temizle.py
+python betikler/03_yagis_eslestir.py --secim
+python betikler/04_olay_referans.py
+python betikler/05_betimsel.py
+python betikler/06_iyilesme.py
+```
+
+| Betik | İşi |
+|---|---|
+| `00_veri_indir.py` | BeachWatch dosyalarını indirir, var olanı atlar |
+| `beachwatch_fizibilite.py` | Fizibilite sayıları. NOAA istasyon listesini de indirir; `03` bu listeye, `06` ise `cikti/istasyon_ozet.csv` dosyasına ihtiyaç duyar |
+| `01_ent_ham_parquet.py` | Enterococcus satırlarını ham CSV'den ayırır |
+| `02_temizle.py` | Temiz ölçüm ve istasyon-gün tabloları |
+| `03_yagis_eslestir.py` | Plajları yağış istasyonlarıyla eşleştirir. `--secim` olmadan yalnızca karşılaştırma ızgarasını hesaplar |
+| `04_olay_referans.py` | Yağış olayları ve kuru hava referansı |
+| `05_betimsel.py` | Tablolar ve şekiller |
+| `06_iyilesme.py` | İstasyon bazında iyileşme günü |
+
+Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
+
+## Klasörler
+
+| Klasör | İçerik | Repoda |
+|---|---|---|
+| `betikler/` | Analiz betikleri | evet |
+| `raporlar/` | Aşama raporları | evet |
+| `sekiller/` | PNG şekiller | evet |
+| `cikti/` | Özet tablolar (büyük `olay_istasyon.csv` hariç) | evet |
+| `kaynaklar/` | Veri sözlüğü | evet |
+| `ham/`, `veri/`, `ghcn_cache/` | Ham ve ara veri | hayır |

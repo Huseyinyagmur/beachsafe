@@ -1,0 +1,20 @@
+# Ham ve ara veri
+ham/
+veri/
+ghcn_cache/
+rain_cache/
+*.parquet
+*.csv.gz
+
+# Buyuk CSV'ler
+beach-*.csv
+cikti/olay_istasyon.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Yerel ayar ve gizli bilgiler
+.env
+.claude/settings.local.json
