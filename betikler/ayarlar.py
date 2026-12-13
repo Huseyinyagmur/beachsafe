@@ -36,6 +36,7 @@ KAYAN_PAY = 0.5               # yagis gunlerinin en az bu payi kayan kaynaktan g
 # ------------------------------------------------------------ Kuru gun ve yagis olayi (rapor, bolum 4-5)
 KURU_PENCERE = 7              # kuru gun: olcum gunu dahil son 7 gun ... [proje]
 KURU_ESIK_MM = 1.0            # ... hepsinde yagis < 1 mm [proje]
+DUYARLILIK_KURU_PENCERE = [3, 10]  # duyarlilik analizinde denenen kuru pencereler, gun [proje]
 YAGIS_ESIK_MM = 2.5           # olay, gunluk >= 2,5 mm (yaklasik 0,1 inc) ile baslar [proje]
 ONCEKI_KURU_GUN = 3           # bagimsiz olay: oncesinde en az 3 kuru gun [proje]
 PENCERE_GUN = 10              # olay bitisinden sonra izlenen gun sayisi [proje]
@@ -52,6 +53,12 @@ SIK_OLCUM_GUN = 3             # olcum araligi medyani en fazla bu olan istasyon 
 
 # ------------------------------------------------------------ Istasyon kontrol listesi (Asama 3, Gorev 3)
 KONTROL_ILK_N = 50            # bayragi 0 olup kuru referansi en yuksek kac istasyon one alinir [proje]
+
+# ------------------------------------------------------------ Uyari verisi (Asama 3, Gorev 4)
+KURAL_GUN = 3                 # sinanan kural: yagmur uyarisi 72 saat = 3 gun [AB 411 uygulamasi, proje sorusu]
+UYARI_TOLERANS_GUN = 1        # uyari ile yagis arasinda izin verilen gun farki (onceden veya gec ilan) [proje]
+RASTLANTI_KAYDIRMA = 14       # rastlanti karsilastirmasi: uyari tarihi bu kadar gun oteye alinir [proje]
+UYARI_OLCUM_GUN = 3           # Posting'i tetikleyen olcum en fazla bu kadar gun once aranir [proje]
 
 # ------------------------------------------------------------ Orneklem esikleri ve bootstrap
 MIN_KURU = 30                 # kuru referans icin istasyon-mevsim basina en az kuru gun [proje]

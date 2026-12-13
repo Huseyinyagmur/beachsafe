@@ -68,10 +68,11 @@ def havaalani_ciftleri():
 def gecikme_hesapla(ciftler):
     """Kaynak ile en yakin havaalaninin ayni gun ve onceki gun korelasyonu (sabah ve diger okumalar ayri)."""
     duckdb.register("ciftler", ciftler)
+    # Korelasyon paralel hesaplaninca son basamaklar degisir; yuvarlama ciktiyi sabitler.
     hepsi = sorgu(f"""
         SELECT o.tip, c.kaynak, c.havaalani, c.km, o.saat BETWEEN 1 AND {SABAH_SON_SAAT} AS sabah,
-               COUNT(*) AS ortak_gun, corr(o.yagis_mm, ayni.yagis_mm) AS kor_ayni_gun,
-               corr(o.yagis_mm, onceki.yagis_mm) AS kor_onceki_gun
+               COUNT(*) AS ortak_gun, ROUND(corr(o.yagis_mm, ayni.yagis_mm), 6) AS kor_ayni_gun,
+               ROUND(corr(o.yagis_mm, onceki.yagis_mm), 6) AS kor_onceki_gun
         FROM ciftler AS c
         JOIN okumalar AS o ON o.kaynak = c.kaynak AND o.saat IS NOT NULL
         JOIN okumalar AS ayni ON ayni.kaynak = c.havaalani AND ayni.tarih = o.tarih

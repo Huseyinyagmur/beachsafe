@@ -118,3 +118,75 @@ Yağışının en az yarısı kayan kaynaktan gelen 164 istasyonda etki daha bel
 Her grup kuru referansa göre azalan sırada. İkinci grupta gözden kaçan dere noktaları olduğu görülüyor: Buck Gully (0,842), Pelican Hill Waterfall (0,463), Arroyo Quemada (0,452). Playas Blanca (179) ise Meksika'da.
 
 Dosya Türkçe Excel için noktalı virgülle ayrıldı ve ondalık virgül kullanıyor. `elle_tip` sütunu doldurulduktan sonra betik yeniden çalışırsa girilen değerler korunur. Analizler bu sütunu henüz kullanmıyor.
+
+## 4. Uyarı verisi
+
+Uyarı dosyası 35.748 kayıt ve 98 sütun; plaj bilgisi dosyası 576 plaj ve 25 sütun içeriyor. Tam tablolar: [g4_uyari.md](../cikti/asama3/g4_uyari.md).
+
+| AdvisoryType | Kayıt | İlk | Son | Medyan süre (gün) |
+|---|---|---|---|---|
+| Posting | 32.058 | 1985-01-03 | 2026-03-06 | 2 |
+| Closure | 2.057 | 1999-01-01 | 2026-01-12 | 3 |
+| Rain | 1.623 | 1999-01-21 | 2026-03-02 | 4 |
+| (boş) | 10 | 2018-12-11 | 2019-02-16 | – |
+
+Sözlük kapanış kodunu "Close" diye veriyor, dosyada "Closure" yazıyor. 1985 tarihli kayıt büyük olasılıkla giriş hatası.
+
+### Yağmur uyarıları istasyon bazında mı, ilçe bazında mı?
+
+Zamanla değişmiş. 1999–2003'te kayıtların çoğu tek tek istasyonlar için girilmiş (449 kaydın 13'ü ilçe geneli). 2006'dan sonra neredeyse hepsi ilçe geneli ("All_Orange_County" gibi). 2018, 2019, 2025 ve 2026'da istasyon kayıtları yeniden görülüyor. Aynı ilçede aynı gün başlayıp biten kayıtları tek sayınca 1.623 kayıttan **1.314 ayrı uyarı dönemi** kalıyor.
+
+### Gerçekten 72 saat mi?
+
+| Ölçü | Dönem | Medyan | Çeyrekler | <3 gün | Tam 3 gün | >3 gün |
+|---|---|---|---|---|---|---|
+| Uyarının toplam süresi | 1.303 | 4 | 3–7 | %15 | %30 | %56 |
+| Son yağışlı günden kaldırılışa kadar | 1.041 | 3 | 3–4 | %25 | %37 | %38 |
+
+**Toplam süre olarak hayır, yağışın bitişinden sayınca kabaca evet.** Toplam süre yağışlı günleri de içerdiği için uzuyor. Son yağışlı günden (ilçe medyanı ≥2,5 mm) sayınca medyan 3 gün, ama dönemlerin yalnızca %37'si tam 3 gün. Saat alanları çoğunlukla varsayılan değer taşıdığı için süre gün olarak ölçüldü.
+
+İlçe ve yıl farkları:
+
+| İlçe | Dönem (toplam süre) | Medyan toplam süre | Son yağıştan sonra medyan | Son yağıştan sonra >3 gün |
+|---|---|---|---|---|
+| Orange | 231 | 4 | 4 | %61 |
+| San Diego | 193 | 4 | 3 | %32 |
+| Los Angeles | 176 | 3 | 3 | %29 |
+| Ventura | 143 | 5 | 3 | %45 |
+| Monterey | 137 | 5 | 3 | %47 |
+| Santa Barbara | 110 | 6 | 3 | %33 |
+| San Francisco | 98 | 2 | 1 | %0 |
+| San Luis Obispo | 96 | 4 | 3 | %25 |
+| Long Beach City | 92 | 3 | 3 | %41 |
+
+San Francisco'nun kısa süreleri, oradaki uyarıların farklı işlediğini düşündürüyor (kayıtların bir kısmının kaynağı "Combined Sewer Discharge"); bunu ayrıca doğrulamadım. Yıllık medyan 2006'dan beri çoğu yıl 3–5 gün, 2019'da 6 gün. Monterey'in 10 günlük üst çeyreği, art arda gelen yağışlarda uyarının uzatıldığını gösteriyor olabilir.
+
+### Posting kayıtları ve 104 sınırı
+
+**`Enterococcus` sütunu ölçüm değeri değil.** Veri sözlüğüne göre "uyarının nedeni Enterococcus muydu?" bayrağı (1 evet, 0 hayır). Bu yüzden her Posting kaydını aynı istasyonun uyarıdan önceki en fazla 3 gün içindeki ölçümleriyle eşleştirdim.
+
+| Neden (bayraklara göre) | Kayıt | Ölçümü bulunan | Pencerede >104 var | En yakın ölçüm >104 |
+|---|---|---|---|---|
+| Yalnız Enterococcus | 11.547 | 9.882 | %85 | %65 |
+| Enterococcus ve başka bakteri | 4.907 | 4.418 | %92 | %75 |
+| Yalnız başka bakteri (Enterococcus = 0) | 2.840 | 1.998 | %14 | %9 |
+| Başka bakteri (Enterococcus boş) | 2.185 | 1.587 | %12 | %7 |
+| Hiçbir bakteri bayrağı yok | 10.579 | 7.600 | %60 | %41 |
+
+- Enterococcus nedeniyle verilen uyarıların çoğunda 104 gerçekten aşılmış. Kalanların bir açıklaması geometrik ortalama sınırı veya daha eski bir ölçüm olabilir; doğrulanmadı.
+- **5.025 uyarı (%16) Enterococcus dışında bir bakteri yüzünden verilmiş** (fekal koliform, toplam koliform, E. coli veya oran). Bizim 104 tanımımız bu uyarıları açıklamaz.
+- 10.579 kayıtta (%33) neden belirtilmemiş.
+
+### Yağış olaylarıyla eşleşme
+
+Uyarılar ilçe medyan yağışıyla, ±1 gün toleransla eşleştirildi. Rastlantıyı görmek için aynı hesap tarihler 14 gün kaydırılarak tekrarlandı.
+
+| Uyarı tarihi | Bağımsız olayla eşleşen | Herhangi bir ≥2,5 mm günle eşleşen |
+|---|---|---|
+| Gerçek | **%57** | **%76** |
+| 14 gün önceye kaydırılmış | %15 | %22 |
+| 14 gün sonraya kaydırılmış | %14 | %23 |
+
+Bağımsız olay öncesinde 3 kuru gün ister; art arda gelen yağışlardaki uyarılar bu yüzden ilk sütunda düşük kalıyor. Eşleşmeyen %24'ün olası nedenleri yerel yağış, tahmine dayalı uyarı ve eski istasyon bazlı kayıtlardır.
+
+Ters yönden bakınca, ilçenin uyarı kaydettiği yıllarda 2,5–10 mm olayların %40'ı, 10–25 mm olayların %45'i, >25 mm olayların %60'ı uyarı almış. Yani kayıtlar her yağışı kapsamıyor. Uyarı verisi sonuçları karşılaştırmak için uygun, "uyarı yoksa yağış yoktu" demek için uygun değil.
