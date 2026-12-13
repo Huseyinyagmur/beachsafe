@@ -3,13 +3,16 @@ Okur : veri/yagis_gunluk_dogrulanmis.parquet, veri/ent_gun.parquet, cikti/istasy
 Yazar:
   veri/model_veri.parquet     model satirlari, girdiler ve hedef
   veri/olcum_gecmisi.parquet  ana analizdeki istasyonlarin sonucu bilinen butun olcum gunleri ve sezonu;
-                              "onceki olcum" her dogrulama katinda buradan yeniden hesaplanir (22)
+                              "onceki olcum" baska bir laboratuvar gecikmesiyle buradan yeniden bulunur
   cikti/asama4/g0_model_verisi.md
 Kullanim: python betikler/21_model_verisi.py
 Satirlar:
   olay_sonrasi = 1 : bagimsiz bir olaydan sonraki 0-10. gunler (yeni yagista pencere kapanir)
   olay_sonrasi = 0 : kuru gun olup yukaridaki pencerelere girmeyen olcumler; gun ve yagis girdileri bostur
   Iki tanima da uyan gunler (7-10. gunler, kuru = True) bir kez, olay_sonrasi = 1 olarak yer alir.
+Onceki olcum: sonucu o gun bilinen son olcum (en az LAB_GECIKME_GUN gun once). takip_supheli de buna gore.
+kume: bootstrap birimi. Yagis satirlarinda ilcedeki firtina, kuru satirlarda ilce x hafta; ayni firtinayi
+  goren komsu istasyonlar bagimsiz sayilmaz.
 Hedef: asim = 1, gunun olcumlerinin en az GUN_ASIM_ESIGI kadari 104'u asiyorsa.
 Sezon: su yili. Olay satirlarinin sezonu firtinanin ilk gununden gelir (ortak.firtina_sezonu); bir olay
   ve ayni ilcedeki ayni firtina iki sezona bolunmez.
@@ -17,13 +20,13 @@ Sezon: su yili. Olay satirlarinin sezonu firtinanin ilk gununden gelir (ortak.fi
 import numpy as np
 import pandas as pd
 
-from ayarlar import GUN_ASIM_ESIGI, TAKIP_GUN
-from ortak import (firtina_sezonu, ilk_yagis_durumu, istasyon_tipleri, metin_yaz, olay_olcum_tablosu,
-                   olay_ve_gun_tablolari, onceki_olcum_ekle, parquet_yaz, sorgu, su_yili, tablo_md, yol)
+from ayarlar import GUN_ASIM_ESIGI
+from ortak import (firtina_numarasi, firtina_sezonu, ilk_yagis_durumu, istasyon_tipleri, metin_yaz, olay_olcum_tablosu,
+                   olay_ve_gun_tablolari, onceki_olcum_ekle, parquet_yaz, sorgu, su_yili, tablo_md, takip_supheli_mi, yol)
 
 SUTUNLAR = ["istasyon", "tarih", "su_yili", "yil", "olay_sonrasi", "olay_id", "gun", "toplam_mm", "log_yagis",
             "onceki_kuru_gun", "ilk_yagis", "mevsim", "tip", "ilce", "onceki_asim", "onceki_gun", "takip_supheli",
-            "kuru", "asim"]
+            "kuru", "asim", "kume"]
 
 
 def girdileri_oku():
@@ -39,22 +42,30 @@ def girdileri_oku():
 
 
 def sezonlari_ekle(olaylar, gun_yagis):
-    """Olay tablosuna ilceyi ve firtina sezonunu ekler."""
+    """Olay tablosuna ilceyi, firtina numarasini ve firtina sezonunu ekler."""
     ilceler = gun_yagis.groupby("istasyon")["ilce"].first()
     olaylar = olaylar.assign(ilce=olaylar["istasyon"].map(ilceler))
-    return olaylar.assign(olay_sezonu=firtina_sezonu(olaylar))
+    return olaylar.assign(firtina=firtina_numarasi(olaylar), olay_sezonu=firtina_sezonu(olaylar))
 
 
 def satirlari_sec(olay_olcum, olaylar, gun_yagis):
     """Olay sonrasi olcumleri ve pencere disi kuru gunleri tek tabloda birlestirir."""
-    olay_olcum = olay_olcum.merge(olaylar[["olay_id", "olay_sezonu"]], on="olay_id", validate="many_to_one")
-    olay_sutunlari = ["istasyon", "tarih", "olay_id", "olay_sezonu", "gun", "toplam_mm", "onceki_kuru_gun",
+    olay_olcum = olay_olcum.merge(olaylar[["olay_id", "firtina", "olay_sezonu"]], on="olay_id", validate="many_to_one")
+    olay_sutunlari = ["istasyon", "tarih", "olay_id", "firtina", "olay_sezonu", "gun", "toplam_mm", "onceki_kuru_gun",
                       "kuru_sayim_kesik"]
     # Pencere yeni yagista kapandigi icin bir olcum en fazla bir olaya aittir; validate bunu denetler.
     tablo = gun_yagis.merge(olay_olcum[olay_sutunlari], on=["istasyon", "tarih"], how="left", validate="one_to_one")
     tablo["olay_sonrasi"] = tablo["olay_id"].notna().astype(int)
     modelde = (tablo["olay_sonrasi"] == 1) | tablo["kuru"]
     return tablo.assign(modelde=modelde)
+
+
+def kume_adi(tablo):
+    """Bootstrap kumesi: yagis satirlarinda firtina, kuru satirlarda ilce x hafta."""
+    hafta = tablo["tarih"].dt.to_period("W").dt.start_time.dt.strftime("%Y-%m-%d")
+    kuru_kume = "hafta_" + tablo["ilce"] + "_" + hafta
+    firtina_kume = "firtina_" + tablo["firtina"].astype("Int64").astype("string")
+    return firtina_kume.where(tablo["olay_sonrasi"] == 1, kuru_kume)
 
 
 def girdileri_ekle(tablo, tipler):
@@ -69,8 +80,8 @@ def girdileri_ekle(tablo, tipler):
     tablo["ilk_yagis"] = ilk_yagis_durumu(tablo["onceki_kuru_gun"], kesik).where(tablo["olay_sonrasi"] == 1)
     tablo["tip"] = tablo["istasyon"].map(tipler)
     tablo = onceki_olcum_ekle(tablo, tablo)
-    # Onceki olcum yoksa karsilastirma False verir; supheli sayilmaz.
-    tablo["takip_supheli"] = (tablo["onceki_gun"] <= TAKIP_GUN) & (tablo["onceki_asim"] == 1)
+    tablo["takip_supheli"] = takip_supheli_mi(tablo)
+    tablo["kume"] = kume_adi(tablo)
     return tablo
 
 

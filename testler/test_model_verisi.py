@@ -10,13 +10,14 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "betikler"))
 from ortak import (ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, kat_verisi,  # noqa: E402
-                   kuru_referans_oncesi, metrikleri_birlestir, onceki_olcum_ekle, sezon_metrikleri, su_yili)
+                   kuru_referans_oncesi, metrikleri_birlestir, onceki_olcum_ekle, sezon_metrikleri, su_yili,
+                   takip_supheli_mi)
 
 
 def tablo(satirlar, sutunlar):
     """Tarih sutunu cevrilmis kucuk DataFrame."""
     sonuc = pd.DataFrame(satirlar, columns=sutunlar)
-    sonuc["tarih"] = pd.to_datetime(sonuc["tarih"])
+    sonuc["tarih"] = pd.to_datetime(sonuc["tarih"]).astype("datetime64[us]")  # duckdb de bu turu verir
     return sonuc
 
 
@@ -71,16 +72,27 @@ def test_ayni_firtina_tek_sezonda_kalir():
     assert firtina_sezonu(olaylar).tolist() == [2010, 2010, 2011, 2011]
 
 
-def test_kat_verisi_test_sezonunun_olcumunu_kullanmaz():
-    gecmis = tablo([[1, "2009-12-01", 0, 2010], [1, "2010-12-01", 1, 2011], [1, "2010-12-08", 0, 2011],
-                    [1, "2011-12-01", 0, 2012]], ["istasyon", "tarih", "asim", "su_yili"])
-    model = gecmis.assign(olay_id=[1, 2, 2, 3])
-    egitim, test = kat_verisi(model, gecmis, 2011)
-    # Test satirlari da sonraki egitim sezonu da 2011 olcumlerini degil, 2009'daki olcumu gorur.
-    assert test["onceki_gun"].tolist() == [365, 372]
-    assert egitim["onceki_gun"].tolist()[1] == 730
+def test_laboratuvar_gecikmesi_dolmadan_olcum_kullanilmaz():
+    gecmis = tablo([[1, "2010-01-01", 1], [1, "2010-01-05", 0], [1, "2010-01-06", 1]], ["istasyon", "tarih", "asim"])
+    satirlar = tablo([[1, "2010-01-07"], [1, "2010-01-06"]], ["istasyon", "tarih"])
+    bir_gun = onceki_olcum_ekle(satirlar, gecmis, gecikme=1)
+    iki_gun = onceki_olcum_ekle(satirlar, gecmis, gecikme=2)
+    assert bir_gun["onceki_gun"].tolist() == [1, 1] and bir_gun["onceki_asim"].tolist() == [1, 0]
+    assert iki_gun["onceki_gun"].tolist() == [2, 5] and iki_gun["onceki_asim"].tolist() == [0, 1]
+
+
+def test_takip_bayragi_ayni_gecikmeyi_kullanir():
+    satirlar = pd.DataFrame({"onceki_gun": [1, 3, 4, np.nan], "onceki_asim": [1, 1, 1, np.nan]})
+    assert takip_supheli_mi(satirlar).tolist() == [True, True, False, False]
+
+
+def test_kat_verisi_olayi_bolmez():
+    model = tablo([[1, "2009-12-01", 2010, 1], [1, "2010-12-01", 2011, 2], [1, "2011-12-01", 2012, 2]],
+                  ["istasyon", "tarih", "su_yili", "olay_id"])
+    egitim, test = kat_verisi(model, 2010)
+    assert egitim["su_yili"].tolist() == [2011, 2012] and test["su_yili"].tolist() == [2010]
     with pytest.raises(ValueError):
-        kat_verisi(model.assign(olay_id=[1, 2, 2, 2]), gecmis, 2011)
+        kat_verisi(model, 2011)
 
 
 def test_siralama_metrikleri_sezon_icinde_hesaplanir():

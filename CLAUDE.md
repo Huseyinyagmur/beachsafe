@@ -15,7 +15,8 @@ Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Son bulgul
 
 ## Sızıntı kuralları
 - Kuru hava referansını yalnızca eğitim yıllarından hesapla. `veri/kuru_referans.parquet` bütün yılları kullanır; betimsel analiz içindir, modele girdi olamaz.
-- "Önceki ölçüm" yalnızca tahmin edilen tarihten önceki ölçümdür. Aynı günün veya sonraki günlerin ölçümünü kullanma.
+- Birden çok yılın verisinden hesaplanan özetler (kuru referans vb.) yalnızca eğitim verisinden; tek tek geçmiş ölçümler ise test döneminde de kullanılabilir, ama yalnızca laboratuvar gecikmesi (`LAB_GECIKME_GUN`) dolduktan sonra.
+- Aynı günün veya sonraki günlerin ölçümünü kullanma. `takip_supheli` bayrağı da aynı gecikme kuralına uyar.
 - Uyarı verisini (`beach-advisories.csv`) modele girdi olarak verme. Yalnızca sonuçları karşılaştırmak için kullan.
 
 ## Kod

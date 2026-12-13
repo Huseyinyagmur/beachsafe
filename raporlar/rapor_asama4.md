@@ -1,6 +1,6 @@
 # BeachSafe – Aşama 4: Modelleme
 
-Bu sürümde yalnızca Görev 0 ve 1 var. Modeller (Görev 2–4) henüz kurulmadı. Sayılar `cikti/asama4/` altındaki betik çıktılarından geliyor.
+Sayılar `cikti/asama4/` altındaki betik çıktılarından geliyor.
 
 ## 0. Analiz veri seti
 
@@ -101,9 +101,13 @@ Her su yılı (Ekim–Eylül, bittiği yılla adlandırılıyor) bir kez test ol
 | b) Son ölçüm | Önceki ölçüm ≤7 gün önce ve aşımsa yüksek oran, değilse düşük oran |
 | c) Kuru referans | İstasyonun kuru hava aşım oranı, yalnızca önceki yıllardan |
 
-Sızıntı kuralını harfiyen uyguladık: b ve c yalnızca eğitim sezonlarının, ölçümden önceki tarihli verisini kullanıyor. Kuralın etkisini göstermek için iki ek satır var; ikisi de ana sonuç değil:
-- **b\*)** önceki ölçüm test sezonundan da gelebilir, ama her zaman daha eski tarihlidir.
-- **c\*)** referans eğitimdeki bütün yıllardan gelir, sonraki yıllar dahil.
+Sızıntı kuralı iki tür bilgiyi ayırıyor:
+- **Çok yıllık özetler** (kuru referans, aşım oranları) yalnızca eğitim sezonlarından hesaplanıyor.
+- **Tek tek geçmiş ölçümler** test sezonundan da gelebiliyor, ama ancak sonuç laboratuvardan çıktıktan sonra. `LAB_GECIKME_GUN` = 1: bir ölçüm en erken ertesi günkü tahminde kullanılıyor. `takip_supheli` bayrağı da aynı kurala uyuyor.
+
+İki ek satır duyarlılık için:
+- **b\*)** laboratuvar gecikmesi 2 gün.
+- **c\*)** referans eğitimdeki bütün yıllardan gelir, test sezonundan sonraki yıllar dahil.
 
 ### Sonuçlar
 
@@ -112,9 +116,9 @@ Bütün satırlar (597.981):
 | Yöntem | Brier | Brier skill | Log loss | PR-AUC | ROC-AUC | Duyarlılık (özgüllük 0,918) |
 |---|---|---|---|---|---|---|
 | a) 72 saat kuralı | 0,0704 | 0 | 0,265 | 0,125 | 0,596 | 0,274 |
-| b) Son ölçüm | 0,0730 | −0,036 | 0,279 | 0,085 | 0,502 | 0,086 |
+| b) Son ölçüm | 0,0672 | 0,046 | 0,253 | 0,168 | 0,630 | 0,331 |
 | c) Kuru referans | 0,0644 | 0,086 | 0,244 | 0,294 | 0,756 | 0,361 |
-| b\*) Son ölçüm, güncel | 0,0672 | 0,046 | 0,253 | 0,168 | 0,630 | 0,331 |
+| b\*) Son ölçüm, gecikme 2 gün | 0,0680 | 0,035 | 0,256 | 0,1575 | 0,615 | 0,302 |
 | c\*) Kuru referans, tüm eğitim | 0,0626 | 0,111 | 0,233 | 0,327 | 0,787 | 0,400 |
 
 Yalnızca yağış sonrası satırlar (129.509):
@@ -122,16 +126,16 @@ Yalnızca yağış sonrası satırlar (129.509):
 | Yöntem | Brier | Brier skill | Log loss | PR-AUC | ROC-AUC | Duyarlılık (özgüllük 0,592) |
 |---|---|---|---|---|---|---|
 | a) 72 saat kuralı | 0,1222 | 0 | 0,405 | 0,2095 | 0,632 | 0,672 |
-| b) Son ölçüm | 0,1342 | −0,098 | 0,472 | 0,1575 | 0,501 | 0,409 |
+| b) Son ölçüm | 0,1219 | 0,002 | 0,417 | 0,2275 | 0,611 | 0,556 |
 | c) Kuru referans | 0,1188 | 0,028 | 0,434 | 0,353 | 0,716 | 0,720 |
-| b\*) Son ölçüm, güncel | 0,1219 | 0,002 | 0,417 | 0,228 | 0,611 | 0,556 |
+| b\*) Son ölçüm, gecikme 2 gün | 0,1239 | −0,014 | 0,424 | 0,214 | 0,593 | 0,531 |
 | c\*) Kuru referans, tüm eğitim | 0,1173 | 0,040 | 0,416 | 0,379 | 0,742 | 0,752 |
 
 Brier ve log loss'ta düşük, diğerlerinde yüksek değer iyi. PR-AUC'nin rastgele tahmindeki değeri yaklaşık aşım oranıdır: bütün satırlarda 0,079, yağış sonrasında 0,148.
 
 - **72 saat kuralı bütün aşımların %27'sini yakalıyor**, çünkü aşımların çoğu kuru günlerde oluyor. Yalnızca yağış sonrasına bakınca %67'sini yakalıyor, ama temiz günlerin %41'inde de uyarı veriyor. Kuralın uyardığı günlerin %22'sinde aşım var.
 - **En güçlü kıyas çizgisi istasyonun kendi geçmişi (c).** Yağmuru hiç bilmeden 72 saat kuralını geçiyor. Yağış sonrası günlerde Brier kazancı küçülüyor (0,028) ve log loss kuraldan kötü: yağmurdan sonra yükselen riski bilmiyor.
-- **Son ölçüm (b) katı kuralla işlevsiz.** Bir sezon bütünüyle test olunca satırların yalnızca %1,8'inde son 7 günden bir eğitim ölçümü kalıyor. Güncel ölçüme izin verilince bu pay %85'e, skill 0,046'ya çıkıyor.
+- **Son ölçüm (b) bütün satırlarda kuraldan iyi, yağış sonrasında kuralla aynı düzeyde** (skill 0,046 ve 0,002). Satırların %85'inde son 7 günden sonucu bilinen bir ölçüm var. Gecikme 2 gün olunca skill 0,035'e düşüyor.
 
 ### NowCast ölçütü
 
@@ -139,12 +143,12 @@ Brier ve log loss'ta düşük, diğerlerinde yüksek değer iyi. PR-AUC'nin rast
 
 | Yöntem | Bütün satırlar: duyarlılık | Kuraldan fark | Ölçüt | Yağış sonrası: duyarlılık | Kuraldan fark | Ölçüt |
 |---|---|---|---|---|---|---|
-| b) Son ölçüm | 0,086 | −0,188 | hayır | 0,409 | −0,263 | hayır |
+| b) Son ölçüm | 0,331 | 0,057 | hayır | 0,556 | −0,116 | hayır |
 | c) Kuru referans | 0,361 | 0,087 | hayır | 0,720 | 0,048 | hayır |
-| b\*) Son ölçüm, güncel | 0,331 | 0,057 | hayır | 0,556 | −0,116 | hayır |
+| b\*) Son ölçüm, gecikme 2 gün | 0,302 | 0,028 | hayır | 0,531 | −0,141 | hayır |
 | c\*) Kuru referans, tüm eğitim | 0,400 | 0,126 | evet | 0,752 | 0,080 | hayır |
 
-Sızıntı kurallarına uyan hiçbir kıyas yöntemi ölçütü karşılamıyor. 72 saat kuralının kendisi bütün satırlarda 0,30 duyarlılığa ulaşmıyor (0,274).
+Yalnızca geçmiş bilgiyle çalışan hiçbir kıyas yöntemi (b, b\*, c) ölçütü karşılamıyor. 72 saat kuralının kendisi bütün satırlarda 0,30 duyarlılığa ulaşmıyor (0,274).
 
 ### Sezon sezon
 
@@ -152,9 +156,9 @@ Sızıntı kurallarına uyan hiçbir kıyas yöntemi ölçütü karşılamıyor.
 
 | Yöntem | Skill medyanı | Kuraldan iyi olduğu sezon |
 |---|---|---|
-| b) Son ölçüm | −0,035 | 1 / 29 |
+| b) Son ölçüm | 0,040 | 25 / 29 |
 | c) Kuru referans | 0,059 | 22 / 29 |
-| b\*) Son ölçüm, güncel | 0,040 | 25 / 29 |
+| b\*) Son ölçüm, gecikme 2 gün | 0,028 | 25 / 29 |
 | c\*) Kuru referans, tüm eğitim | 0,070 | 28 / 29 |
 
 Kuru referansın üstünlüğü zamanla azalıyor. 2001–2009'da skill 0,073 ile 0,258 arasında, 2015–2023'te −0,065 ile 0,033 arasında. Olası bir neden, istasyonların kirlilik düzeyinin yıllar içinde değişmesi; bu aşamada sınanmadı. Modelde yıl eğilimini sınamak için bir gerekçe.
@@ -173,10 +177,3 @@ Kuru referansın üstünlüğü zamanla azalıyor. 2001–2009'da skill 0,073 il
 - **Log loss** için olasılıklar 0,001–0,999 arasına kırpıldı; kuru referansı 0 olan istasyonlar bu seçime duyarlı.
 
 Sezon tabloları: [g1_kiyas.md](../cikti/asama4/g1_kiyas.md), [g1_sezon.csv](../cikti/asama4/g1_sezon.csv).
-
-### Görev 2'den önce verilecek karar
-
-"Önceki ölçüm aşım mıydı, kaç gün önceydi" ve `takip_supheli` modelin girdileri. Katı kuralla bu girdiler test satırlarının neredeyse hepsinde çok eski olur, eğitim satırlarında ise yeni kalır; model eğitimde güvendiği bilgiyi testte bulamaz. İki seçenek:
-
-1. **Güncel ölçüm (öneri):** test sezonundan, ama kesin olarak daha eski tarihli ölçüm kullanılabilir. Gerçek kullanımda da bu bilgi eldedir; `CLAUDE.md`'deki tanım buna izin veriyor. Laboratuvar sonucunun gecikmesi ayrıca hesaba katılmalı.
-2. **Katı kural:** bu girdiler modelden çıkarılır.

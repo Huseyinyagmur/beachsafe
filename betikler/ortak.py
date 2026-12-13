@@ -11,7 +11,8 @@ Icerik:
   istasyon ici egri           : egri_verisi_hazirla, gun_egrisi
   iyilesme gunu               : karsilastirilabilir_istasyonlar, iyilesme_tablosu, siniflandir
   tum adimlar                 : senaryo_calistir
-  model verisi ve dogrulama   : su_yili, firtina_sezonu, onceki_olcum_ekle, kuru_referans_oncesi,
+  model verisi ve dogrulama   : su_yili, firtina_numarasi, firtina_sezonu, onceki_olcum_ekle,
+                                takip_supheli_mi, kuru_referans_oncesi,
                                 kat_verisi, ayni_ozgullukte_duyarlilik, tahmin_metrikleri,
                                 sezon_metrikleri, metrikleri_birlestir, kalibrasyon_tablosu
 """
@@ -23,9 +24,9 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score, roc_curve
 
 from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI,
-                     KURU_ESIK_MM, KURU_PENCERE, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY, OLASILIK_KIRPMA,
-                     ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, SU_YILI_ILK_AY, TIP_ONCELIGI, TOHUM_EGRI,
-                     TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
+                     KURU_ESIK_MM, KURU_PENCERE, LAB_GECIKME_GUN, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY,
+                     OLASILIK_KIRPMA, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, SU_YILI_ILK_AY, TAKIP_GUN,
+                     TIP_ONCELIGI, TOHUM_EGRI, TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
@@ -475,34 +476,43 @@ def su_yili(tarihler):
     return tarihler.dt.year + (tarihler.dt.month >= SU_YILI_ILK_AY).astype(int)
 
 
-def firtina_sezonu(olaylar):
-    """Her olayin sezonu: ayni ilcede ust uste binen veya ardisik gunlere denk gelen olaylar tek firtinadir.
-
-    Firtina ilk gununun sezonunu alir. Yoksa 30 Eylul-1 Ekim yagisi bazi istasyonlarda egitime,
-    komsularinda teste girerdi."""
+def firtina_numarasi(olaylar):
+    """Ayni ilcede ust uste binen veya ardisik gunlere denk gelen olaylara ayni numarayi verir."""
     sirali = olaylar.sort_values(["ilce", "olay_bas", "olay_bit"])
     onceki_bitis = sirali.groupby("ilce")["olay_bit"].cummax().groupby(sirali["ilce"]).shift(1)
     # Ilcenin ilk olayinda onceki_bitis bostur; karsilastirma False verir ve olay yeni firtina sayilir.
     devam = sirali["olay_bas"] <= onceki_bitis + pd.Timedelta(days=1)
-    firtina = (~devam).cumsum()
-    firtina_basi = sirali.groupby(firtina)["olay_bas"].transform("min")
-    return su_yili(firtina_basi).reindex(olaylar.index)
+    return (~devam).cumsum().reindex(olaylar.index)
 
 
-def onceki_olcum_ekle(satirlar, gecmis):
-    """Her satira ayni istasyonun daha eski tarihli son olcumunu ekler (onceki_asim, onceki_gun).
+def firtina_sezonu(olaylar):
+    """Her olayin sezonu: firtinanin ilk gununun su yili.
 
-    gecmis: istasyon, tarih, asim. Egitim disi tutulacak olcumler gecmisten onceden cikarilmalidir."""
-    sag = gecmis[["istasyon", "tarih", "asim"]].rename(columns={"asim": "onceki_asim"})
-    sag = sag.assign(onceki_tarih=sag["tarih"]).sort_values("tarih")
+    Yoksa 30 Eylul-1 Ekim yagisi bazi istasyonlarda egitime, komsularinda teste girerdi."""
+    firtina_basi = olaylar.groupby(firtina_numarasi(olaylar))["olay_bas"].transform("min")
+    return su_yili(firtina_basi)
+
+
+def onceki_olcum_ekle(satirlar, gecmis, gecikme=LAB_GECIKME_GUN):
+    """Her satira, o gun sonucu bilinen son olcumu ekler (onceki_asim, onceki_gun).
+
+    gecmis: istasyon, tarih, asim. gecikme: sonucun laboratuvardan cikmasi icin gecen gun; 1 oldugunda
+    en erken bir onceki gunun olcumu kullanilir, ayni gunun olcumu hicbir zaman kullanilmaz."""
+    sag = gecmis[["istasyon", "tarih", "asim"]].rename(columns={"asim": "onceki_asim", "tarih": "onceki_tarih"})
+    sonuc_gunu = sag["onceki_tarih"] + pd.Timedelta(days=gecikme)
+    sag["tarih"] = sonuc_gunu.astype(satirlar["tarih"].dtype)  # merge_asof iki tarafta ayni tarih turunu ister
     sol = satirlar.drop(columns=["onceki_asim", "onceki_gun"], errors="ignore")
     sol = sol.assign(satir_sirasi=np.arange(len(sol))).sort_values("tarih")
-    # Ayni gunun olcumu sonucu zaten icerir; bu yuzden yalniz kesin olarak daha eski tarihler aranir.
-    sonuc = pd.merge_asof(sol, sag, on="tarih", by="istasyon", allow_exact_matches=False)
+    sonuc = pd.merge_asof(sol, sag.sort_values("tarih"), on="tarih", by="istasyon")
     sonuc["onceki_gun"] = (sonuc["tarih"] - sonuc["onceki_tarih"]).dt.days
     sonuc = sonuc.sort_values("satir_sirasi").drop(columns=["satir_sirasi", "onceki_tarih"])
     sonuc.index = satirlar.index
     return sonuc
+
+
+def takip_supheli_mi(satirlar):
+    """Sonucu bilinen son olcum en fazla TAKIP_GUN gun once ve asim mi. Onceki olcum yoksa False."""
+    return (satirlar["onceki_gun"] <= TAKIP_GUN) & (satirlar["onceki_asim"] == 1)
 
 
 def kuru_referans_oncesi(satirlar, kuru_gunler, gruplar, en_az_gun):
@@ -519,14 +529,10 @@ def kuru_referans_oncesi(satirlar, kuru_gunler, gruplar, en_az_gun):
     return oran.set_axis(satirlar.index)
 
 
-def kat_verisi(model, gecmis, sezon):
-    """Bir sezonu test, digerlerini egitim yapar ve onceki olcumu yalniz egitim olcumlerinden yeniden bulur.
-
-    Test sezonunun olcumleri gecmisten cikar; yoksa test sonuclari "onceki olcum" uzerinden sizardi."""
-    egitim_gecmisi = gecmis[gecmis["su_yili"] != sezon]
-    satirlar = onceki_olcum_ekle(model, egitim_gecmisi)
-    egitim = satirlar[satirlar["su_yili"] != sezon]
-    test = satirlar[satirlar["su_yili"] == sezon]
+def kat_verisi(model, sezon):
+    """Bir sezonu test, digerlerini egitim yapar; ayni olayin iki tarafa dusmedigini denetler."""
+    egitim = model[model["su_yili"] != sezon]
+    test = model[model["su_yili"] == sezon]
     ortak_olaylar = set(egitim["olay_id"].dropna()) & set(test["olay_id"].dropna())
     if ortak_olaylar:
         raise ValueError(f"{sezon}: {len(ortak_olaylar)} olay hem egitimde hem testte")

@@ -108,6 +108,8 @@ MIN_KATMAN_ISTASYON = 10      # 20: bundan az istasyonu olan katmanda gun egrisi
 
 # ------------------------------------------------------------ Model verisi ve dogrulama (Asama 4, 21-22)
 SU_YILI_ILK_AY = 10           # su yili (sezon) 1 Ekim'de baslar, 30 Eylul'de biter [kullanici karari]
+LAB_GECIKME_GUN = 1           # olcumun sonucu, alindigi gunden en erken bu kadar gun sonra bilinir [kullanici karari]
+LAB_GECIKME_DUYARLILIK = 2    # duyarlilik analizinde denenen gecikme, gun [kullanici karari]
 SON_OLCUM_GUN = 7             # "son olcum" yontemi: onceki olcum en fazla bu kadar gun onceyse gecerli [kullanici karari]
 OLASILIK_KIRPMA = 0.001       # log loss icin olasiliklar [0,001; 0,999] araligina kirpilir; 0 olasilik verilip
                               # asim cikarsa log loss sonsuz olurdu [proje]

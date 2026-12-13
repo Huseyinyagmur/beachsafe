@@ -10,23 +10,24 @@ sayisiyla agirliklanir. Duyarlilik, 72 saat kuralinin o sezondaki ozgullugunde o
 Yontemler:
   kural_72      (a) bagimsiz olaydan sonraki 0-3. gunlerde egitimdeki 0-3. gun asim orani, diger gunlerde kuru oran
   son_olcum     (b) onceki olcum <= SON_OLCUM_GUN gun once ve asimsa bir oran, degilse baska bir oran.
-                    Onceki olcum yalniz egitim sezonlarindan gelir
+                    Onceki olcum test sezonundan da olabilir, ama sonucu en az LAB_GECIKME_GUN gun once alinmis olmali
   kuru_ref      (c) istasyonun kuru hava asim orani; yalniz egitim sezonlarinin olcumden onceki gunleri
-Ek satirlar (kurallarin sonuca etkisini gostermek icin):
-  son_olcum_guncel    onceki olcum test sezonundan da olabilir, ama kesin olarak daha eski tarihli
+Ek satirlar (duyarlilik):
+  son_olcum_gecikme2  b'nin laboratuvar gecikmesi LAB_GECIKME_DUYARLILIK gun olan hali
   kuru_ref_tum_egitim egitimdeki butun sezonlar (test sezonundan sonrakiler dahil)
 """
 import numpy as np
 import pandas as pd
 
-from ayarlar import ERKEN_GUN, KURAL_GUN, MIN_KURU, NOWCAST_DUYARLILIK, NOWCAST_FARK, SON_OLCUM_GUN
+from ayarlar import ERKEN_GUN, KURAL_GUN, LAB_GECIKME_DUYARLILIK, MIN_KURU, NOWCAST_DUYARLILIK, NOWCAST_FARK, SON_OLCUM_GUN
 from grafik import YAZI2, cizgi, plt
 from ortak import (kalibrasyon_tablosu, kat_verisi, kuru_referans_oncesi, metin_yaz, metrikleri_birlestir,
-                   parquet_yaz, sezon_metrikleri, sorgu, tablo_md, yol)
+                   onceki_olcum_ekle, parquet_yaz, sezon_metrikleri, sorgu, tablo_md, yol)
 
-YONTEMLER = {"kural_72": "a) 72 saat kurali", "son_olcum": "b) Son olcum (yalniz egitim)",
+YONTEMLER = {"kural_72": "a) 72 saat kurali", "son_olcum": "b) Son olcum",
              "kuru_ref": "c) Kuru referans (onceki yillar)",
-             "son_olcum_guncel": "b*) Son olcum (guncel)", "kuru_ref_tum_egitim": "c*) Kuru referans (tum egitim)"}
+             "son_olcum_gecikme2": f"b*) Son olcum (gecikme {LAB_GECIKME_DUYARLILIK} gun)",
+             "kuru_ref_tum_egitim": "c*) Kuru referans (tum egitim)"}
 
 
 # ---------------------------------------------------------------- yontemler
@@ -78,23 +79,22 @@ def kuru_referans_tum_egitim(egitim, test):
     return tahmin.fillna(kuru_gunler["asim"].mean())
 
 
-def capraz_dogrula(model, gecmis):
+def capraz_dogrula(model, model_gecikme2):
     """Her sezonu bir kez test yapar; butun yontemlerin olasiliklarini toplar."""
     parcalar = []
     for sezon in sorted(model["su_yili"].unique()):
-        egitim, test = kat_verisi(model, gecmis, sezon)
-        # model tablosundaki onceki olcum, butun gecmisten ama yalniz daha eski tarihlerden hesaplanmisti (21).
-        egitim_guncel, test_guncel = model.loc[egitim.index], model.loc[test.index]
+        egitim, test = kat_verisi(model, sezon)
+        egitim2, test2 = kat_verisi(model_gecikme2, sezon)
         kuru_ref, kuru_kaynak = kuru_referans_tahmini(egitim, test)
         parcalar.append(test[["istasyon", "tarih", "su_yili", "olay_sonrasi", "gun", "asim"]].assign(
             uyari_gunu=kuralin_uyari_gunu(test), son_asim=son_olcum_asim_mi(test),
-            son_asim_guncel=son_olcum_asim_mi(test_guncel),
-            son_yeni=test["onceki_gun"] <= SON_OLCUM_GUN, son_yeni_guncel=test_guncel["onceki_gun"] <= SON_OLCUM_GUN,
+            son_asim_gecikme2=son_olcum_asim_mi(test2),
+            son_yeni=test["onceki_gun"] <= SON_OLCUM_GUN, son_yeni_gecikme2=test2["onceki_gun"] <= SON_OLCUM_GUN,
             kuru_kaynak=kuru_kaynak,
             kural_72=kural_tahmini(egitim, test),
             son_olcum=iki_oranli_tahmin(egitim, test, son_olcum_asim_mi),
             kuru_ref=kuru_ref,
-            son_olcum_guncel=iki_oranli_tahmin(egitim_guncel, test_guncel, son_olcum_asim_mi),
+            son_olcum_gecikme2=iki_oranli_tahmin(egitim2, test2, son_olcum_asim_mi),
             kuru_ref_tum_egitim=kuru_referans_tum_egitim(egitim, test)))
         print(f"  sezon {sezon}: egitim {len(egitim):,}, test {len(test):,}")
     return pd.concat(parcalar, ignore_index=True)
@@ -121,12 +121,11 @@ def nowcast_tablosu(metrikler):
 
 def uyari_tablosu(tahminler):
     """Evet/hayir uyarisi veren yontemlerin kendi calisma noktasi."""
-    isaretler = {"a) 72 saat kurali": "uyari_gunu", "b) Son olcum (yalniz egitim)": "son_asim",
-                 "b*) Son olcum (guncel)": "son_asim_guncel"}
+    isaretler = {"kural_72": "uyari_gunu", "son_olcum": "son_asim", "son_olcum_gecikme2": "son_asim_gecikme2"}
     satirlar = []
-    for ad, sutun in isaretler.items():
+    for yontem, sutun in isaretler.items():
         isaret = tahminler[sutun]
-        satirlar.append(dict(yontem=ad, uyari_satiri=int(isaret.sum()), uyari_payi=isaret.mean(),
+        satirlar.append(dict(yontem=YONTEMLER[yontem], uyari_satiri=int(isaret.sum()), uyari_payi=isaret.mean(),
                              uyarida_asim_orani=tahminler.loc[isaret, "asim"].mean(),
                              **isaret_basarisi(tahminler["asim"], isaret)))
     return pd.DataFrame(satirlar)
@@ -159,10 +158,10 @@ def kalibrasyonlari_hesapla(tahminler):
 
 
 def veri_kaynagi_tablosu(tahminler):
-    """Sizinti kurallari yuzunden kac satirda yakin olcum veya istasyon referansi bulunamadigi."""
+    """Kac satirda yakin olcum veya yeterli istasyon gecmisi bulundugu."""
     kaynaklar = tahminler["kuru_kaynak"].value_counts(normalize=True)
-    satirlar = [("b) onceki olcum <= 7 gun once (yalniz egitim)", tahminler["son_yeni"].mean()),
-                ("b*) onceki olcum <= 7 gun once (guncel)", tahminler["son_yeni_guncel"].mean())]
+    satirlar = [(f"b) sonucu bilinen olcum <= {SON_OLCUM_GUN} gun once", tahminler["son_yeni"].mean()),
+                (f"b*) ayni, gecikme {LAB_GECIKME_DUYARLILIK} gun", tahminler["son_yeni_gecikme2"].mean())]
     satirlar += [(f"c) referansin kaynagi: {kaynak}", pay) for kaynak, pay in kaynaklar.items()]
     return pd.DataFrame(satirlar, columns=["durum", "satir_payi"])
 
@@ -213,7 +212,7 @@ def rapor_metni(tahminler, sezonlar, kalibrasyon):
             tablo_md(uyari_tablosu(tahminler)) +
             "\n### NowCast olcutu, butun satirlar\n\n" + tablo_md(nowcast_tablosu(metrikler)) +
             "\n### NowCast olcutu, yalniz yagis sonrasi\n\n" + tablo_md(nowcast_tablosu(yagis_metrikleri)) +
-            "\n### Sizinti kurallarinin biraktigi bilgi\n\n" + tablo_md(veri_kaynagi_tablosu(tahminler)) +
+            "\n### Yontemlerin kullanabildigi bilgi\n\n" + tablo_md(veri_kaynagi_tablosu(tahminler)) +
             "\n### Sezonlar arasi dagilim\n\n" + tablo_md(sezon_ozeti(sezonlar)) +
             "\n### Sezon sezon Brier skoru\n\n" + tablo_md(sezon_genis(sezonlar, "brier"), 4) +
             "\n### Sezon sezon Brier skill score\n\n" + tablo_md(sezon_genis(sezonlar, "brier_skill")) +
@@ -228,7 +227,8 @@ def main():
     model = sorgu(f"SELECT * FROM '{yol('veri', 'model_veri.parquet')}' ORDER BY istasyon, tarih")
     gecmis = sorgu(f"SELECT * FROM '{yol('veri', 'olcum_gecmisi.parquet')}' ORDER BY istasyon, tarih")
     print("2/3 Sezon disarida capraz dogrulama...")
-    tahminler = capraz_dogrula(model, gecmis)
+    model_gecikme2 = onceki_olcum_ekle(model, gecmis, LAB_GECIKME_DUYARLILIK)
+    tahminler = capraz_dogrula(model, model_gecikme2)
     parquet_yaz(tahminler, "tahmin_kiyas.parquet", "istasyon, tarih")
     print("3/3 Metrikler, tablolar ve sekiller...")
     sezonlar = sezon_metrikleri(tahminler, YONTEMLER)
