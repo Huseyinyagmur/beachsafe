@@ -264,3 +264,151 @@ Sade okuma:
 - **Aşım odds'u on yılda yaklaşık %19 düşüyor.** Ölçülen istasyonlar ve ölçüm sıklığı da yıllar içinde değiştiği için bu, suyun temizlendiğinin kanıtı değil.
 
 Odds oranları ilişki gösterir, neden-sonuç göstermez. Güven aralıkları aynı ilçe ve sezondaki ölçümleri birbirine bağımlı sayıyor ve istasyon etkisinin belirsizliğini içeriyor. Bütün günler ve ilçeler: [g2_odds.csv](../cikti/asama4/g2_odds.csv); tam tablolar: [g2_lojistik.md](../cikti/asama4/g2_lojistik.md).
+
+## 3. LightGBM ile karşılaştırma
+
+Girdiler aynı; istasyon, ilçe ve tip kategorik. Ağaç sayısı, eğitim sezonlarının dörtte birinden oluşan iç doğrulamayla seçildi (151–328 ağaç). Diğer ayarlar `ayarlar.py`'de sabit; ayar araması yapılmadı.
+
+| Yöntem | Satırlar | Brier | Brier skill | Log loss | PR-AUC | ROC-AUC | Duyarlılık |
+|---|---|---|---|---|---|---|---|
+| Lojistik | Bütün | 0,0561 | 0,204 | 0,204 | 0,4435 | 0,842 | 0,542 |
+| LightGBM | Bütün | 0,0540 | 0,233 | 0,197 | 0,476 | 0,854 | 0,563 |
+| Lojistik | Yağış sonrası | 0,0931 | 0,238 | 0,308 | 0,545 | 0,843 | 0,880 |
+| LightGBM | Yağış sonrası | 0,0881 | 0,279 | 0,296 | 0,588 | 0,853 | 0,886 |
+
+Duyarlılık, önceki bölümlerdeki gibi 72 saat kuralının özgüllüğünde (0,918 ve 0,592).
+
+- **LightGBM biraz daha iyi, ama fark küçük.** 29 sezonun 28'inde Brier skoru daha düşük. Yüksek olasılıklarda sapması da daha az.
+- **Kalibrasyon düzeltmesi gerekmedi.** İç doğrulamadaki kalibrasyon hatası en fazla 0,008; düzeltme sınırı 0,01 idi. Test tahminlerindeki hata LightGBM'de 0,001, lojistikte 0,003.
+- **Laboratuvar gecikmesi 2 gün olunca** LightGBM'in skill'i 0,233'ten 0,227'ye iniyor.
+
+![Kalibrasyon](../sekiller/g16_model_kalibrasyon.png)
+
+![Sezonlar](../sekiller/g18_model_sezon.png)
+
+### Hangi girdi ne kadar önemli?
+
+![SHAP](../sekiller/g17_shap.png)
+
+SHAP, bir girdinin tek bir tahmini log-odds cinsinden ne kadar yukarı veya aşağı ittiğini ölçer. Sıralama, 50.000 satırlık rastgele örnekte ortalama mutlak etkiye göre:
+
+| Girdi | Bütün satırlar | Yağış sonrası |
+|---|---|---|
+| İstasyon | 0,793 | 0,792 |
+| Önceki ölçüm aşım mı | 0,209 | 0,261 |
+| Mevsim | 0,204 | 0,241 |
+| Yıl | 0,199 | 0,178 |
+| Gün | 0,191 | 0,539 |
+| İstasyon tipi | 0,116 | 0,127 |
+| Yağış miktarı | 0,097 | 0,224 |
+
+İstasyonun kendisi en önemli girdi; yağış sonrasında ikinci sıraya gün geçiyor. `ilk_yagis` ve `olay_sonrasi` bayraklarının etkisi sıfıra yakın, çünkü aynı bilgi önceki kuru gün sayısında ve günün boş olup olmamasında zaten var.
+
+Sağdaki grafik gün–yağış etkileşimini gösteriyor: 10 mm'nin altındaki yağışın etkisi 3. günde bitiyor, 25 mm ve üzerinin etkisi 10. günde bile tamamen sıfırlanmıyor. Lojistik modelin verdiği tablo da aynı yönde.
+
+Görev 4'te lojistik modeli kullandık: farkı küçük, katsayıları okunabiliyor ve bootstrap'ı hızlı.
+
+Tam tablolar: [g3_lightgbm.md](../cikti/asama4/g3_lightgbm.md).
+
+## 4. İstasyon bazında toparlanma süresi
+
+### Hesap
+
+Her istasyon için 0–10. günlerin aşım olasılığı, dört senaryoda. Ortak koşullar: Kasım–Mart, 2025 yılı, önceki ölçüm 7 gün önce ve temiz, olaydan önce 9 kuru gün (ilk yağışta 161; ikisi de kış olaylarının medyanı).
+
+- Fazla risk = P(aşım, gün k) − P(aşım, kuru gün)
+- Toparlanma günü = fazla riskin ilk kez 0,02'nin (`DELTA`) altına düştüğü gün
+- P(72 saat yeterli) = 200 bootstrap tekrarında toparlanma günü ≤3 çıkanların oranı. Tekrarlarda fırtınalar ve kuru haftalar ilçe bazında bütün olarak çekildi. Hesap 2,8 dakika sürdü.
+
+### Sonuç
+
+| Senaryo | 72 saatten önce | 72 saatte | 72 saatten sonra | Medyan gün | 10 günde dönmedi |
+|---|---|---|---|---|---|
+| 5 mm | 410 | 239 | 47 | 2 | 0 |
+| 15 mm | 205 | 195 | 296 | 3 | 20 |
+| 30 mm | 110 | 191 | 395 | 4 | 64 |
+| 30 mm, sezonun ilk yağışı | 46 | 152 | 498 | 6 | 108 |
+
+Bu sonuç ne kadar kesin? "Güçlü", tekrarların en az %90'ının aynı sonucu verdiği istasyonlar:
+
+| Senaryo | Güçlü: 72 saat yeterli | Kararsız | Güçlü: 72 saat yetersiz |
+|---|---|---|---|
+| 5 mm | 578 | 118 | 0 |
+| 15 mm | 340 | 142 | 214 |
+| 30 mm | 230 | 139 | 327 |
+| 30 mm, sezonun ilk yağışı | 113 | 220 | 363 |
+
+![Toparlanma](../sekiller/g19_toparlanma.png)
+
+Medyan toparlanma günü, tipe göre:
+
+| Senaryo | acik_plaj (282) | dere_drenaj (238) | kapali_koy (172) |
+|---|---|---|---|
+| 5 mm | 2 | 2 | 3 |
+| 15 mm | 2 | 4 | 4 |
+| 30 mm | 3 | 6 | 4 |
+| 30 mm, sezonun ilk yağışı | 3 | 7 | 6 |
+
+![Fazla risk](../sekiller/g20_fazla_risk.png)
+
+### Sonuç DELTA'ya duyarlı
+
+72 saatten sonra toparlanan istasyon sayısı (696 içinde):
+
+| Senaryo | DELTA = 0,01 | DELTA = 0,02 | DELTA = 0,05 |
+|---|---|---|---|
+| 5 mm | 143 | 47 | 0 |
+| 15 mm | 430 | 296 | 93 |
+| 30 mm | 550 | 395 | 193 |
+| 30 mm, sezonun ilk yağışı | 614 | 498 | 291 |
+
+Yukarıdaki "güçlü" sayıları örneklem belirsizliğini kapsıyor, DELTA seçimini kapsamıyor. Senaryoların sırası her DELTA'da aynı; istasyon sayısı ise DELTA'ya bağlı.
+
+### Model ne söylüyor, ne söylemiyor?
+
+**İstasyonun kendi toparlanma hızı ölçülmüyor.** Model, yağmurun odds üzerindeki etkisini aynı tipteki bütün istasyonlarda ortak sayıyor. İstasyonlar arası fark kuru hava seviyesinden geliyor: açık plajda 30 mm sonrası 3. günde odds yaklaşık 1,8 katına çıkıyor (1,47 × 1,24). Bu artış, kuru olasılığı 0,01 olan yerde yaklaşık 0,008, 0,10 olan yerde yaklaşık 0,07 fazla risk demek. 30 mm senaryosunda kuru olasılığın medyanı "güçlü yeterli" grupta 0,010, "güçlü yetersiz" grupta 0,065. Yani "72 saat yetersiz" listesi büyük ölçüde zaten kirli olan istasyonların listesi.
+
+Gruplar ham ölçümlerde de ayrışıyor. Kışın ≥25 mm yağıştan sonraki oranla istasyonun kendi kuru oranı arasındaki fark:
+
+| Gün | Güçlü: yeterli | Kararsız | Güçlü: yetersiz |
+|---|---|---|---|
+| 0–1 | 0,250 | 0,403 | 0,544 |
+| 2–3 | 0,066 | 0,133 | 0,220 |
+| 4–6 | 0,012 | 0,022 | 0,064 |
+| 7–10 | 0,008 | 0,036 | 0,053 |
+
+Bu, grupların ortalamasını doğruluyor, tek tek istasyonları değil. Gruplar aynı veriden kurulduğu için bağımsız bir sınama da değil.
+
+Sezon dışarıda tahminler gün ve yağış miktarı bazında gerçekleşen orana yakın. ≥25 mm yağışta 3. gün: tahmin 0,177, gerçekleşen 0,174; 4. gün: 0,126 ve 0,135.
+
+### Koordinatı şüpheli istasyonlar
+
+`koordinat_supheli` = 1 olan 11 istasyonun yağış eşleşmesi de şüpheli; sonuçları daha az güvenilir. 30 mm senaryosunda dördü 72 saatten sonra toparlanıyor: CNBBG, S-1, SMB-1-16 ve SMB-2-1. Kalan yedisi 72 saat içinde. CSV'de ayrı sütunda işaretliler.
+
+Bütün istasyonlar: [g4_toparlanma.csv](../cikti/asama4/g4_toparlanma.csv). İlçe ve tip kırılımları, en kesin 25 istasyon: [g4_toparlanma.md](../cikti/asama4/g4_toparlanma.md).
+
+## Sonuç
+
+### Model 72 saat kuralından daha iyi tahmin yapıyor mu?
+
+**Evet.** Lojistik model ve LightGBM, 29 sezonun hepsinde kuraldan daha düşük Brier skoru verdi. Aynı sayıda yanlış alarmla, yağmurdan sonraki 11 günde kural aşımların %67'sini, lojistik model %88'ini yakalıyor. Yalnızca geçmiş yıllarla eğitilince de 22 sezonun 22'sinde kuraldan iyi.
+
+LightGBM'in en çok yararlandığı iki girdi, kuralın hiç kullanmadığı bilgiler: istasyonun kendisi ve son ölçümün sonucu.
+
+### Toparlanma süresini en çok hangi koşullar uzatıyor?
+
+1. **Yağış miktarı.** Bütün istasyonların medyanı 5 mm'de 2, 15 mm'de 3, 30 mm'de 4 gün.
+2. **İstasyonun tipi ve kuru hava seviyesi.** 30 mm sonrası medyan, açık plajda 3, kapalı koyda 4, dere/drenaj noktasında 6 gün.
+3. **Sezonun ilk yağışı.** 30 mm'de medyan 4 günden 6 güne çıkıyor. İlk yağışlar az olduğu için bu etkinin aralığı geniş: 3. gündeki odds oranı 1,20 (0,85–1,69).
+
+### Kaç istasyonda 72 saat yetersiz görünüyor, ne kadar kesin?
+
+Yağışa bağlı: 696 istasyonun 5 mm'de 47'sinde, 15 mm'de 296'sında, 30 mm'de 395'inde. 30 mm'de 327 istasyon için sonuç bootstrap tekrarlarının en az %90'ında aynı; 139 istasyon kararsız.
+
+Bu kesinlik iki seçime bağlı. DELTA 0,02 yerine 0,05 alınırsa 30 mm'deki sayı 395'ten 193'e iniyor. Model de yağmurun etkisini aynı tipteki istasyonlarda ortak sayıyor. Bu yüzden sayı, "72 saatte kuru düzeye tam dönmeyen, çoğu zaten kirli istasyonlar" diye okunmalı; tek bir istasyonun ölçülmüş toparlanma süresi diye değil. Aşama 2'deki "tipik istasyon 3. günde döner" bulgusuyla çelişmiyor: o bulgu bütün yağışların ortalaması, bu tablo belirli yağış miktarları için.
+
+### Sınırlar
+
+- Art arda yağışlı dönemler veri setinde yok; sonuçlar yalnızca bağımsız yağışlar için.
+- İstasyon tipleri yapay zekâ destekli belirlendi, bağımsız doğrulanmadı.
+- Sonuçlar aşım olasılığıdır; bir plaj için güvenli veya güvensiz kararı değildir ve resmî uyarıların yerine geçmez.
