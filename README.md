@@ -16,7 +16,8 @@ Veri Madenciliği dönem projesi.
 | Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
 | Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
 | İstasyon tipleri: OpenStreetMap önerisi, yapay zekâ destekli uydu kontrolü (bağımsız elle doğrulama yok) | ✓ | [cikti/asama3/g3_son_tip.md](cikti/asama3/g3_son_tip.md) |
-| Modelleme: aşım olasılığı ve toparlanma süresi | planlandı | |
+| Aşama 4, Görev 0–1: model veri seti, doğrulama düzeni, kıyas yöntemleri | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
+| Aşama 4, Görev 2–4: modeller ve istasyon bazında toparlanma süresi | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
 Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. İstasyon bazındaki tahminler henüz güvenilir değil; gerekçesi raporda.
@@ -81,6 +82,16 @@ python betikler/18_uydu_karsilastir.py
 python betikler/19_son_tip.py
 ```
 
+Aşama 4 için devamında:
+
+```
+python betikler/20_yeni_tip_tablolari.py
+python betikler/21_model_verisi.py
+python betikler/22_kiyas_yontemleri.py
+```
+
+Sızıntı kurallarının ve metriklerin testleri: `python -m pytest testler`
+
 İsteğe bağlı: `dogrulama_ornegi` = 1 olan 30 satıra bir insan bağımsız olarak bakarsa (şu ana kadar yapılmadı):
 
 ```
@@ -110,7 +121,10 @@ python betikler/16_oneri_dogrulugu.py
 | `17_uydu_indir.py` | Kontrol edilecek istasyonların uydu görüntüsünü indirir ve istasyonu işaretler |
 | `18_uydu_karsilastir.py` | Görüntülere bakılarak verilen kararları listeye ekler, önerilerle karşılaştırır |
 | `19_son_tip.py` | Son istasyon tiplerinin dağılımı ve kıyıdan uzak istasyonların listesi |
-| `ortak.py` | 04–19'un paylaştığı hesaplar; tek başına çalıştırılmaz |
+| `20_yeni_tip_tablolari.py` | Aşama 2 tablolarını son tip ve düzeltilmiş yağışla yeniden hesaplar, eskiyle yan yana koyar |
+| `21_model_verisi.py` | Model veri seti: yağış sonrası ve kuru gün satırları, girdiler, hedef |
+| `22_kiyas_yontemleri.py` | Sezon dışarıda çapraz doğrulama ve kıyas yöntemlerinin metrikleri |
+| `ortak.py` | 04–22'nin paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
 
@@ -119,6 +133,7 @@ Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosya
 | Klasör | İçerik | Repoda |
 |---|---|---|
 | `betikler/` | Analiz betikleri | evet |
+| `testler/` | Hesapların küçük örneklerle testleri | evet |
 | `raporlar/` | Aşama raporları | evet |
 | `sekiller/` | PNG şekiller | evet |
 | `cikti/` | Özet tablolar (büyük `olay_istasyon.csv` hariç) | evet |
