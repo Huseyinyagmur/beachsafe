@@ -106,3 +106,15 @@ Yağışının en az yarısı kayan kaynaktan gelen 164 istasyonda etki daha bel
 3. **Sonuç değişmiyor.** Üç seçenekte de istasyon medyanı 3. günde sıfır civarında.
 
 "Şüpheliler hariç" sonucu alt sınır olarak yanında verilmeli. "Önceki ölçümü temiz olaylar" farklı bir soruyu yanıtlıyor: yağıştan önce temiz olan plaj ne kadar sürede toparlanır?
+
+## 3. Dere/drenaj listesi
+
+[cikti/istasyon_tipi_kontrol.csv](../cikti/istasyon_tipi_kontrol.csv) elle kontrol için hazır: 708 istasyon.
+
+1. İlk 134 satır: otomatik bayrağı 1 olanlar.
+2. Sonraki 50 satır: bayrağı 0 olup tüm yıl kuru referansı en yüksek olanlar (≥30 kuru gün).
+3. Kalan 524 istasyon.
+
+Her grup kuru referansa göre azalan sırada. İkinci grupta gözden kaçan dere noktaları olduğu görülüyor: Buck Gully (0,842), Pelican Hill Waterfall (0,463), Arroyo Quemada (0,452). Playas Blanca (179) ise Meksika'da.
+
+Dosya Türkçe Excel için noktalı virgülle ayrıldı ve ondalık virgül kullanıyor. `elle_tip` sütunu doldurulduktan sonra betik yeniden çalışırsa girilen değerler korunur. Analizler bu sütunu henüz kullanmıyor.
