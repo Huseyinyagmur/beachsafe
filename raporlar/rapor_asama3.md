@@ -167,25 +167,37 @@ Rastgele örnekte iki otomatik yöntemin uyumu 25/30 (%83). Bu oran bağımsız 
 
 Farkların iki nedeni isimden geliyor: "3000' South Outfall" gibi adlar deşarjın yanını değil ona uzaklığı anlatıyor, liman içindeki "Channel" ise tekne kanalı.
 
-400 metrelik görüntünün bir sınırı var: daha uzaktaki mendirek veya körfez ağzı kareye girmiyor. Long Beach'te dış kumsaldaki 7 istasyona (B-6, B-7, B-9, B-10, B-64, B-65, B-66) OSM `kapali_koy`, görüntü `acik_plaj` dedi. Öncelik kuralı gereği son tipleri `acik_plaj`; bu yedisi yeniden değerlendirilmeli. Görüntüde yer altındaki drenaj hatları da seçilmiyor.
+400 metrelik görüntünün bir sınırı var: daha uzaktaki mendirek veya körfez ağzı kareye girmiyor. Long Beach'te dış kumsaldaki 7 istasyona (B-6, B-7, B-9, B-10, B-64, B-65, B-66) OSM `kapali_koy`, görüntü `acik_plaj` dedi. Kıyı, açıktaki büyük dalgakıranın arkasında kaldığı için bu yedisinin son tipi `elle_tip` ile `kapali_koy` yapıldı. Görüntüde yer altındaki drenaj hatları da seçilmiyor.
 
 Farklı ve belirsiz satırların listesi: [cikti/asama3/g3_uydu_karsilastirma.md](../cikti/asama3/g3_uydu_karsilastirma.md).
 
 ### Son tip
 
-İlk 108 istasyonluk turdaki farklı ve belirsiz 42 satırın tipi yapay zekâ destekli ikinci bir incelemede belirlendi ve `elle_tip` sütununa yazıldı. `elle_kaynak` sütunu 38 satırda `sohbet_inceleme`, kanıtı zayıf 4 satırda (O240, MDCU, EH-360, 29500) `sohbet_dusuk_guven` diyor. Sütunun adı "elle" olsa da bu etiketler bağımsız insan doğrulaması değil. Sonraki 134 istasyondaki 63 farklı satır bu ikinci incelemeden geçmedi: son tipleri doğrudan uydu kararı. Belirsiz 23 satırda OSM önerisi geçerli.
+İlk 108 istasyonluk turdaki farklı ve belirsiz 42 satırın tipi yapay zekâ destekli ikinci bir incelemede belirlendi ve `elle_tip` sütununa yazıldı. Sonradan 15 etiket daha eklendi: Long Beach'teki 7 istasyon, San Mateo'daki 2 lagün parkı ve isim kuralıyla 6 istasyon. Toplam 57 etiketin kaynağı `elle_kaynak` sütununda:
+
+| `elle_kaynak` | İstasyon | Anlamı |
+|---|---|---|
+| `sohbet_inceleme` | 47 | Yapay zekâ destekli inceleme |
+| `sohbet_dusuk_guven` | 4 | Aynı inceleme, kanıt zayıf (O240, MDCU, EH-360, 29500) |
+| `isim_kurali` | 6 | Aşağıdaki "Zero Point" kuralı |
+
+Sütunun adı "elle" olsa da bu etiketler bağımsız insan doğrulaması değil. Sonraki 134 istasyondaki 63 farklı satırdan 56'sı ikinci incelemeden geçmedi: son tipleri doğrudan uydu kararı. Belirsiz 23 satırın 22'sinde OSM önerisi geçerli.
+
+**İsim kuralı:** Açıklamasında "Zero Point" geçen istasyonda ölçüm, drenajın veya derenin denize döküldüğü noktada yapılır; son tip `dere_drenaj` olur. Bu tanım proje kararıdır, veri sözlüğünden doğrulanmadı. Kurala 21 istasyon giriyor. 15'i zaten `dere_drenaj` idi; kalan 6'sı (PIERZ, BLUBRDZ, HEISLRZ, VICTRAZ, MARIPOZ, DUMONDZ) kuralla düzeltildi. Altısının uydu görüntüsüne de bakıldı: VICTRAZ, MARIPOZ ve DUMONDZ'de çıkış izi var; PIERZ, BLUBRDZ ve HEISLRZ'de çıkış seçilmiyor, ama bu ölçekte borular görünmediği için çıkış olmadığı da söylenemez.
+
+**Lagün parkları:** Lakeshore Park Rec Center ve Aquatic Park, OSM'de su yolu görünen Seal Slough'un kıyısında. Seal Slough lagüne bağlanan bir su kolu sayıldığı için ikisi `kapali_koy` yapıldı.
 
 Son tip şu sırayla belirleniyor: `elle_tip` doluysa o; boşsa belirsiz olmayan `uydu_tip`; o da yoksa `oneri_tip`. Sıra `ayarlar.TIP_ONCELIGI`, hesap `ortak.istasyon_tipleri()` içinde.
 
 | Son tip | Toplam | Plaj dışı | Ana analiz |
 |---|---|---|---|
-| acik_plaj | 297 | 2 | 295 |
-| dere_drenaj | 244 | 10 | 234 |
-| kapali_koy | 163 | 0 | 163 |
+| acik_plaj | 284 | 2 | 282 |
+| dere_drenaj | 248 | 10 | 238 |
+| kapali_koy | 172 | 0 | 172 |
 | belirsiz | 4 | 0 | 4 |
 | **Toplam** | **708** | **12** | **696** |
 
-Son tip 489 istasyonda OSM önerisinden, 177 istasyonda uydu kararından, 42 istasyonda `elle_tip` sütunundan geliyor. `kontrol_et` = 1 olan bütün satırlara bakıldı. `kontrol_et` = 0 satırlarından yalnızca 30 satırlık rastgele örneğe bakıldı.
+Son tip 481 istasyonda OSM önerisinden, 170 istasyonda uydu kararından, 57 istasyonda `elle_tip` sütunundan geliyor. `kontrol_et` = 1 olan bütün satırlara bakıldı. `kontrol_et` = 0 satırlarından yalnızca 30 satırlık rastgele örneğe bakıldı.
 
 - **`plaj_disi` = 1 (12 istasyon):** deniz plajı suyu ölçmeyen dere içi ve kıyıdan uzak kanal istasyonları ile Meksika'daki üç istasyon. Modelleme aşamasında ana analizden çıkarılacak, duyarlılık analizinde geri eklenecek. Kural: bu işaret yalnızca dere içi tatlı su, kıyıdan uzak kanal/dere noktaları ve Meksika istasyonları içindir. Lagün ve liman gibi kapalı tuzlu su istasyonları, kıyıdan uzak olsalar da analizde kalır.
 - **`koordinat_supheli` = 1 (11 istasyon):** haritadaki nokta istasyonun adı veya kıyıyla uyuşmuyor. Koordinatlar değiştirilmedi. Bu istasyonların yağış eşleşmesi de aynı koordinata dayanıyor.
@@ -312,4 +324,4 @@ Resmi uyarılar da son yağışlı günden ortanca 3 gün sonra kalkıyor, ama d
 | Plaj dışı istasyonlar | `plaj_disi` = 1 olan 12 istasyon ana analizde yok, duyarlılık analizinde var |
 | Uyarı verisi | Girdi değil, yalnızca karşılaştırma |
 
-Modelden önce açık kalan: uydu kararının OSM önerisinden farklı çıktığı ve ikinci incelemeden geçmeyen 63 istasyon, özellikle Long Beach'teki 7 istasyon.
+Modelden önce açık kalan: uydu kararının OSM önerisinden farklı çıktığı ve ikinci incelemeden geçmeyen 56 istasyon.

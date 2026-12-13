@@ -2,9 +2,9 @@
 
 | son_tip | toplam | plaj_disi | ana_analiz |
 |---|---|---|---|
-| acik_plaj | 297 | 2 | 295 |
-| dere_drenaj | 244 | 10 | 234 |
-| kapali_koy | 163 | 0 | 163 |
+| acik_plaj | 284 | 2 | 282 |
+| dere_drenaj | 248 | 10 | 238 |
+| kapali_koy | 172 | 0 | 172 |
 | belirsiz | 4 | 0 | 4 |
 | toplam | 708 | 12 | 696 |
 
@@ -12,9 +12,43 @@
 
 | kaynak | istasyon |
 |---|---|
-| oneri | 489 |
-| uydu | 177 |
-| elle | 42 |
+| oneri | 481 |
+| uydu | 170 |
+| elle | 57 |
+
+### elle_tip etiketlerinin kaynagi
+
+| elle_kaynak | istasyon |
+|---|---|
+| sohbet_inceleme | 47 |
+| isim_kurali | 6 |
+| sohbet_dusuk_guven | 4 |
+
+### Isim kurali, aciklamada 'zero point': 21 istasyon
+
+| istasyon_id | ad | aciklama | son_tip | elle_kaynak | uydu_gerekce |
+|---|---|---|---|---|---|
+| 823 | ACM1Z | Aliso Creek Interface - Zero Point | dere_drenaj |  |  |
+| 828 | BLUBRDZ | Bluebird Canyon Drive - Zero Point | dere_drenaj | isim_kurali |  |
+| 831 | BLULGNZ | Blue Lagoon - Zero Point | dere_drenaj | sohbet_inceleme | Acik kiyida site binasi; zero point bir cikisi dusunduruyor ama goruntude yok |
+| 834 | CLEOZ | Cleo Street drain - Zero Point | dere_drenaj |  | Yalniz isim kaniti: street drain. Cikis goruntude secilmiyor |
+| 847 | DSB5Z | North Beach - Zero Point | dere_drenaj |  | Kucuk dere goleti ~50 m'de; ayni zamanda mendirek yaninda |
+| 850 | DUMONDZ | Victoria Beach - Zero Point | dere_drenaj | isim_kurali |  |
+| 854 | EMRLDZ | Emerald Bay - Zero Point | dere_drenaj |  | Beton drenaj cikisi ~40 m'de |
+| 857 | HEISLRZ | Divers Cove at Cliff Drive - Zero Point | dere_drenaj | isim_kurali | Acik denize bakan cep kumsal; zero point bir cikisi dusunduruyor ama goruntude yok |
+| 863 | LINDALZ | Linda Lane - Zero Point | dere_drenaj |  |  |
+| 864 | MAINBCZ | Laguna Main Beach - Zero Point | dere_drenaj |  |  |
+| 867 | MARIPOZ | Mariposa Street - Zero Point | dere_drenaj | isim_kurali |  |
+| 871 | PEARLZ | Pearl Street drain - Zero Point | dere_drenaj |  | Yalniz isim kaniti: street drain. Cikis secilmiyor |
+| 874 | PIERZ | San Clemente Pier - Zero Point | dere_drenaj | isim_kurali |  |
+| 877 | POCHEZ | Poche Beach - Zero Point | dere_drenaj |  |  |
+| 881 | RIVERAZ | Riviera Beach - Zero Point | dere_drenaj |  |  |
+| 890 | SCM1Z | Salt Creek Ocean Interface at Monarch Beach - Zero Point | dere_drenaj |  |  |
+| 893 | SJC1Z | San Juan Creek Ocean Interface at Doheny State Beach - Zero Point | dere_drenaj |  | San Juan Deresi agzi ~50 m'de |
+| 894 | TRFCYNZ | T-Street Beach - Zero Point | dere_drenaj |  |  |
+| 897 | VICTRAZ | Hotel Laguna - Zero Point | dere_drenaj | isim_kurali |  |
+| 900 | WESTZ | West Street drain - Zero Point | dere_drenaj |  | Yalniz isim kaniti: street drain. Cikis secilmiyor |
+| 975 | SLINDALZ | South Linda Lane - Zero Point | dere_drenaj |  | Demiryolu altindan gelen cikis isaretin yaninda, isim zero point |
 
 koordinat_supheli = 1: 11 istasyon
 
@@ -29,7 +63,7 @@ kontrol_et = 1 olup hic bakilmamis (son tip hala otomatik oneri): 0 istasyon
 | 228 | BNB26 | Ski Zone | Orange | 4564 | kapali_koy | 0 |
 | 227 | BNB25 | Vaughns Launch | Orange | 3683 | kapali_koy | 0 |
 | 229 | BNB28 | North Star Beach | Orange | 2784 | kapali_koy | 0 |
-| 784 | Lakeshore Park Rec Center | Lakeshore Park Rec Center | San Mateo | 2198 | dere_drenaj | 0 |
+| 784 | Lakeshore Park Rec Center | Lakeshore Park Rec Center | San Mateo | 2198 | kapali_koy | 0 |
 | 225 | BNB24N | Newport Dunes North | Orange | 2137 | kapali_koy | 0 |
 | 223 | BNB24E | Newport Dunes East | Orange | 1933 | kapali_koy | 0 |
 | 224 | BNB24M | Newport Dunes Middle | Orange | 1797 | kapali_koy | 0 |
@@ -46,7 +80,7 @@ kontrol_et = 1 olup hic bakilmamis (son tip hala otomatik oneri): 0 istasyon
 | 978 | MDRH-3 | Kayak Area | Los Angeles | 1077 | kapali_koy | 0 |
 | 208 | BNB03 | Ruby Avenue | Orange | 1052 | kapali_koy | 0 |
 | 235 | BNB34 | Grand Canal | Orange | 1005 | kapali_koy | 0 |
-| 94 | Aquatic Park | Aquatic Park | San Mateo | 956 | dere_drenaj | 0 |
+| 94 | Aquatic Park | Aquatic Park | San Mateo | 956 | kapali_koy | 0 |
 | 454 | MDRH-2 | Lifeguard Tower | Los Angeles | 922 | kapali_koy | 0 |
 | 977 | MDRH-1 | Playground | Los Angeles | 886 | kapali_koy | 0 |
 | 220 | BNB21 | Abalone Avenue | Orange | 877 | kapali_koy | 0 |

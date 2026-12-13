@@ -166,7 +166,7 @@
 148;B-70;Mother's Beach South;Long Beach City;33,75772;-118,11895;0;0,17;https://www.google.com/maps?q=33.75772,-118.11895;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 936;O493;Cowell Beach at Cave (Collins);Santa Cruz;36,959846;-122,025329;0;0,167;https://www.google.com/maps?q=36.959846,-122.025329;;acik_plaj;1;"aciklik 0.15; isim: ipucu yok";0;;0;0;acik_plaj;"Acik koya bakan falez dibi kumsal; cikis gorulmuyor"
 1013;SMB-2-1;Castle Rock SD;Los Angeles;34,02530412;-118,566;0;0,164;https://www.google.com/maps?q=34.02530412,-118.566;dere_drenaj;belirsiz;1;"kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;sohbet_inceleme;1;0;belirsiz;"Isaret acik denizde, konum hatali; isimdeki SD storm drain olabilir"
-874;PIERZ;San Clemente Pier - Zero Point;Orange;33,4193;-117,62059;0;0,162;https://www.google.com/maps?q=33.4193,-117.62059;;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;;0;0;;
+874;PIERZ;San Clemente Pier - Zero Point;Orange;33,4193;-117,62059;0;0,162;https://www.google.com/maps?q=33.4193,-117.62059;dere_drenaj;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;isim_kurali;0;0;;
 933;O488;Cowell Beach West of Wharf;Santa Cruz;36,96195;-122,02317;0;0,159;https://www.google.com/maps?q=36.96195,-122.02317;;dere_drenaj;0;"akarsu 43 m (Laurel Creek); aciklik 0.19; isim: ipucu yok";0;;0;0;;
 146;B-69;Bayshore at Division st;Long Beach City;33,7563;-118,1312167;0;0,154;https://www.google.com/maps?q=33.7563,-118.1312167;kapali_koy;dere_drenaj;1;"akarsu 81 m (Alamitos Bay Channel); aciklik 0.00; isim: ipucu yok";0;sohbet_inceleme;0;0;kapali_koy;Alamitos Bay icinde, karsida tekne iskeleleri
 968;Cowell-CW;75 feet west of wharf;Santa Cruz;36,961759;-122,022927;0;0,152;https://www.google.com/maps?q=36.961759,-122.022927;acik_plaj;dere_drenaj;1;"akarsu 52 m (Laurel Creek); aciklik 0.19; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal, iskele yani; cikis gorulmuyor"
@@ -187,13 +187,13 @@
 604;OCEAN#22_SL;Fort Funston;San Francisco;37,71526;-122,50476;0;0,273;https://www.google.com/maps?q=37.71526,-122.50476;;dere_drenaj;0;"akarsu 9 m (Vista Grande Canal); aciklik 0.40; isim: ipucu yok";0;;0;0;;
 601;OCEAN#20_SL;Ocean Beach, at Pacheco St.;San Francisco;37,74891;-122,50996;0;0,2;https://www.google.com/maps?q=37.74891,-122.50996;;acik_plaj;0;"aciklik 0.39; isim: ipucu yok";1;;0;0;acik_plaj;Duz acik okyanus kumsali
 967;Cowell-BC;225 feet west of wharf;Santa Cruz;36,96147;-122,023339;0;0,132;https://www.google.com/maps?q=36.96147,-122.023339;;dere_drenaj;0;"akarsu 25 m (Laurel Creek); aciklik 0.19; isim: ipucu yok";0;;0;0;;
-784;Lakeshore Park Rec Center;Lakeshore Park Rec Center;San Mateo;37,54965;-122,28582;0;0,131;https://www.google.com/maps?q=37.54965,-122.28582;;dere_drenaj;0;"akarsu 0 m (Seal Slough); kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;;0;0;;
+784;Lakeshore Park Rec Center;Lakeshore Park Rec Center;San Mateo;37,54965;-122,28582;0;0,131;https://www.google.com/maps?q=37.54965,-122.28582;kapali_koy;dere_drenaj;0;"akarsu 0 m (Seal Slough); kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;sohbet_inceleme;0;0;;
 847;DSB5Z;North Beach - Zero Point;Orange;33,46139;-117,68928;0;0,13;https://www.google.com/maps?q=33.46139,-117.68928;;dere_drenaj;1;"akarsu 10 m (adsiz); liman/marina/koy alani (Embarcadero Marina); aciklik 0.15; isim: ipucu yok";0;;0;0;dere_drenaj;"Kucuk dere goleti ~50 m'de; ayni zamanda mendirek yaninda"
 971;Main-C;215 feet east of wharf;Santa Cruz;36,962189;-122,021679;0;0,129;https://www.google.com/maps?q=36.962189,-122.021679;;acik_plaj;0;"aciklik 0.22; isim: ipucu yok";0;;0;0;;
 779;MB-205;Mission Bay Vacation Isle North Cove;San Diego;32,77605;-117,2382;0;0,128;https://www.google.com/maps?q=32.77605,-117.2382;;kapali_koy;0;"aciklik 0.00; isim: koy";0;;0;0;;
 444;HYPS16;Redondo Pier;Los Angeles;33,8381;-118,39081;0;0,123;https://www.google.com/maps?q=33.8381,-118.39081;;acik_plaj;0;"aciklik 0.28; isim: ipucu yok";0;;0;0;;
 635;Pillar Point #7;local name = surf-west point avenue;San Mateo;37,50207;-122,492821;0;0,122;https://www.google.com/maps?q=37.50207,-122.492821;;dere_drenaj;1;"akarsu 116 m (adsiz); aciklik 0.00; isim: ipucu yok";0;;0;0;dere_drenaj;"Dere agzi ~95 m'de; istasyon ayni zamanda Pillar Point Limani'nda"
-94;Aquatic Park;Aquatic Park;San Mateo;37,56022;-122,2911306;0;0,12;https://www.google.com/maps?q=37.56022,-122.2911306;;dere_drenaj;0;"akarsu 8 m (Seal Slough); kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;;0;0;;
+94;Aquatic Park;Aquatic Park;San Mateo;37,56022;-122,2911306;0;0,12;https://www.google.com/maps?q=37.56022,-122.2911306;kapali_koy;dere_drenaj;0;"akarsu 8 m (Seal Slough); kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;sohbet_inceleme;0;0;;
 455;IB-010;Border Fence N side;San Diego;32,53595;-117,1243;0;0,119;https://www.google.com/maps?q=32.53595,-117.1243;;acik_plaj;0;"aciklik 0.39; isim: ipucu yok";0;;0;0;;
 246;Campbell Cove;Campbell Cove State Beach;Sonoma;38,30492;-123,057075;0;0,119;https://www.google.com/maps?q=38.30492,-123.057075;;kapali_koy;0;"aciklik 0.00; isim: koy";1;;0;0;kapali_koy;Bodega Limani girisinde korunakli koy
 283;DPH 002;Malibu Pier;Los Angeles;34,03757;-118,67631;0;0,117;https://www.google.com/maps?q=34.03757,-118.67631;;acik_plaj;0;"aciklik 0.29; isim: ipucu yok";0;;0;0;;
@@ -211,7 +211,7 @@
 496;MB-080;Campland swimming area;San Diego;32,7949;-117,2213;0;0,108;https://www.google.com/maps?q=32.7949,-117.2213;dere_drenaj;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";1;sohbet_inceleme;0;0;dere_drenaj;"Rose Deresi kanali ~75 m'de Mission Bay'e aciliyor; istasyon ayni zamanda kapali koyda"
 497;MB-085;Fiesta Island NW shore;San Diego;32,78847;-117,217833;0;0,108;https://www.google.com/maps?q=32.78847,-117.217833;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 181;BC-030;Playas De Tijuana MEX;San Diego;32,5257;-117,124;0;0,107;https://www.google.com/maps?q=32.5257,-117.124;;acik_plaj;0;"aciklik 0.40; isim: ipucu yok";0;;0;1;;
-150;B-9;Prospect Ave-Beach;Long Beach City;33,75641;-118,1441803;0;0,107;https://www.google.com/maps?q=33.75641,-118.1441803;;kapali_koy;1;"aciklik 0.07; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; 100 m icinde cikis gorulmuyor"
+150;B-9;Prospect Ave-Beach;Long Beach City;33,75641;-118,1441803;0;0,107;https://www.google.com/maps?q=33.75641,-118.1441803;kapali_koy;kapali_koy;1;"aciklik 0.07; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal; 100 m icinde cikis gorulmuyor"
 408;Fitzgerald Marine (Moss Beach);Fitzgerald Marine (Moss Beach);San Mateo;37,5242;-122,5177731;0;0,106;https://www.google.com/maps?q=37.5242,-122.5177731;;dere_drenaj;0;"akarsu 2 m (San Vicente Creek); aciklik 0.53; isim: ipucu yok";0;;0;0;;
 319;EH-010;Cortez Ave;San Diego;32,572665227;-117,133201012;0;0,106;https://www.google.com/maps?q=32.572665227,-117.133201012;;acik_plaj;0;"aciklik 0.36; isim: ipucu yok";0;;0;0;;
 237;BNS01;Lancaster Street;Orange;33,62741;-117,94732;0;0,105;https://www.google.com/maps?q=33.62741,-117.94732;;dere_drenaj;1;"akarsu 81 m (The Arroyo); kiyidan uzak su alani; kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;;0;0;kapali_koy;Dar ve kapali su kolu (Newport Slough) kiyisi
@@ -225,13 +225,13 @@
 116;B-3;E/side of Belmont Pier;Long Beach City;33,75774;-118,1479797;0;0,099;https://www.google.com/maps?q=33.75774,-118.1479797;;kapali_koy;1;"aciklik 0.06; isim: ipucu yok";0;;0;0;dere_drenaj;Iskele yaninda tabani islak gorunen drenaj hendegi ~60 m'de
 314;DMB;Del Monte Beach;Monterey;36,60104;-121,88727;0;0,097;https://www.google.com/maps?q=36.60104,-121.88727;;kapali_koy;1;"aciklik 0.11; isim: ipucu yok";0;;0;0;acik_plaj;"Acik korfez kumsali; cikis gorulmuyor"
 612;OLDE12;131 yds west of lifeguard station/restrooms;San Luis Obispo;35,17767;-120,7489886;0;0,097;https://www.google.com/maps?q=35.17767,-120.7489886;;dere_drenaj;1;"akarsu 44 m (adsiz); aciklik 0.10; isim: ipucu yok";0;;0;0;acik_plaj;"Kumsal; cikis gorulmuyor"
-141;B-64;Granada Ave-Beach;Long Beach City;33,755;-118,1403809;0;0,097;https://www.google.com/maps?q=33.755,-118.1403809;;kapali_koy;1;"aciklik 0.10; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
+141;B-64;Granada Ave-Beach;Long Beach City;33,755;-118,1403809;0;0,097;https://www.google.com/maps?q=33.755,-118.1403809;kapali_koy;kapali_koy;1;"aciklik 0.10; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 280;CSGRM;San Gab R @ Marina Drive;Orange;33,74663;-118,1128085;0;0,096;https://www.google.com/maps?q=33.74663,-118.1128085;;dere_drenaj;1;"akarsu 45 m (San Gabriel River); aciklik 0.00; isim: koy";0;;0;0;dere_drenaj;Isaret San Gabriel Nehri kanalinin kiyisinda
 137;B-60;Molino Ave-Beach;Long Beach City;33,76135;-118,1624527;0;0,096;https://www.google.com/maps?q=33.76135,-118.1624527;;dere_drenaj;1;"akarsu 48 m (adsiz); aciklik 0.08; isim: ipucu yok";0;;0;0;dere_drenaj;Drenaj cikisi ve goleti ~70-90 m'de
 516;MB-160;Bahia Point;San Diego;32,7755;-117,2454;0;0,096;https://www.google.com/maps?q=32.7755,-117.2454;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 811;Crown Crab Cove;Crab Cove;East Bay Parks District;37,76827;-122,278283;0;0,095;https://www.google.com/maps?q=37.76827,-122.278283;;kapali_koy;0;"aciklik 0.08; isim: koy";0;;0;0;;
 965;Wharf-East;East side of municipal wharf;Santa Cruz;36,961995;-122,022464;0;0,095;https://www.google.com/maps?q=36.961995,-122.022464;;dere_drenaj;1;"akarsu 99 m (Laurel Creek); aciklik 0.21; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal, iskele yani; cikis gorulmuyor"
-136;B-6;16th Place-Beach;Long Beach City;33,76271;-118,1683807;0;0,095;https://www.google.com/maps?q=33.76271,-118.1683807;;kapali_koy;1;"aciklik 0.06; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
+136;B-6;16th Place-Beach;Long Beach City;33,76271;-118,1683807;0;0,095;https://www.google.com/maps?q=33.76271,-118.1683807;kapali_koy;kapali_koy;1;"aciklik 0.06; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 48;37000;Kiddie Beach;Ventura;34,16167;-119,22215;0;0,094;https://www.google.com/maps?q=34.16167,-119.22215;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 97;B-11;72nd Place-Beach;Long Beach City;33,74454;-118,1191635;0;0,094;https://www.google.com/maps?q=33.74454,-118.1191635;;kapali_koy;0;"aciklik 0.04; isim: ipucu yok";0;;0;0;;
 296;DPH 105;Wilshire Blvd. on Santa Monica State Beach;Los Angeles;34,01475;-118,50405;0;0,093;https://www.google.com/maps?q=34.01475,-118.50405;;dere_drenaj;0;"akarsu 1 m (Wilshire Creek); aciklik 0.35; isim: ipucu yok";0;;0;0;;
@@ -246,7 +246,7 @@
 738;WP0000007;Leadbetter;Santa Barbara;34,402075;-119,697167;0;0,085;https://www.google.com/maps?q=34.402075,-119.697167;;dere_drenaj;0;"akarsu 33 m (adsiz); aciklik 0.36; isim: ipucu yok";0;;0;0;;
 509;MB-131;Santa Clara Cove, S end;San Diego;32,7832;-117,251;0;0,085;https://www.google.com/maps?q=32.7832,-117.251;;kapali_koy;0;"aciklik 0.00; isim: koy";0;;0;0;;
 344;EH-205;Bessemer St;San Diego;32,7182;-117,233;0;0,084;https://www.google.com/maps?q=32.7182,-117.233;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
-147;B-7;Coronado Ave-Beach;Long Beach City;33,75956;-118,1549377;0;0,083;https://www.google.com/maps?q=33.75956,-118.1549377;;kapali_koy;1;"aciklik 0.07; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; en yakin hendek ~180 m'de"
+147;B-7;Coronado Ave-Beach;Long Beach City;33,75956;-118,1549377;0;0,083;https://www.google.com/maps?q=33.75956,-118.1549377;kapali_koy;kapali_koy;1;"aciklik 0.07; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal; en yakin hendek ~180 m'de"
 125;B-5;5th Place-Beach;Long Beach City;33,76393;-118,1784286;0;0,083;https://www.google.com/maps?q=33.76393,-118.1784286;;kapali_koy;0;"aciklik 0.04; isim: ipucu yok";0;;0;0;;
 966;Cowell;Mid point along coast between rocks and wharf;Santa Cruz;36,960806;-122,024308;0;0,083;https://www.google.com/maps?q=36.960806,-122.024308;;dere_drenaj;1;"akarsu 119 m (Laurel Creek); aciklik 0.18; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
 144;B-67;2nd St Bridge & Bayshore;Long Beach City;33,75806;-118,1302185;0;0,082;https://www.google.com/maps?q=33.75806,-118.1302185;;dere_drenaj;1;"akarsu 65 m (Alamitos Bay Channel); aciklik 0.00; isim: ipucu yok";0;;0;0;kapali_koy;Alamitos Bay icinde, kopru ve tekne iskeleleri yaninda
@@ -268,7 +268,7 @@
 132;B-56;10th Place-Beach;Long Beach City;33,76345;-118,1736221;0;0,071;https://www.google.com/maps?q=33.76345,-118.1736221;;dere_drenaj;1;"akarsu 84 m (adsiz); aciklik 0.03; isim: ipucu yok";0;;0;0;belirsiz;"Kumsalda denize uzanan hendekler ~85 m'de; drenaj mi emin degilim"
 785;Kiteboard Beach;Kiteboard Beach, at the end of Lakeside Drive;San Mateo;37,5717;-122,279;0;0,071;https://www.google.com/maps?q=37.5717,-122.279;;kapali_koy;0;"aciklik 0.03; isim: ipucu yok";0;;0;0;;
 203;Crown Bird Sanctuary;Bird Sanctuary;East Bay Parks District;37,754289;-122,251743;0;0,07;https://www.google.com/maps?q=37.754289,-122.251743;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
-142;B-65;54th Place-Beach;Long Beach City;33,7518;-118,1333084;0;0,069;https://www.google.com/maps?q=33.7518,-118.1333084;;kapali_koy;1;"aciklik 0.12; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; kum sekilleri is makinesi izi, cikis gorulmuyor"
+142;B-65;54th Place-Beach;Long Beach City;33,7518;-118,1333084;0;0,069;https://www.google.com/maps?q=33.7518,-118.1333084;kapali_koy;kapali_koy;1;"aciklik 0.12; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal; kum sekilleri is makinesi izi, cikis gorulmuyor"
 139;B-62;36th Place-Beach;Long Beach City;33,75859;-118,1516571;0;0,068;https://www.google.com/maps?q=33.75859,-118.1516571;;kapali_koy;1;"aciklik 0.08; isim: ipucu yok";0;;0;0;belirsiz;"Kumsalda denize uzanan hendek ~80 m'de; drenaj mi emin degilim"
 993;SMB-1-13;Sweet Water Canyon SD;Los Angeles;34,0383;-118,6731;0;0,067;https://www.google.com/maps?q=34.0383,-118.6731;;dere_drenaj;1;"akarsu 79 m (Sweetwater Creek); aciklik 0.32; isim: ipucu yok";0;;0;0;dere_drenaj;Yalniz isim kaniti: canyon SD (storm drain). Cikis secilmiyor
 506;MB-120;Fanuel Park;San Diego;32,7908;-117,2443;0;0,066;https://www.google.com/maps?q=32.7908,-117.2443;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
@@ -326,8 +326,8 @@
 339;EH-160;Spanish Landing;San Diego;32,728338648;-117,20994367;0;0,048;https://www.google.com/maps?q=32.728338648,-117.20994367;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 241;BOLINAS;Bolinas Beach;Marin;37,90515;-122,6829833;0;0,047;https://www.google.com/maps?q=37.90515,-122.6829833;;acik_plaj;0;"aciklik 0.29; isim: ipucu yok";0;;0;0;;
 563;O235;Capitola Beach east of Jetty;Santa Cruz;36,9717;-121,94977;0;0,047;https://www.google.com/maps?q=36.9717,-121.94977;;acik_plaj;0;"aciklik 0.25; isim: ipucu yok";0;;0;0;;
-96;B-10;55th Place-Beach;Long Beach City;33,75012;-118,1299286;0;0,047;https://www.google.com/maps?q=33.75012,-118.1299286;;kapali_koy;1;"aciklik 0.12; isim: ipucu yok";0;;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
-143;B-66;62nd Place-Beach;Long Beach City;33,7472;-118,1240234;0;0,047;https://www.google.com/maps?q=33.7472,-118.1240234;;kapali_koy;1;"aciklik 0.10; isim: ipucu yok";0;;0;0;acik_plaj;"Acik kumsal; cikis gorulmuyor"
+96;B-10;55th Place-Beach;Long Beach City;33,75012;-118,1299286;0;0,047;https://www.google.com/maps?q=33.75012,-118.1299286;kapali_koy;kapali_koy;1;"aciklik 0.12; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Genis kumsal; cikis gorulmuyor"
+143;B-66;62nd Place-Beach;Long Beach City;33,7472;-118,1240234;0;0,047;https://www.google.com/maps?q=33.7472,-118.1240234;kapali_koy;kapali_koy;1;"aciklik 0.10; isim: ipucu yok";0;sohbet_inceleme;0;0;acik_plaj;"Acik kumsal; cikis gorulmuyor"
 100;B-14;Alamitos-Bay shore Float;Long Beach City;33,75447;-118,1320419;0;0,046;https://www.google.com/maps?q=33.75447,-118.1320419;;kapali_koy;0;"aciklik 0.00; isim: koy";0;;0;0;;
 219;BNB20;Sapphire Avenue;Orange;33,60419;-117,89332;0;0,046;https://www.google.com/maps?q=33.60419,-117.89332;;kapali_koy;0;"kiyidan uzak su alani; kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;;0;0;;
 864;MAINBCZ;Laguna Main Beach - Zero Point;Orange;33,54191;-117,78547;0;0,045;https://www.google.com/maps?q=33.54191,-117.78547;;dere_drenaj;0;"akarsu 4 m (Laguna Canyon Creek); aciklik 0.38; isim: ipucu yok";0;;0;0;;
@@ -404,7 +404,7 @@
 20;19000;S.B. St. Bch-San Jon Rd.;Ventura;34,272228;-119,285178;0;0,029;https://www.google.com/maps?q=34.272228,-119.285178;;dere_drenaj;0;"akarsu 39 m (Sanjon Barranca); aciklik 0.32; isim: ipucu yok";0;;0;0;;
 596;OCEAN#15EAST_SL;Baker Beach East, Upper Parking Lot;San Francisco;37,79258;-122,48465;0;0,029;https://www.google.com/maps?q=37.79258,-122.48465;;kapali_koy;1;"aciklik 0.12; isim: ipucu yok";0;;0;0;acik_plaj;"Acik kumsal; cikis gorulmuyor"
 548;MUIR BEACH - NORTH;Muir Beach - North;Marin;37,85972;-122,577885;0;0,029;https://www.google.com/maps?q=37.85972,-122.577885;;dere_drenaj;0;"akarsu 7 m (Redwood Creek); aciklik 0.19; isim: ipucu yok";0;;0;0;;
-828;BLUBRDZ;Bluebird Canyon Drive - Zero Point;Orange;33,52963;-117,77359;0;0,029;https://www.google.com/maps?q=33.52963,-117.77359;;acik_plaj;0;"aciklik 0.43; isim: ipucu yok";0;;0;0;;
+828;BLUBRDZ;Bluebird Canyon Drive - Zero Point;Orange;33,52963;-117,77359;0;0,029;https://www.google.com/maps?q=33.52963,-117.77359;dere_drenaj;acik_plaj;0;"aciklik 0.43; isim: ipucu yok";0;isim_kurali;0;0;;
 672;S-19;450\' North of Pier;Orange;33,42074;-117,62134;0;0,028;https://www.google.com/maps?q=33.42074,-117.62134;;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;;0;0;;
 872;PIERD;;Orange;33,41957;-117,62;0;0,028;https://www.google.com/maps?q=33.41957,-117.62;;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;;0;0;;
 210;BNB07;Via Genoa;Orange;33,61495;-117,91957;0;0,028;https://www.google.com/maps?q=33.61495,-117.91957;;kapali_koy;0;"kiyidan uzak su alani; kiyi cizgisi 200 m'den uzak; isim: ipucu yok";0;;0;0;;
@@ -420,7 +420,7 @@
 542;MILLERTON POINT;Millerton Point;Marin;38,105935;-122,849419;0;0,026;https://www.google.com/maps?q=38.105935,-122.849419;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 297;DPH 106;Strand Street on Santa Monica State Beach;Los Angeles;34,00199;-118,48979;0;0,026;https://www.google.com/maps?q=34.00199,-118.48979;;acik_plaj;0;"aciklik 0.35; isim: ipucu yok";0;;0;0;;
 642;PL-080;Bermuda Ave (D8);San Diego;32,737;-117,25533;0;0,026;https://www.google.com/maps?q=32.737,-117.25533;;acik_plaj;0;"aciklik 0.36; isim: ipucu yok";0;;0;0;;
-857;HEISLRZ;Divers Cove at Cliff Drive - Zero Point;Orange;33,54475;-117,79458;0;0,026;https://www.google.com/maps?q=33.54475,-117.79458;;acik_plaj;1;"aciklik 0.36; isim: koy";0;;0;0;belirsiz;"Acik denize bakan cep kumsal; zero point bir cikisi dusunduruyor ama goruntude yok"
+857;HEISLRZ;Divers Cove at Cliff Drive - Zero Point;Orange;33,54475;-117,79458;0;0,026;https://www.google.com/maps?q=33.54475,-117.79458;dere_drenaj;acik_plaj;1;"aciklik 0.36; isim: koy";0;isim_kurali;0;0;belirsiz;"Acik denize bakan cep kumsal; zero point bir cikisi dusunduruyor ama goruntude yok"
 288;DPH 007;Westward Beach on Point Dume County Beach;Los Angeles;34,01393;-118,81942;0;0,026;https://www.google.com/maps?q=34.01393,-118.81942;;dere_drenaj;1;"akarsu 124 m (Zuma Creek); aciklik 0.42; isim: ipucu yok";0;;0;0;acik_plaj;"Acik kumsal; Zuma goleti ~135 m'de"
 188;BDP16;Pilgrim Dock;Orange;33,46166;-117,70622;0;0,026;https://www.google.com/maps?q=33.46166,-117.70622;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 10;12S;Newport Pier;Orange;33,6096;-117,93094;0;0,026;https://www.google.com/maps?q=33.6096,-117.93094;;acik_plaj;0;"aciklik 0.43; isim: ipucu yok";1;;0;0;acik_plaj;Duz acik okyanus kumsali
@@ -597,7 +597,7 @@
 290;DPH 009;Nicholas Beach;Los Angeles;34,04241;-118,91559;0;0,009;https://www.google.com/maps?q=34.04241,-118.91559;;dere_drenaj;0;"akarsu 35 m (Nicholas Creek); aciklik 0.39; isim: ipucu yok";0;;0;0;;
 305;DPH 114;26th Street;Los Angeles;33,87146;-118,40663;0;0,009;https://www.google.com/maps?q=33.87146,-118.40663;;acik_plaj;0;"aciklik 0.38; isim: ipucu yok";0;;0;0;;
 26;21S;Balboa Pier;Orange;33,6009;-117,90283;0;0,009;https://www.google.com/maps?q=33.6009,-117.90283;;acik_plaj;0;"aciklik 0.43; isim: ipucu yok";1;;0;0;acik_plaj;Duz acik okyanus kumsali
-897;VICTRAZ;Hotel Laguna - Zero Point;Orange;33,54087;-117,78361;0;0,009;https://www.google.com/maps?q=33.54087,-117.78361;;acik_plaj;0;"aciklik 0.39; isim: ipucu yok";0;;0;0;;
+897;VICTRAZ;Hotel Laguna - Zero Point;Orange;33,54087;-117,78361;0;0,009;https://www.google.com/maps?q=33.54087,-117.78361;dere_drenaj;acik_plaj;0;"aciklik 0.39; isim: ipucu yok";0;isim_kurali;0;0;;
 556;O010;Pajaro Dunes State Beach;Santa Cruz;36,85119;-121,81022;0;0,009;https://www.google.com/maps?q=36.85119,-121.81022;;acik_plaj;0;"aciklik 0.35; isim: ipucu yok";0;;0;0;;
 676;S-23;Las Palmeras;Orange;33,3958;-117,60024;0;0,009;https://www.google.com/maps?q=33.3958,-117.60024;;acik_plaj;0;"aciklik 0.40; isim: ipucu yok";0;;0;0;;
 1003;SMB-1-3;Open Beach;Los Angeles;34,0378;-118,8747;0;0,009;https://www.google.com/maps?q=34.0378,-118.8747;;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;;0;0;;
@@ -611,7 +611,7 @@
 57;40000;Silverstrand Bch-Sawtelle;Ventura;34,14739;-119,2168274;0;0,008;https://www.google.com/maps?q=34.14739,-119.2168274;;acik_plaj;0;"aciklik 0.31; isim: ipucu yok";0;;0;0;;
 662;S11;Treasure Island Sign;Orange;33,51326;-117,75723;0;0,008;https://www.google.com/maps?q=33.51326,-117.75723;;acik_plaj;0;"aciklik 0.31; isim: ipucu yok";0;;0;0;;
 592;OCB11;571 yds south of Pier Ave last house end of Strand;San Luis Obispo;35,10057;-120,6312982;0;0,008;https://www.google.com/maps?q=35.10057,-120.6312982;;acik_plaj;0;"aciklik 0.31; isim: ipucu yok";0;;0;0;;
-867;MARIPOZ;Mariposa Street - Zero Point;Orange;33,4241;-117,62558;0;0,007;https://www.google.com/maps?q=33.4241,-117.62558;;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;;0;0;;
+867;MARIPOZ;Mariposa Street - Zero Point;Orange;33,4241;-117,62558;0;0,007;https://www.google.com/maps?q=33.4241,-117.62558;dere_drenaj;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;isim_kurali;0;0;;
 50;38000;Silverstrand Bch-San Nic.;Ventura;34,15727;-119,2254257;0;0,007;https://www.google.com/maps?q=34.15727,-119.2254257;;kapali_koy;0;"aciklik 0.00; isim: ipucu yok";0;;0;0;;
 775;PPCD;Pelican Point - Downcoast;Orange;33,58221;-117,85694;0;0,007;https://www.google.com/maps?q=33.58221,-117.85694;;dere_drenaj;1;"akarsu 113 m (adsiz); aciklik 0.42; isim: ipucu yok";0;;0;0;belirsiz;"Kumsala acilan kuru yarlar ~65-115 m'de; akis kesin degil"
 71;6S;52nd/53rd Street;Orange;33,62222;-117,94431;0;0,007;https://www.google.com/maps?q=33.62222,-117.94431;;acik_plaj;0;"aciklik 0.43; isim: ipucu yok";0;;0;0;;
@@ -628,7 +628,7 @@
 566;O340;Moran Lake Beach;Santa Cruz;36,95609;-121,97853;0;0,006;https://www.google.com/maps?q=36.95609,-121.97853;;dere_drenaj;0;"akarsu 2 m (adsiz); aciklik 0.36; isim: ipucu yok";0;;0;0;;
 325;EH-050;Loma Ave (frmrly Isabella;San Diego;32,68184;-117,18526;0;0,006;https://www.google.com/maps?q=32.68184,-117.18526;;dere_drenaj;1;"akarsu 115 m (adsiz); aciklik 0.25; isim: ipucu yok";0;;0;0;belirsiz;"Kumsalda drenaj hatlari ~90-120 m'de; sinirda"
 765;TRFCYND;T-Street Beach - Downcoast;Orange;33,41796;-117,61787;0;0,006;https://www.google.com/maps?q=33.41796,-117.61787;;dere_drenaj;0;"akarsu 14 m (adsiz); aciklik 0.42; isim: ipucu yok";0;;0;0;;
-850;DUMONDZ;Victoria Beach - Zero Point;Orange;33,51919;-117,76302;0;0,006;https://www.google.com/maps?q=33.51919,-117.76302;;acik_plaj;0;"aciklik 0.39; isim: ipucu yok";0;;0;0;;
+850;DUMONDZ;Victoria Beach - Zero Point;Orange;33,51919;-117,76302;0;0,006;https://www.google.com/maps?q=33.51919,-117.76302;dere_drenaj;acik_plaj;0;"aciklik 0.39; isim: ipucu yok";0;isim_kurali;0;0;;
 704;SE-020;Tide Beach center;San Diego;32,996569;-117,276194;0;0,006;https://www.google.com/maps?q=32.996569,-117.276194;;acik_plaj;0;"aciklik 0.42; isim: ipucu yok";0;;0;0;;
 64;47000;Sycamore Cove Beach;Ventura;34,070354;-119,014049;0;0,006;https://www.google.com/maps?q=34.070354,-119.014049;;dere_drenaj;1;"akarsu 106 m (Big Sycamore Creek); aciklik 0.44; isim: koy";0;;0;0;dere_drenaj;"Sycamore Deresi koprusu ve agzi ~105 m'de; sinirda"
 816;SI-020;250 feet sout of Scripps Pier;San Diego;32,86548;-117,2546;0;0,006;https://www.google.com/maps?q=32.86548,-117.2546;;acik_plaj;0;"aciklik 0.33; isim: ipucu yok";0;;0;0;;

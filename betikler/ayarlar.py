@@ -76,6 +76,10 @@ TOHUM_DOGRULAMA = 2026        # 15: rastgele sayi tohumu, tekrar uretilebilirlik
 # plaj_disi kurali: yalniz dere ici tatli su, kiyidan uzak kanal/dere noktalari ve Meksika istasyonlari isaretlenir.
 # Lagun ve liman gibi kapali tuzlu su istasyonlari kiyidan uzak olsa da analizde kalir [kullanici karari]
 TIP_ONCELIGI = ["elle_tip", "uydu_tip", "oneri_tip"]  # ilk dolu olan gecerli; belirsiz uydu_tip atlanir [kullanici karari]
+CIKIS_NOKTASI_IFADESI = "zero point"  # aciklamada gecerse istasyon drenajin/derenin denize dokuldugu noktadadir:
+                              # son tip dere_drenaj olmali, degilse elle_tip ile duzeltilir [kullanici karari]
+BAGIMSIZ_OLMAYAN_KAYNAKLAR = ["sohbet_inceleme", "sohbet_dusuk_guven", "isim_kurali"]  # bu elle_kaynak degerleri
+                              # bagimsiz insan dogrulamasi sayilmaz (16)
 KIYIDAN_UZAK_M = 300          # kiyi cizgisine bundan uzak istasyonlar plaj_disi adayi olarak listelenir [kullanici karari]
 
 # ------------------------------------------------------------ Uydu goruntusu (17-18)
