@@ -30,10 +30,11 @@ Ham ve ara veri bu repoda yok. Ölçüm dosyası tek başına yaklaşık 1,8 GB.
 | [BeachWatch, California Open Data](https://data.ca.gov/dataset/b9c8ce91-40ff-4ad3-8164-bc17c46afb44) | Su kalitesi ölçümleri, istasyonlar, uyarılar, plaj bilgileri | `betikler/00_veri_indir.py`, `ham/` klasörüne |
 | [NOAA GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | Günlük yağış | Fizibilite betiği ve `03_yagis_eslestir.py`, `ghcn_cache/` klasörüne |
 | [OpenStreetMap, Geofabrik Kaliforniya dosyası](https://download.geofabrik.de/north-america/us/california.html) | Dere, drenaj, liman, mendirek ve kıyı çizgisi | `betikler/13_osm_hazirla.py`, `ham/osm/` klasörüne (yaklaşık 1,3 GB) |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | 108 istasyonun 400 m × 400 m uydu görüntüsü | `betikler/17_uydu_indir.py`, `veri/uydu/` klasörüne (istekler arası 1,5 saniye) |
 
 Veri sözlüğü: [kaynaklar/sozluk/beach-watch-data-dictionary.pdf](kaynaklar/sozluk/beach-watch-data-dictionary.pdf)
 
-İstasyon tipi önerileri © OpenStreetMap katkıcılarının verisinden üretildi ([ODbL](https://www.openstreetmap.org/copyright)).
+İstasyon tipi önerileri © OpenStreetMap katkıcılarının verisinden üretildi ([ODbL](https://www.openstreetmap.org/copyright)). Uydu görüntüleri Esri World Imagery'ye ait (kaynak: Esri ve veri sağlayıcıları); repoda yok, yalnızca istasyon tipini kontrol etmek için kullanıldı.
 
 Kaynak veriler güncellenebilir. Bugün indirilen dosyalarla rapordaki sayılar birebir çıkmayabilir.
 
@@ -74,6 +75,15 @@ python betikler/11_uyari_verisi.py
 python betikler/12_duyarlilik.py
 python betikler/13_osm_hazirla.py
 python betikler/14_istasyon_tipi_oneri.py
+python betikler/15_dogrulama_ornegi.py
+python betikler/17_uydu_indir.py
+python betikler/18_uydu_karsilastir.py
+```
+
+`dogrulama_ornegi` = 1 olan 30 satır elle kontrol edildikten sonra:
+
+```
+python betikler/16_oneri_dogrulugu.py
 ```
 
 | Betik | İşi |
@@ -94,7 +104,11 @@ python betikler/14_istasyon_tipi_oneri.py
 | `12_duyarlilik.py` | Bütün senaryolar tek tabloda |
 | `13_osm_hazirla.py` | OpenStreetMap dosyasını indirir, istasyon çevresindeki öğeleri ayıklar |
 | `14_istasyon_tipi_oneri.py` | Kontrol listesine istasyon tipi önerisi ve `kontrol_et` işareti yazar |
-| `ortak.py` | 04–14'ün paylaştığı hesaplar; tek başına çalıştırılmaz |
+| `15_dogrulama_ornegi.py` | Önerilerin doğruluğunu ölçmek için her tipten 10 satırlık rastgele örnek seçer |
+| `16_oneri_dogrulugu.py` | Elle kontrolden sonra önerilerin doğruluğunu tip bazında hesaplar |
+| `17_uydu_indir.py` | Kontrol edilecek istasyonların uydu görüntüsünü indirir ve istasyonu işaretler |
+| `18_uydu_karsilastir.py` | Görüntülere bakılarak verilen kararları listeye ekler, önerilerle karşılaştırır |
+| `ortak.py` | 04–18'in paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
 

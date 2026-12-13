@@ -150,6 +150,22 @@ Sınırlar:
 
 Sayılar: [cikti/asama3/g3_tip_onerisi.md](../cikti/asama3/g3_tip_onerisi.md). Harita verisi © OpenStreetMap katkıcıları, [ODbL](https://www.openstreetmap.org/copyright).
 
+### Uydu görüntüsüyle ikinci bakış
+
+108 istasyonun uydu görüntüsüne (Esri World Imagery, 400 m × 400 m) yapay zekâ (Claude) tek tek baktı: ilk 184 satırda `kontrol_et` = 1 olan 78 istasyon ve `kontrol_et` = 0 satırlarından rastgele seçilen 30 istasyon. Karar verirken isim ve açıklama göründü, `oneri_tip` görünmedi.
+
+| Grup | Uyuşuyor | Farklı | Uydu kararı belirsiz | Toplam |
+|---|---|---|---|---|
+| Rastgele örnek (`kontrol_et` = 0) | 25 | 3 | 2 | 30 |
+| Öncelikli (`kontrol_et` = 1) | 41 | 22 | 15 | 78 |
+| **Toplam** | **66** | **25** | **17** | **108** |
+
+Bu tablo iki yöntemin uyuşmasını gösterir, önerinin doğruluğunu ölçmez. İki yöntem de istasyon ismini kanıt olarak kullanıyor, yani birbirinden bağımsız değil. Küçük borular görüntüde seçilmediği için bazı `dere_drenaj` kararları yalnızca isme dayanıyor; gerekçede yazıyor. Kararlar `uydu_tip` sütununda ve analizlerde kullanılmıyor.
+
+Farkların iki nedeni isimden geliyor: "3000' South Outfall" gibi adlar deşarjın yanını değil ona uzaklığı anlatıyor, liman içindeki "Channel" ise tekne kanalı.
+
+Farklı ve belirsiz satırların listesi: [cikti/asama3/g3_uydu_karsilastirma.md](../cikti/asama3/g3_uydu_karsilastirma.md).
+
 ## 4. Uyarı verisi
 
 Uyarı dosyası 35.748 kayıt ve 98 sütun; plaj bilgisi dosyası 576 plaj ve 25 sütun içeriyor. Tam tablolar: [g4_uyari.md](../cikti/asama3/g4_uyari.md).

@@ -67,6 +67,17 @@ ACIKLIK_BASLANGIC_M = 20      # isinlar kiyidan bu kadar denize itilmis noktadan
 ACIKLIK_KAPALI = 0.15         # acik isin payi bundan kucukse su korunakli; duz acik kiyida pay ~0,4-0,5 [proje]
 ACIKLIK_BELIRSIZ = (0.05, 0.22)  # bu araliktaki paylar elle kontrol ister [proje]
 
+# ------------------------------------------------------------ Tip onerisinin dogrulanmasi (15-16)
+DOGRULAMA_N = 10              # her tipten elle bakilacak satir sayisi [kullanici karari]
+DOGRULAMA_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy"]  # belirsiz satirlarin hepsi zaten elle kontrolde
+TOHUM_DOGRULAMA = 2026        # 15: rastgele sayi tohumu, tekrar uretilebilirlik icin [proje]
+
+# ------------------------------------------------------------ Uydu goruntusu (17-18)
+UYDU_ONCELIKLI_SATIR = 184    # listenin basindaki oncelikli satirlar: 134 bayrakli + KONTROL_ILK_N [kullanici karari]
+UYDU_KENAR_M = 400            # goruntunun yerdeki kenar uzunlugu [kullanici karari]
+UYDU_PIKSEL = 600             # goruntunun kenari, piksel [kullanici karari]
+UYDU_BEKLEME_SN = 1.5         # iki istek arasi bekleme; sunucuyu yormamak icin en az 1 [kullanici karari]
+
 # ------------------------------------------------------------ Uyari verisi (Asama 3, Gorev 4)
 KURAL_GUN = 3                 # sinanan kural: yagmur uyarisi 72 saat = 3 gun [AB 411 uygulamasi, proje sorusu]
 UYARI_TOLERANS_GUN = 1        # uyari ile yagis arasinda izin verilen gun farki (onceden veya gec ilan) [proje]
