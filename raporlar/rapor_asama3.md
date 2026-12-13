@@ -73,3 +73,36 @@ Yağışının en az yarısı kayan kaynaktan gelen 164 istasyonda etki daha bel
 **Evet.** Kaydırmadan sonra istasyon medyanı 3. günde 0,002–0,003. Bu, kuru düzeyin en fazla 0,3 puan üstü demek; 4. günde sıfırın altına iniyor. Etkilenen istasyonlarda da dönüş 3. günde. Düzeltme, 72 saatten önce dönen istasyon sayısını biraz azaltıyor.
 
 **Sınırlar:** COOP ölçümlerinin çoğu akşamüstü okunuyor (çoğunlukla 16:00) ve bir okuma iki takvim gününe yayılıyor. Günlük veride bu düzeltilemez. Havaalanı sınaması en yakın istasyonla yapıldı; uzak çiftlerde korelasyonlar birbirine yakın ve karar daha az kesin.
+
+## 2. Takip örneği yanlılığı
+
+`takip_supheli` = aynı istasyonun önceki ölçümü en fazla 3 gün önce yapılmış ve aşım. Bayrak 721.723 istasyon-günün 34.643'ünde 1 (`veri/takip_bayragi.parquet`). Kuru günlerde şüpheli ölçümlerin aşım oranı 0,305, diğerlerinde 0,055.
+
+| Gün | Tüm ölçümler: fark (%95 GA) | Şüpheliler hariç | Önceki ölçümü temiz olaylar |
+|---|---|---|---|
+| 0 | 0,267 (0,250–0,285) | 0,254 (0,239–0,271) | 0,249 (0,233–0,265) |
+| 1 | 0,191 (0,174–0,210) | 0,175 (0,159–0,192) | 0,172 (0,155–0,189) |
+| 2 | 0,077 (0,066–0,089) | 0,063 (0,055–0,072) | 0,063 (0,054–0,074) |
+| 3 | 0,033 (0,025–0,041) | 0,023 (0,017–0,029) | 0,019 (0,013–0,026) |
+| 4 | 0,022 (0,015–0,029) | 0,016 (0,010–0,022) | 0,009 (0,004–0,015) |
+| 7 | 0,007 (0,001–0,012) | 0,007 (0,001–0,011) | 0,000 (−0,004–0,005) |
+| 3. gün istasyon medyanı | 0,000 | −0,001 | −0,002 |
+
+![Takip örneği](../sekiller/g9_takip.png)
+
+"Şüpheliler hariç" seçeneğinde bu ölçümler kuru referanstan da çıkarıldı. Yalnızca yağış sonrasından çıkarmak referansı şişkin bırakır ve farkı olduğundan küçük gösterir. Aşama 2'de öyle yapılmıştı; 3. gündeki 0,017 oradan geliyor, tutarlı hesapta 0,023.
+
+| Sınıf (kış, nokta tahmini) | Tüm ölçümler | Şüpheliler hariç | Önceki ölçümü temiz |
+|---|---|---|---|
+| 72 saatten önce | 233 | 242 | 213 |
+| 72 saatte | 107 | 111 | 107 |
+| 72 saatten sonra | 134 | 113 | 112 |
+| Belirsiz | 182 | 188 | 207 |
+
+### Öneri: ana analizde tüm ölçümler
+
+1. **Bayrak her zaman takip örneği demek değil.** Olay sonrasındaki 8.936 şüpheli ölçümün 4.070'i, zaten sık ölçülen 42 istasyondan geliyor (ölçüm aralığı medyanı ≤3 gün). Orada ölçüm büyük olasılıkla aşım olmasa da yapılacaktı.
+2. **Çıkarmak ters yönde yanlılık yaratır.** Kirlilik birkaç gün sürdüğü için aşımın ertesindeki ölçümü silmek, yavaş toparlanan günleri siler.
+3. **Sonuç değişmiyor.** Üç seçenekte de istasyon medyanı 3. günde sıfır civarında.
+
+"Şüpheliler hariç" sonucu alt sınır olarak yanında verilmeli. "Önceki ölçümü temiz olaylar" farklı bir soruyu yanıtlıyor: yağıştan önce temiz olan plaj ne kadar sürede toparlanır?

@@ -45,6 +45,14 @@ ONCEKI_OLCUM_GUN = 30         # yagis oncesi son olcum en fazla bu kadar gun ger
 ILK_YAGIS_KURU_GUN = 60       # sezonun ilk yagisi: oncesinde en az 60 kuru gun [proje]
 MIKTAR_SINIRLARI = [2.5, 10, 25]  # yagis miktari siniflarinin alt sinirlari, mm [proje]
 
+# ------------------------------------------------------------ Takip ornegi (Asama 3, Gorev 2)
+TAKIP_GUN = 3                 # onceki olcum en fazla bu kadar gun once ve asimsa olcum takip supheli [proje]
+GUN_ASIM_ESIGI = 0.5          # gunun asim orani (birden cok olcum varsa 0-1) en az buysa gun asim sayilir [proje]
+SIK_OLCUM_GUN = 3             # olcum araligi medyani en fazla bu olan istasyon zaten sik olculuyor [proje]
+
+# ------------------------------------------------------------ Istasyon kontrol listesi (Asama 3, Gorev 3)
+KONTROL_ILK_N = 50            # bayragi 0 olup kuru referansi en yuksek kac istasyon one alinir [proje]
+
 # ------------------------------------------------------------ Orneklem esikleri ve bootstrap
 MIN_KURU = 30                 # kuru referans icin istasyon-mevsim basina en az kuru gun [proje]
 MIN_OLAY = 5                  # karsilastirilabilir istasyon icin en az uygun olay [proje]
