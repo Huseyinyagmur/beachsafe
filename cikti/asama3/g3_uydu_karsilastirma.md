@@ -77,4 +77,5 @@
 | 1088 | Inkwells | nan | dere_drenaj | belirsiz | Ormanda, denizden uzak bir tatli su noktasi; uc tipe de uymuyor |
 | 1013 | SMB-2-1 | Castle Rock SD | belirsiz | belirsiz | Isaret acik denizde, konum hatali; isimdeki SD storm drain olabilir |
 
+Rastgele ornekte iki otomatik yontemin uyumu: 25 / 30 (%83). Bu, bagimsiz dogruluk degildir.
 Goruntu: Esri World Imagery. Kararlar yapay zekanin goruntu yorumudur, elle dogrulanmadi.

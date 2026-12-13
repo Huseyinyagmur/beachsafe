@@ -15,7 +15,7 @@ Veri Madenciliği dönem projesi.
 | Fizibilite: yeterli ölçüm ve yağış olayı var mı? | ✓ | [cikti/ozet.txt](cikti/ozet.txt) |
 | Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
 | Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
-| İstasyon tipleri: OpenStreetMap ile öneri hazır, işaretli satırların elle kontrolü | sırada | [cikti/istasyon_tipi_kontrol.csv](cikti/istasyon_tipi_kontrol.csv) |
+| İstasyon tipleri: OpenStreetMap önerisi, yapay zekâ destekli uydu kontrolü (bağımsız elle doğrulama yok) | ✓ | [cikti/asama3/g3_son_tip.md](cikti/asama3/g3_son_tip.md) |
 | Modelleme: aşım olasılığı ve toparlanma süresi | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
@@ -78,9 +78,10 @@ python betikler/14_istasyon_tipi_oneri.py
 python betikler/15_dogrulama_ornegi.py
 python betikler/17_uydu_indir.py
 python betikler/18_uydu_karsilastir.py
+python betikler/19_son_tip.py
 ```
 
-`dogrulama_ornegi` = 1 olan 30 satır elle kontrol edildikten sonra:
+İsteğe bağlı: `dogrulama_ornegi` = 1 olan 30 satıra bir insan bağımsız olarak bakarsa (şu ana kadar yapılmadı):
 
 ```
 python betikler/16_oneri_dogrulugu.py
@@ -108,7 +109,8 @@ python betikler/16_oneri_dogrulugu.py
 | `16_oneri_dogrulugu.py` | Elle kontrolden sonra önerilerin doğruluğunu tip bazında hesaplar |
 | `17_uydu_indir.py` | Kontrol edilecek istasyonların uydu görüntüsünü indirir ve istasyonu işaretler |
 | `18_uydu_karsilastir.py` | Görüntülere bakılarak verilen kararları listeye ekler, önerilerle karşılaştırır |
-| `ortak.py` | 04–18'in paylaştığı hesaplar; tek başına çalıştırılmaz |
+| `19_son_tip.py` | Son istasyon tiplerinin dağılımı ve kıyıdan uzak istasyonların listesi |
+| `ortak.py` | 04–19'un paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
 

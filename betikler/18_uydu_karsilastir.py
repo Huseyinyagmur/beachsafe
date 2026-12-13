@@ -4,7 +4,7 @@ Yazar: cikti/istasyon_tipi_kontrol.csv icinde uydu_tip ve uydu_gerekce; cikti/as
 Kullanim: python betikler/18_uydu_karsilastir.py   (once 17)
 
 Kararlari kim verdi: Goruntulere yapay zeka (Claude) tek tek bakti; istasyonun adini ve aciklamasini gordu,
-oneri_tip'i gormedi. Kararlar kesin dogru degildir; elle_tip'in yerine gecmez ve analizlerde kullanilmaz.
+oneri_tip'i gormedi. Kararlar kesin dogru degildir. Son tipte elle_tip'ten sonra, oneri_tip'ten once gelir.
 Karar kurallari
   dere_drenaj : isaretin ~100 m icinde denize dokulen dere, kanal, drenaj cikisi ya da lagun agzi
   kapali_koy  : liman, marina, mendirekle korunan alan ya da kapali koy/lagun ici
@@ -60,7 +60,10 @@ def main():
              "\n### Yalniz dogrulama ornegi, oneri tipine gore\n\n" + tablo_md(sayim(ornek, "oneri_tip")))
     for sonuc, baslik in [("farkli", "Farkli olanlar"), ("uydu belirsiz", "Uydu karari belirsiz olanlar")]:
         metin += f"\n### {baslik}\n\n" + tablo_md(bakilan.loc[bakilan["sonuc"] == sonuc, sutunlar])
-    metin += "\nGoruntu: Esri World Imagery. Kararlar yapay zekanin goruntu yorumudur, elle dogrulanmadi.\n"
+    uyusan = int((ornek["sonuc"] == "uyusuyor").sum())
+    metin += (f"\nRastgele ornekte iki otomatik yontemin uyumu: {uyusan} / {len(ornek)} (%{100 * uyusan / len(ornek):.0f}). "
+              "Bu, bagimsiz dogruluk degildir.\n")
+    metin += "Goruntu: Esri World Imagery. Kararlar yapay zekanin goruntu yorumudur, elle dogrulanmadi.\n"
     metin_yaz(yol("cikti", "asama3", "g3_uydu_karsilastirma.md"), metin)
     print(metin)
 

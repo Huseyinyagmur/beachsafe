@@ -117,11 +117,11 @@ Yağışının en az yarısı kayan kaynaktan gelen 164 istasyonda etki daha bel
 
 Her grup kuru referansa göre azalan sırada. İkinci grupta gözden kaçan dere noktaları olduğu görülüyor: Buck Gully (0,842), Pelican Hill Waterfall (0,463), Arroyo Quemada (0,452). Playas Blanca (179) ise Meksika'da.
 
-Dosya Türkçe Excel için noktalı virgülle ayrıldı ve ondalık virgül kullanıyor. `elle_tip` sütunu doldurulduktan sonra betik yeniden çalışırsa girilen değerler korunur. Analizler bu sütunu henüz kullanmıyor.
+Dosya Türkçe Excel için noktalı virgülle ayrıldı ve ondalık virgül kullanıyor. `elle_tip` sütunu doldurulduktan sonra betik yeniden çalışırsa girilen değerler korunur.
 
 ### OpenStreetMap ile tip önerisi
 
-`14_istasyon_tipi_oneri.py` listeye üç sütun ekler: `oneri_tip`, `kontrol_et` ve kararın kısa gerekçesi olan `oneri_gerekce`. `elle_tip` sütununa dokunmaz. Analizlerde `elle_tip` doluysa o, boşsa `oneri_tip` geçerli; bu kural `ortak.istasyon_tipleri()` içinde.
+`14_istasyon_tipi_oneri.py` listeye üç sütun ekler: `oneri_tip`, `kontrol_et` ve kararın kısa gerekçesi olan `oneri_gerekce`. `elle_tip` sütununa dokunmaz.
 
 | Öneri | Kural (OpenStreetMap) | İsimde ikinci kanıt |
 |---|---|---|
@@ -152,6 +152,8 @@ Sayılar: [cikti/asama3/g3_tip_onerisi.md](../cikti/asama3/g3_tip_onerisi.md). H
 
 ### Uydu görüntüsüyle ikinci bakış
 
+**Yöntem özeti:** İstasyon tipi OSM verisiyle otomatik önerildi; şüpheli satırlar uydu görüntüsü ve istasyon adlarıyla yapay zekâ destekli olarak kontrol edildi. Elle bağımsız doğrulama yapılmadı.
+
 108 istasyonun uydu görüntüsüne (Esri World Imagery, 400 m × 400 m) yapay zekâ (Claude) tek tek baktı: ilk 184 satırda `kontrol_et` = 1 olan 78 istasyon ve `kontrol_et` = 0 satırlarından rastgele seçilen 30 istasyon. Karar verirken isim ve açıklama göründü, `oneri_tip` görünmedi.
 
 | Grup | Uyuşuyor | Farklı | Uydu kararı belirsiz | Toplam |
@@ -160,11 +162,32 @@ Sayılar: [cikti/asama3/g3_tip_onerisi.md](../cikti/asama3/g3_tip_onerisi.md). H
 | Öncelikli (`kontrol_et` = 1) | 41 | 22 | 15 | 78 |
 | **Toplam** | **66** | **25** | **17** | **108** |
 
-Bu tablo iki yöntemin uyuşmasını gösterir, önerinin doğruluğunu ölçmez. İki yöntem de istasyon ismini kanıt olarak kullanıyor, yani birbirinden bağımsız değil. Küçük borular görüntüde seçilmediği için bazı `dere_drenaj` kararları yalnızca isme dayanıyor; gerekçede yazıyor. Kararlar `uydu_tip` sütununda ve analizlerde kullanılmıyor.
+Rastgele örnekte iki otomatik yöntemin uyumu 25/30 (%83). Bu oran bağımsız doğruluk değildir: iki yöntem de istasyon ismini kanıt olarak kullanıyor ve ikisinin birlikte yanıldığı satırlar bu tabloda görünmez. Küçük borular görüntüde seçilmediği için bazı `dere_drenaj` kararları yalnızca isme dayanıyor; gerekçede yazıyor. Kararlar `uydu_tip` sütununda.
 
 Farkların iki nedeni isimden geliyor: "3000' South Outfall" gibi adlar deşarjın yanını değil ona uzaklığı anlatıyor, liman içindeki "Channel" ise tekne kanalı.
 
 Farklı ve belirsiz satırların listesi: [cikti/asama3/g3_uydu_karsilastirma.md](../cikti/asama3/g3_uydu_karsilastirma.md).
+
+### Son tip
+
+Farklı ve belirsiz 42 satırın tipi yapay zekâ destekli ikinci bir incelemede belirlendi ve `elle_tip` sütununa yazıldı. `elle_kaynak` sütunu 38 satırda `sohbet_inceleme`, kanıtı zayıf 4 satırda (O240, MDCU, EH-360, 29500) `sohbet_dusuk_guven` diyor. Sütunun adı "elle" olsa da bu etiketler bağımsız insan doğrulaması değil.
+
+Son tip şu sırayla belirleniyor: `elle_tip` doluysa o; boşsa belirsiz olmayan `uydu_tip`; o da yoksa `oneri_tip`. Sıra `ayarlar.TIP_ONCELIGI`, hesap `ortak.istasyon_tipleri()` içinde.
+
+| Son tip | Toplam | Plaj dışı | Ana analiz |
+|---|---|---|---|
+| acik_plaj | 259 | 2 | 257 |
+| dere_drenaj | 277 | 10 | 267 |
+| kapali_koy | 167 | 0 | 167 |
+| belirsiz | 5 | 0 | 5 |
+| **Toplam** | **708** | **12** | **696** |
+
+Son tip 600 istasyonda doğrudan OSM önerisinden geliyor. Bunların 134'ü `kontrol_et` = 1 olduğu hâlde hiç kontrol edilmedi, çünkü uydu kontrolü listenin ilk 184 satırındaki şüphelileri ve 30 satırlık örneği kapsadı.
+
+- **`plaj_disi` = 1 (12 istasyon):** deniz plajı suyu ölçmeyen dere içi ve kıyıdan uzak kanal istasyonları ile Meksika'daki üç istasyon. Modelleme aşamasında ana analizden çıkarılacak, duyarlılık analizinde geri eklenecek.
+- **`koordinat_supheli` = 1 (7 istasyon):** haritadaki nokta istasyonun adıyla uyuşmuyor. Koordinatlar değiştirilmedi. Bu istasyonların yağış eşleşmesi de aynı koordinata dayanıyor.
+
+Aşama 2 tabloları ve bu raporun diğer bölümleri son tipi değil, eski otomatik dere/drenaj bayrağını kullanıyor; yeniden hesaplanmadı. Sayılar ve kıyı çizgisine 300 m'den uzak istasyonlar: [cikti/asama3/g3_son_tip.md](../cikti/asama3/g3_son_tip.md).
 
 ## 4. Uyarı verisi
 
@@ -282,7 +305,8 @@ Resmi uyarılar da son yağışlı günden ortanca 3 gün sonra kalkıyor, ama d
 | Kuru referans | Yalnızca eğitim yıllarından, istasyon × mevsim; `kuru_referans.parquet` bütün yılları kullandığı için modele giremez |
 | Ölçüm seçimi | Tüm ölçümler. Önceki ölçümün sonucu ve üzerinden geçen gün modele girdi olabilir, çünkü ölçüm sıklığını bunlar etkiliyor. "Şüpheliler hariç" sonucu yanında verilmeli |
 | Orange `>=` satırları | Kurum doğrulayana kadar belirsiz kalsın; sonuç buna duyarlı değil |
-| İstasyon tipi | `elle_tip` doluysa o, boşsa `oneri_tip` |
+| İstasyon tipi | `ortak.istasyon_tipleri()`: `elle_tip`, yoksa belirsiz olmayan `uydu_tip`, yoksa `oneri_tip` |
+| Plaj dışı istasyonlar | `plaj_disi` = 1 olan 12 istasyon ana analizde yok, duyarlılık analizinde var |
 | Uyarı verisi | Girdi değil, yalnızca karşılaştırma |
 
-Modelden önce sizden beklenen: `cikti/istasyon_tipi_kontrol.csv` dosyasında `kontrol_et` = 1 olan 212 satır. Öneri yanlışsa `elle_tip` sütununa doğru tipi yazın, doğruysa boş bırakın.
+Modelden önce açık kalan: `kontrol_et` = 1 olup hiç bakılmamış 134 istasyon ve kıyıdan uzak istasyonlardan hangilerinin `plaj_disi` sayılacağı.

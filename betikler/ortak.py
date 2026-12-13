@@ -20,7 +20,7 @@ import pandas as pd
 
 from ayarlar import (BOOT_EGRI, BOOT_IYILESME, ERKEN_GUN, KURU_ESIK_MM, KURU_PENCERE, MIN_IST_GUN, MIN_KURU,
                      MIN_N, MIN_OLAY, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, TOHUM_EGRI,
-                     TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
+                     TIP_ONCELIGI, TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
@@ -95,14 +95,27 @@ def kontrol_listesi_yaz(tablo):
 
 
 def istasyon_tipleri():
-    """Analizlerin kullanacagi istasyon tipi: elle_tip doluysa her zaman o, bossa oneri_tip."""
+    """Analizlerin kullanacagi istasyon tipi, tipin kaynagi ve plaj_disi isareti.
+
+    Tip, TIP_ONCELIGI sirasindaki ilk dolu sutundan gelir."""
     liste = kontrol_listesi_oku()
-    elle = liste["elle_tip"].astype("string").str.strip().replace("", pd.NA)
-    taninmayan = sorted(set(elle.dropna()) - set(ISTASYON_TIPLERI))
-    if taninmayan:
-        raise ValueError(f"elle_tip icinde taninmayan deger: {taninmayan}. Gecerli: {ISTASYON_TIPLERI}")
-    return pd.DataFrame({"istasyon": liste["istasyon_id"], "tip": elle.fillna(liste["oneri_tip"]),
-                         "kaynak": np.where(elle.notna(), "elle", "oneri")})
+    tip = pd.Series(pd.NA, index=liste.index, dtype="string")
+    kaynak = pd.Series("", index=liste.index)
+    for sutun in TIP_ONCELIGI:
+        if sutun not in liste.columns:  # uydu_tip, 18 betigi calisana kadar yoktur
+            continue
+        degerler = liste[sutun].astype("string").str.strip().replace("", pd.NA)
+        taninmayan = sorted(set(degerler.dropna()) - set(ISTASYON_TIPLERI))
+        if taninmayan:
+            raise ValueError(f"{sutun} icinde taninmayan deger: {taninmayan}. Gecerli: {ISTASYON_TIPLERI}")
+        if sutun == "uydu_tip":
+            # Goruntuden karar verilememesi, OSM onerisini gecersiz kilmaz.
+            degerler = degerler.replace("belirsiz", pd.NA)
+        yeni = tip.isna() & degerler.notna()
+        tip[yeni] = degerler[yeni]
+        kaynak[yeni] = sutun.removesuffix("_tip")
+    plaj_disi = liste["plaj_disi"] if "plaj_disi" in liste.columns else 0
+    return pd.DataFrame({"istasyon": liste["istasyon_id"], "tip": tip, "kaynak": kaynak, "plaj_disi": plaj_disi})
 
 
 # ---------------------------------------------------------------- yagis olaylari

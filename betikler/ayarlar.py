@@ -72,6 +72,10 @@ DOGRULAMA_N = 10              # her tipten elle bakilacak satir sayisi [kullanic
 DOGRULAMA_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy"]  # belirsiz satirlarin hepsi zaten elle kontrolde
 TOHUM_DOGRULAMA = 2026        # 15: rastgele sayi tohumu, tekrar uretilebilirlik icin [proje]
 
+# ------------------------------------------------------------ Son istasyon tipi (ortak, 19)
+TIP_ONCELIGI = ["elle_tip", "uydu_tip", "oneri_tip"]  # ilk dolu olan gecerli; belirsiz uydu_tip atlanir [kullanici karari]
+KIYIDAN_UZAK_M = 300          # kiyi cizgisine bundan uzak istasyonlar plaj_disi adayi olarak listelenir [kullanici karari]
+
 # ------------------------------------------------------------ Uydu goruntusu (17-18)
 UYDU_ONCELIKLI_SATIR = 184    # listenin basindaki oncelikli satirlar: 134 bayrakli + KONTROL_ILK_N [kullanici karari]
 UYDU_KENAR_M = 400            # goruntunun yerdeki kenar uzunlugu [kullanici karari]

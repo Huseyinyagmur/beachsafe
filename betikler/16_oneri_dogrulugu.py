@@ -5,20 +5,24 @@ Kullanim: python betikler/16_oneri_dogrulugu.py
 Kural: elle_tip bossa ya da oneriyle ayniysa oneri dogru, farkliysa yanlis sayilir.
 Dikkat: Bos hucre "baktim, dogru" ile "henuz bakmadim"i ayirmaz. Betik ancak ornegin tamamina
 bakildiktan sonra calistirilmali.
+Yapay zeka destekli etiketler (elle_kaynak = sohbet_...) bagimsiz dogrulama sayilmaz; ornekte yalniz onlar
+varsa betik hesap yapmadan durur.
 Sonuc yalniz kontrol_et = 0 satirlari icin gecerlidir, cunku ornek onlardan secildi.
 """
 from ayarlar import DOGRULAMA_TIPLERI
-from ortak import istasyon_tipleri, kontrol_listesi_oku, metin_yaz, tablo_md, wilson_araligi, yol
+from ortak import kontrol_listesi_oku, metin_yaz, tablo_md, wilson_araligi, yol
 
 
 def ornegi_oku():
-    """Ornekteki satirlar; tip sutunu elle_tip doluysa onu, bossa oneriyi tasir."""
+    """Ornekteki satirlar ve oneri dogru mu; insan etiketi yoksa durur."""
     liste = kontrol_listesi_oku()
     if "dogrulama_ornegi" not in liste.columns:
         raise SystemExit("dogrulama_ornegi sutunu yok; once 15_dogrulama_ornegi.py calistirilmali.")
     ornek = liste[liste["dogrulama_ornegi"] == 1]
-    ornek = ornek.merge(istasyon_tipleri(), left_on="istasyon_id", right_on="istasyon")
-    return ornek.assign(dogru=ornek["tip"] == ornek["oneri_tip"])
+    yapay_zeka_etiketi = ornek["elle_kaynak"].fillna("").str.startswith("sohbet_")
+    if not (ornek["elle_tip"].notna() & ~yapay_zeka_etiketi).any():
+        raise SystemExit("Ornekte bagimsiz elle etiket yok; dogruluk hesaplanamaz.")
+    return ornek.assign(dogru=ornek["elle_tip"].isna() | (ornek["elle_tip"] == ornek["oneri_tip"]))
 
 
 def dogruluk_tablosu(ornek):
@@ -32,10 +36,8 @@ def dogruluk_tablosu(ornek):
 def main():
     print("1/2 Ornek okunuyor...")
     ornek = ornegi_oku()
-    bos_sayisi = int((ornek["kaynak"] == "oneri").sum())
+    bos_sayisi = int(ornek["elle_tip"].isna().sum())
     print(f"  {len(ornek)} satir; {bos_sayisi} tanesinde elle_tip bos, bunlar dogru sayiliyor.")
-    if bos_sayisi == len(ornek):
-        print("  UYARI: hicbir satirda elle_tip yok. Ornege henuz bakilmadiysa sonuc anlamsizdir.")
     print("2/2 Dogruluk hesaplaniyor...")
     yanlislar = ornek.loc[~ornek["dogru"], ["istasyon_id", "ad", "oneri_tip", "elle_tip", "oneri_gerekce"]]
     metin = ("### Tip onerisinin dogrulugu (kontrol_et = 0 satirlari)\n\n" + tablo_md(dogruluk_tablosu(ornek)) +
