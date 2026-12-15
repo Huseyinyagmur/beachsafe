@@ -12,8 +12,8 @@ from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "betikler"))
 from ortak import (DONMEDI, ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, kat_verisi,  # noqa: E402
-                   kuru_referans_oncesi, lojistik_kur, metrikleri_birlestir, onceki_olcum_ekle, sezon_metrikleri, su_yili,
-                   takip_supheli_mi, tasarim_matrisi, toparlanma_gunu)
+                   kuru_referans_oncesi, lojistik_kur, metrikleri_birlestir, oran_toparlanma_gunu, onceki_olcum_ekle, sezon_metrikleri, su_yili,
+                   takip_supheli_mi, tasarim_matrisi, toparlanma_gunu, ceza_vektoru)
 
 
 def tablo(satirlar, sutunlar):
@@ -147,3 +147,23 @@ def test_toparlanma_gunu_ilk_dusus():
     fazla = np.array([[0.10, 0.03, 0.01, 0.05], [0.01, 0.0, 0.0, 0.0], [0.5, 0.4, 0.3, 0.2]])
     # Son satir hic dusmuyor: pencere icinde donmedi kodu.
     assert toparlanma_gunu(fazla, 0.02).tolist() == [2, 0, DONMEDI]
+
+
+def test_istasyon_egimi_yalniz_yagis_satirlarinda():
+    satirlar = ornek_satirlar()
+    matris, adlar = tasarim_matrisi(satirlar, ["A", "B"], [1, 2], istasyon_egimi=True)
+    tablo_ = pd.DataFrame(matris.toarray(), columns=adlar)
+    # gunler: kuru, kuru, 0, 3, 10, 1 -> yalniz 10. gun "gec" (4-10. gun)
+    assert tablo_["istasyon_yagis 1"].tolist() == [0, 0, 1, 0, 1, 0]
+    assert tablo_["istasyon_yagis 2"].tolist() == [0, 0, 0, 1, 0, 1]
+    assert tablo_["istasyon_gec 1"].tolist() == [0, 0, 0, 0, 1, 0]
+    assert tablo_["istasyon_gec 2"].sum() == 0
+    ceza = ceza_vektoru(adlar, 1, egim_cezasi=30)
+    assert ceza[adlar.index("istasyon 1")] == 1 and ceza[adlar.index("istasyon_gec 1")] == 30
+
+
+def test_oran_ile_toparlanma():
+    kuru = np.array([0.01, 0.10])
+    olasilik = np.array([[0.05, 0.02, 0.012, 0.011], [0.30, 0.20, 0.15, 0.12]])
+    # 1. satir: 0.012/0.01 = 1.2 <= 1.25 ilk 2. gunde; 2. satir 1.2 ilk 3. gunde
+    assert oran_toparlanma_gunu(olasilik, kuru, 1.25).tolist() == [2, 3]

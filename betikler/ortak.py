@@ -18,7 +18,8 @@ Icerik:
                                 kalibrasyon_tablosu
   lojistik regresyon          : tasarim_matrisi, ceza_vektoru, lojistik_olasilik, lojistik_kur,
                                 istasyon_cezasi_sec
-  toparlanma                  : toparlanma_gunu
+  toparlanma                  : toparlanma_gunu, oran_toparlanma_gunu, istasyon_bilgisi,
+                                kuru_gun_medyanlari, senaryo_satirlari, fazla_riskler
 """
 import os
 
@@ -31,12 +32,13 @@ from sklearn.metrics import average_precision_score, brier_score_loss, log_loss,
 from sklearn.preprocessing import SplineTransformer
 
 from ayarlar import (BOOT_EGRI, BOOT_IYILESME, CEZA_IZGARASI, ERKEN_GUN, GUN_DUGUMLERI, IC_KAT, ILCE_REFERANS,
-                     ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI, KURU_ESIK_MM, KURU_PENCERE, LAB_GECIKME_GUN,
-                     MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY, NEWTON_EN_BUYUK_ADIM, NEWTON_EN_COK,
-                     NEWTON_HASSASIYET, NOWCAST_DUYARLILIK, NOWCAST_FARK, OLASILIK_KIRPMA, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN,
-                     REFERANS_KURU_GUN, REFERANS_OLCUM_GUN, REFERANS_YAGIS_MM, REFERANS_YIL, SABIT_CEZA,
-                     SU_YILI_ILK_AY, TAKIP_GUN, TIP_ONCELIGI, TIP_REFERANS, TOHUM_EGRI, TOHUM_IYILESME,
-                     YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
+                     ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI, KURAL_GUN, KURU_ESIK_MM, KURU_PENCERE,
+                     LAB_GECIKME_GUN, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY, NEWTON_EN_BUYUK_ADIM,
+                     NEWTON_EN_COK, NEWTON_HASSASIYET, NOWCAST_DUYARLILIK, NOWCAST_FARK, OLASILIK_KIRPMA,
+                     ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, REFERANS_KURU_GUN, REFERANS_OLCUM_GUN,
+                     REFERANS_YAGIS_MM, REFERANS_YIL, SABIT_CEZA, SENARYOLAR, SU_YILI_ILK_AY, TAHMIN_YILI,
+                     TAKIP_GUN, TIP_ONCELIGI, TIP_REFERANS, TOHUM_EGRI, TOHUM_IYILESME, YAGIS_ESIK_MM,
+                     YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
@@ -644,8 +646,11 @@ def gun_egrisi_sutunlari(gunler):
     return (sutunlar - sifir_gunu)[:, 1:]
 
 
-def tasarim_matrisi(satirlar, ilceler, istasyonlar):
+def tasarim_matrisi(satirlar, ilceler, istasyonlar, istasyon_egimi=False):
     """Lojistik modelin girdi matrisi (seyrek) ve sutun adlari. Istasyon sutunlari en sondadir.
+
+    istasyon_egimi: her istasyona kendi yagis etkisi (istasyon x yagis) ve 4-10. gunlerdeki farki
+    (istasyon x gec) da eklenir (Asama 4b).
 
     "yagis" ile baslayan sutunlar kuru satirlarda 0'dir; model kuru seviyeyi geri kalanlardan ogrenir."""
     yagis = satirlar["olay_sonrasi"].to_numpy(float)
@@ -688,13 +693,30 @@ def tasarim_matrisi(satirlar, ilceler, istasyonlar):
         raise ValueError("istasyon listesinde olmayan istasyon var")
     istasyon_matrisi = csr_matrix((np.ones(len(satirlar)), (np.arange(len(satirlar)), istasyon_sirasi)),
                                   shape=(len(satirlar), len(istasyonlar)))
-    matris = hstack([csr_matrix(np.column_stack(list(sutunlar.values()))), istasyon_matrisi], format="csr")
-    return matris, list(sutunlar) + [f"istasyon {istasyon}" for istasyon in istasyonlar]
+    bloklar = [csr_matrix(np.column_stack(list(sutunlar.values()))), istasyon_matrisi]
+    adlar = list(sutunlar) + [f"istasyon {istasyon}" for istasyon in istasyonlar]
+    if istasyon_egimi:
+        gec = yagis * (satirlar["gun"].fillna(0).to_numpy() > KURAL_GUN)
+        for ad, carpan in [("istasyon_yagis", yagis), ("istasyon_gec", gec)]:
+            # Istasyon matrisinin satirlari carpanla olceklenir; kuru satirlarda bu sutunlar 0 olur.
+            bloklar.append(istasyon_matrisi.multiply(carpan[:, None]).tocsr())
+            adlar += [f"{ad} {istasyon}" for istasyon in istasyonlar]
+    return hstack(bloklar, format="csr"), adlar
 
 
-def ceza_vektoru(adlar, istasyon_cezasi):
-    """Yalniz istasyon katsayilari cezalandirilir: az verili istasyon kendi tipinin ortalamasina cekilir."""
-    return np.array([istasyon_cezasi if ad.startswith("istasyon ") else SABIT_CEZA for ad in adlar])
+def ceza_vektoru(adlar, istasyon_cezasi, egim_cezasi=None):
+    """Yalniz istasyon katsayilari cezalandirilir: az verili istasyon kendi tipinin ortalamasina cekilir.
+
+    egim_cezasi: istasyona ozel yagis etkilerinin (istasyon_yagis, istasyon_gec) cezasi."""
+    ceza = []
+    for ad in adlar:
+        if ad.startswith("istasyon "):
+            ceza.append(istasyon_cezasi)
+        elif ad.startswith(("istasyon_yagis ", "istasyon_gec ")):
+            ceza.append(egim_cezasi)
+        else:
+            ceza.append(SABIT_CEZA)
+    return np.array(ceza, dtype=float)
 
 
 def lojistik_olasilik(matris, katsayi):
@@ -739,7 +761,53 @@ def istasyon_cezasi_sec(matris, satirlar, adlar):
     return CEZA_IZGARASI[int(np.argmin(kayiplar))], kayiplar / len(satirlar)
 
 
+def oran_toparlanma_gunu(olasilik, kuru, oran_esik):
+    """Gunluk olasiligin kuru olasiliga oraninin ilk kez oran_esik'e indigi gun; inmezse DONMEDI.
+
+    olasilik: (..., istasyon, gun), kuru: (istasyon,). Goreli olcu kirli istasyonu yalniz kuru seviyesi
+    yuksek oldugu icin cezalandirmaz."""
+    dustu = olasilik / kuru[:, None] <= oran_esik
+    return np.where(dustu.any(axis=-1), dustu.argmax(axis=-1), DONMEDI)
+
+
 def toparlanma_gunu(fazla_risk, delta):
     """Son eksendeki gunlerde fazla riskin delta'nin altina indigi ilk gun; hic inmezse DONMEDI."""
     dustu = fazla_risk < delta
     return np.where(dustu.any(axis=-1), dustu.argmax(axis=-1), DONMEDI)
+
+
+# ---------------------------------------------------------------- toparlanma senaryolari (25, 27, 28)
+def istasyon_bilgisi(model):
+    """Her istasyonun tipi, ilcesi, veri miktari ve koordinat isareti."""
+    bilgi = model.groupby("istasyon").agg(tip=("tip", "first"), ilce=("ilce", "first"), satir=("asim", "size"),
+                                          yagis_satiri=("olay_sonrasi", "sum")).reset_index()
+    liste = kontrol_listesi_oku().rename(columns={"istasyon_id": "istasyon"})
+    return bilgi.merge(liste[["istasyon", "ad", "koordinat_supheli"]], on="istasyon", how="left", validate="one_to_one")
+
+
+def kuru_gun_medyanlari(model):
+    """Kis olaylarinda, ilk yagis ve diger yagislar icin onceki kuru gun sayisinin medyani."""
+    olaylar = model[(model["olay_sonrasi"] == 1) & (model["mevsim"] == "kis")].drop_duplicates("olay_id")
+    return olaylar.groupby("ilk_yagis")["onceki_kuru_gun"].median().to_dict()
+
+
+def senaryo_satirlari(bilgi, kuru_medyanlari):
+    """Satir sirasi: once butun istasyonlarin kuru gunu, sonra senaryo x istasyon x gun."""
+    ortak_kosul = bilgi[["istasyon", "tip", "ilce"]].assign(mevsim="kis", onceki_asim=0, onceki_gun=REFERANS_OLCUM_GUN,
+                                                            takip_supheli=False, yil=TAHMIN_YILI)
+    parcalar = [ortak_kosul.assign(olay_sonrasi=0, gun=np.nan, log_yagis=np.nan, onceki_kuru_gun=np.nan,
+                                   ilk_yagis=np.nan)]
+    gunler = pd.DataFrame({"gun": range(GUN_SAYISI)})
+    for _, yagis_mm, ilk_yagis in SENARYOLAR:
+        parcalar.append(ortak_kosul.merge(gunler, how="cross").assign(
+            olay_sonrasi=1, log_yagis=np.log(yagis_mm), ilk_yagis=ilk_yagis,
+            onceki_kuru_gun=kuru_medyanlari[ilk_yagis]))
+    return pd.concat(parcalar, ignore_index=True)
+
+
+def fazla_riskler(matris, katsayi, istasyon_sayisi):
+    """Kuru olasilik (istasyon) ve fazla risk dizisi (senaryo x istasyon x gun)."""
+    olasilik = lojistik_olasilik(matris, katsayi)
+    kuru = olasilik[:istasyon_sayisi]
+    yagisli = olasilik[istasyon_sayisi:].reshape(len(SENARYOLAR), istasyon_sayisi, GUN_SAYISI)
+    return kuru, yagisli - kuru[None, :, None]

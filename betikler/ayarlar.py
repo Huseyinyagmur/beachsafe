@@ -154,3 +154,10 @@ TAHMIN_YILI = 2025            # senaryolarin yili: verideki son tam takvim yili 
 BOOT_TOPARLANMA = 200         # 25: kume bootstrap tekrari [kullanici karari]
 TOHUM_TOPARLANMA = 2026       # 25: rastgele sayi tohumu [proje]
 KESINLIK = 0.9                # tekrarlarin en az bu payi ayni sonucu verirse istasyon icin sonuc "guclu" [proje]
+
+# ------------------------------------------------------------ Istasyona ozel yagis etkisi (Asama 4b, 26-28)
+EGIM_CEZA_IZGARASI = [300, 100, 30, 10, 3, 1.5]  # istasyon x yagis etkilerinin L2 cezasi; hepsi istasyon sabit etkisinin
+                              # cezasindan (1) buyuk, az verili istasyon kendi tipinin egrisine cekilsin [kullanici karari]
+ORAN_ESIK = 1.25              # goreli olcu: P(gun k) / P(kuru) bunun altina inince toparlandi [kullanici karari]
+ORAN_ESIK_DUYARLILIK = [1.1, 1.5]
+KURU_GRUPLARI = 5  # kuru seviyeye gore esit buyuklukte istasyon gruplari (besli dilim)  # duyarlilik analizinde denenen oran esikleri [kullanici karari]

@@ -18,50 +18,13 @@ import pandas as pd
 from joblib import Parallel, delayed
 
 from ayarlar import (BOOT_TOPARLANMA, DELTA, DELTA_DUYARLILIK, ISLEM_SAYISI, KESINLIK, KURAL_GUN, MIKTAR_SINIRLARI,
-                     MIN_KURU, REFERANS_OLCUM_GUN, SENARYOLAR, TAHMIN_YILI, TOHUM_TOPARLANMA)
+                     MIN_KURU, SENARYOLAR, TOHUM_TOPARLANMA)
 from grafik import RENK, YAZI2, cizgi, plt
-from ortak import (DONMEDI, GUN_SAYISI, ceza_vektoru, kontrol_listesi_oku, lojistik_kur, lojistik_olasilik,
-                   metin_yaz, sorgu, tablo_md, tasarim_matrisi, toparlanma_gunu, yol)
+from ortak import (DONMEDI, GUN_SAYISI, ceza_vektoru, fazla_riskler, istasyon_bilgisi, kuru_gun_medyanlari,
+                   lojistik_kur, metin_yaz, senaryo_satirlari, sorgu, tablo_md, tasarim_matrisi, toparlanma_gunu, yol)
 
-SENARYO_ADLARI = [ad for ad, _, _ in SENARYOLAR]
+SENARYO_ADLARI = [ad for ad, _, _ in SENARYOLAR]  # senaryo satirlari ortak.senaryo_satirlari'nda
 SINIFLAR = ["72 saatten once", "72 saatte", "72 saatten sonra"]
-
-
-# ---------------------------------------------------------------- senaryo satirlari
-def istasyon_bilgisi(model):
-    """Her istasyonun tipi, ilcesi, veri miktari ve koordinat isareti."""
-    bilgi = model.groupby("istasyon").agg(tip=("tip", "first"), ilce=("ilce", "first"), satir=("asim", "size"),
-                                          yagis_satiri=("olay_sonrasi", "sum")).reset_index()
-    liste = kontrol_listesi_oku().rename(columns={"istasyon_id": "istasyon"})
-    return bilgi.merge(liste[["istasyon", "ad", "koordinat_supheli"]], on="istasyon", how="left", validate="one_to_one")
-
-
-def kuru_gun_medyanlari(model):
-    """Kis olaylarinda, ilk yagis ve diger yagislar icin onceki kuru gun sayisinin medyani."""
-    olaylar = model[(model["olay_sonrasi"] == 1) & (model["mevsim"] == "kis")].drop_duplicates("olay_id")
-    return olaylar.groupby("ilk_yagis")["onceki_kuru_gun"].median().to_dict()
-
-
-def senaryo_satirlari(bilgi, kuru_medyanlari):
-    """Satir sirasi: once butun istasyonlarin kuru gunu, sonra senaryo x istasyon x gun."""
-    ortak_kosul = bilgi[["istasyon", "tip", "ilce"]].assign(mevsim="kis", onceki_asim=0, onceki_gun=REFERANS_OLCUM_GUN,
-                                                            takip_supheli=False, yil=TAHMIN_YILI)
-    parcalar = [ortak_kosul.assign(olay_sonrasi=0, gun=np.nan, log_yagis=np.nan, onceki_kuru_gun=np.nan,
-                                   ilk_yagis=np.nan)]
-    gunler = pd.DataFrame({"gun": range(GUN_SAYISI)})
-    for _, yagis_mm, ilk_yagis in SENARYOLAR:
-        parcalar.append(ortak_kosul.merge(gunler, how="cross").assign(
-            olay_sonrasi=1, log_yagis=np.log(yagis_mm), ilk_yagis=ilk_yagis,
-            onceki_kuru_gun=kuru_medyanlari[ilk_yagis]))
-    return pd.concat(parcalar, ignore_index=True)
-
-
-def fazla_riskler(matris, katsayi, istasyon_sayisi):
-    """Kuru olasilik (istasyon) ve fazla risk dizisi (senaryo x istasyon x gun)."""
-    olasilik = lojistik_olasilik(matris, katsayi)
-    kuru = olasilik[:istasyon_sayisi]
-    yagisli = olasilik[istasyon_sayisi:].reshape(len(SENARYOLAR), istasyon_sayisi, GUN_SAYISI)
-    return kuru, yagisli - kuru[None, :, None]
 
 
 # ---------------------------------------------------------------- bootstrap
