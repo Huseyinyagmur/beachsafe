@@ -412,3 +412,140 @@ Bu kesinlik iki seçime bağlı. DELTA 0,02 yerine 0,05 alınırsa 30 mm'deki sa
 - Art arda yağışlı dönemler veri setinde yok; sonuçlar yalnızca bağımsız yağışlar için.
 - İstasyon tipleri yapay zekâ destekli belirlendi, bağımsız doğrulanmadı.
 - Sonuçlar aşım olasılığıdır; bir plaj için güvenli veya güvensiz kararı değildir ve resmî uyarıların yerine geçmez.
+
+## 4b. İstasyona özel toparlanma ve eşik duyarlılığı
+
+Betikler: `26_istasyon_egimi.py`, `27_toparlanma_olcusu.py`, `28_esik_duyarlilik.py`. Çıktılar: `cikti/asama4/g4b_egim.md`, `g4b_ceza.csv`, `g4b_olcu.md`, `g4b_esik.md`.
+
+### 1. İstasyona özel yağış etkisi
+
+**Model.** Aşama 4'teki lojistik modele her istasyon için iki etkileşim ekledim:
+- `istasyon_yagis`: istasyon × yağış sonrası.
+- `istasyon_gec`: istasyon × yağış sonrası × 4–10. gün.
+
+İkisine de istasyon sabit etkisinden (ceza 1) daha güçlü, ayrı bir L2 cezası verdim. Az verili istasyonların etkisi böylece sıfıra, yani tipinin ortalamasına çekiliyor. Cezayı her dış katta 4 katlı iç çapraz doğrulamayla 300, 100, 30, 10, 3 ve 1,5 arasından seçtim.
+
+**Ceza seçimi.** İç doğrulama 29 katın hepsinde 1,5'i seçti. Bu, ızgaranın alt sınırı; "istasyon cezasından güçlü" koşulu daha aşağı inmeye izin vermiyor. İç doğrulama log loss'u 300'de 0,203553, 3'te 0,201906, 1,5'te 0,201879. Eğri düzleşiyor, yani sınırın altında büyük bir kazanç beklemiyorum.
+
+**Başarı.** Sezon dışarıda doğrulama, Aşama 4 ile aynı 29 sezon:
+
+| Satırlar | Yöntem | Brier | Log loss | Kurala göre kazanç (Brier skill) |
+|---|---|---|---|---|
+| Bütün satırlar | Lojistik (Aşama 4) | 0,0561 | 0,2043 | 0,204 |
+| Bütün satırlar | Lojistik + istasyon × yağış | 0,0553 | 0,2022 | 0,214 |
+| Bütün satırlar | LightGBM (Aşama 4) | 0,0540 | 0,1970 | 0,233 |
+| Yağış sonrası 0–10. gün | Lojistik (Aşama 4) | 0,0931 | 0,3082 | 0,238 |
+| Yağış sonrası 0–10. gün | Lojistik + istasyon × yağış | 0,0899 | 0,3010 | 0,265 |
+| Yağış sonrası 4–10. gün | Lojistik (Aşama 4) | 0,0652 | 0,2341 | 0,195 |
+| Yağış sonrası 4–10. gün | Lojistik + istasyon × yağış | 0,0651 | 0,2349 | 0,196 |
+
+- Yeni model 29 sezonun 29'unda hem Brier hem log loss'ta eski modelden iyi.
+- Fark küçük: sezon başına Brier farkının medyanı −0,00065, aralığı −0,00169 ile −0,00015.
+- Kazanç yağış sonrasının ilk günlerinden geliyor. 4–10. günlerde Brier aynı kalıyor, log loss biraz kötüleşiyor.
+
+**Kalibrasyon** (yağış sonrası 0–10. gün):
+- En yüksek olasılık kutusunda (0,5–1,0) tahmin ile gerçekleşen arasındaki fark −0,054'ten −0,029'a iniyor.
+- En düşük iki kutuda yeni model riski biraz az tahmin ediyor: 0,011'e karşı 0,015, 0,033'e karşı 0,040.
+
+**İstasyona özel etkilerin dağılımı** (seçilen ceza 1,5, log-odds):
+
+| Etki | Std | %5 | Medyan | %95 | Odds'u 1,5 kattan fazla değişen istasyon |
+|---|---|---|---|---|---|
+| istasyon_yagis | 0,630 | −0,965 | −0,051 | 1,012 | 382 / 696 |
+| istasyon_gec | 0,497 | −0,775 | −0,033 | 0,919 | 273 / 696 |
+
+![İstasyona özel etkiler](../sekiller/g21_istasyon_egimi.png)
+
+Ceza etkileri sıfıra çekmiyor. Ceza 300 olsaydı iki etkinin standart sapması 0,029 ve 0,010 olurdu. Çekme amaçlandığı gibi çalışıyor: `istasyon_gec` etkisinin standart sapması az verili istasyonlarda 0,400, çok verili istasyonlarda 0,547.
+
+**Etkiler tekrarlanıyor mu?** Modeli tek ve çift sezonlarla ayrı ayrı kurdum, aynı istasyonun iki tahminini karşılaştırdım:
+
+| Etki | Spearman (iki yarı arası) |
+|---|---|
+| İstasyon sabit etkisi (kirlilik seviyesi) | 0,862 |
+| istasyon_yagis | 0,602 |
+| istasyon_gec | 0,300 |
+
+İstasyonun kirlilik seviyesi iki yarıda büyük ölçüde aynı çıkıyor. Yağmura tepkisi kısmen aynı çıkıyor. Toparlanmanın geç kısmı (4–10. gün) ise zayıf tekrarlanıyor. Etkiler sıfıra çekilmediği için "veri istasyon düzeyinde ayrım için yeterli değil" demiyorum. Ama istasyon düzeyinde **geç toparlanma** için veri zayıf.
+
+### 2. Toparlanma ölçüsü kirlilik seviyesinden bağımsız mı?
+
+**Aşama 4'teki sınıflar kirlilik seviyesini izliyor.** 30 mm senaryosunda istasyonları kış kuru hava aşım oranına göre beş eşit gruba ayırdım. Bu oran yalnızca betimsel amaçla kullanıldı:
+
+| Kuru seviye dilimi | Kuru oran aralığı | Güçlü: 72 saat yeterli | Kararsız | Güçlü: 72 saat yetersiz |
+|---|---|---|---|---|
+| 1. (en temiz) | 0,000–0,012 | 94 | 19 | 4 |
+| 2. | 0,012–0,033 | 68 | 35 | 13 |
+| 3. | 0,033–0,065 | 25 | 35 | 56 |
+| 4. | 0,065–0,128 | 4 | 14 | 98 |
+| 5. (en kirli) | 0,128–0,993 | 0 | 0 | 117 |
+
+Toparlanma günü ile kuru seviye arasındaki Spearman korelasyonu 0,802 (582 istasyon). Mutlak fark ölçüsü, kirli istasyonlarda aynı odds artışını daha büyük bir olasılık farkına çeviriyor. Aşama 4'te istasyona özel yağış etkisi de olmadığı için "yetersiz" sınıfı neredeyse kirlilik sıralamasının kendisi.
+
+**İki ölçü**, 30 mm senaryosu (696 istasyon):
+- (a) Mutlak: P(k) − P(kuru) < 0,02.
+- (b) Göreli: P(k) / P(kuru) ≤ 1,25.
+
+| Model | Ölçü | 72 saatten önce | 72 saatte | 72 saatten sonra | Medyan gün | Kuru seviyeyle Spearman |
+|---|---|---|---|---|---|---|
+| Aşama 4 | Mutlak | 110 | 191 | 395 | 4 | 0,802 |
+| Aşama 4 | Göreli | 4 | 3 | 689 | 7 | −0,498 |
+| İstasyon × yağış | Mutlak | 188 | 197 | 311 | 3 | 0,491 |
+| İstasyon × yağış | Göreli | 51 | 162 | 483 | 4,5 | −0,079 |
+
+![Ölçü ve kuru seviye](../sekiller/g22_olcu_kuru_seviye.png)
+
+**Okuma.**
+- Aşama 4 modelinde iki ölçünün de kirlilik seviyesine bağlı olduğu görülüyor, ama ters yönde. Bu model yağmurun etkisini aynı tipteki istasyonlarda ortak sayıyor. Göreli ölçü bu yüzden tipe göre neredeyse sabit kalıyor; kalan farkı yüksek olasılıkta oranın sıkışması yaratıyor. O modelle göreli ölçünün istasyon hakkında söylediği bir şey yok.
+- Yeni modelde göreli ölçü kirlilik seviyesinden bağımsız (Spearman −0,079). Mutlak ölçü hâlâ kirlilikle ilişkili (0,491).
+- İki ölçü aynı istasyonları seçmiyor. Yeni modelde mutlak ölçüyle "72 saatten önce" çıkan 188 istasyonun 74'ü göreli ölçüyle "72 saatten sonra" çıkıyor.
+- Yeni modelde bootstrap çalıştırmadım. Bu yüzden bu sınıflar için "güçlü/kararsız" ayrımı yok.
+
+### 3. Eşik duyarlılığı
+
+Yeni modelle, tip ve yağış senaryosuna göre medyan toparlanma günü. 11, "10 günde dönmedi" demek.
+
+| Tip | Senaryo | Fark < 0,01 | Fark < 0,02 | Fark < 0,05 | Oran ≤ 1,1 | Oran ≤ 1,25 | Oran ≤ 1,5 | 6 eşikten kaçında 72 saatten sonra |
+|---|---|---|---|---|---|---|---|---|
+| acik_plaj (282) | 5 mm | 2 | 2 | 0 | 3 | 2 | 2 | 0 |
+| acik_plaj | 15 mm | 3 | 2 | 2 | 4 | 4 | 3 | 2 |
+| acik_plaj | 30 mm | 3 | 3 | 2 | 11 | 5 | 4 | 3 |
+| acik_plaj | 30 mm, ilk yağış | 4,5 | 3 | 2 | 11 | 9 | 7 | 4 |
+| dere_drenaj (238) | 5 mm | 2 | 2 | 2 | 3 | 2 | 2 | 0 |
+| dere_drenaj | 15 mm | 3 | 3 | 2 | 5 | 4 | 3 | 2 |
+| dere_drenaj | 30 mm | 4 | 3 | 3 | 7 | 5 | 4 | 4 |
+| dere_drenaj | 30 mm, ilk yağış | 7,5 | 6 | 3 | 11 | 8 | 6,5 | 5 |
+| kapali_koy (172) | 5 mm | 3 | 3 | 2 | 3 | 3 | 3 | 0 |
+| kapali_koy | 15 mm | 4 | 4 | 3 | 4 | 4 | 3,5 | 5 |
+| kapali_koy | 30 mm | 4 | 4 | 3 | 5 | 4 | 4 | 5 |
+| kapali_koy | 30 mm, ilk yağış | 6 | 5 | 4 | 11 | 6 | 5 | 6 |
+
+![Eşik duyarlılığı](../sekiller/g23_esik_duyarlilik.png)
+
+**Grup sonuçları eşiğe ne kadar dayanıklı?**
+- **Dayanıklı:**
+  - 5 mm'de üç tipte de medyan altı eşiğin hiçbirinde 3. günü geçmiyor; 72 saat bu grupta her ölçüye göre yetiyor.
+  - Kapalı koylarda 15 ve 30 mm'de altı eşiğin beşi, sezonun ilk 30 mm yağışında altısı da 72 saati aşıyor.
+  - Bütün eşiklerde senaryo sırası aynı yönde: daha çok yağış ve sezonun ilk yağışı süreyi uzatıyor.
+- **Eşiğe bağlı:**
+  - Açık plaj ve dere/drenaj için 15 ve 30 mm. Mutlak ölçüde medyan 2–4 gün, göreli ölçüde 3–11 gün.
+  - Oran ≤ 1,1 çok katı: birçok grup 10 günde bu düzeye inmiyor.
+- **Sıralamalar:**
+  - Mutlak eşikler arasında grup sıralaması büyük ölçüde korunuyor: ana eşikle Spearman 0,833–0,857.
+  - Göreli eşiklerle ana eşik arasında 0,610–0,729.
+- **Model seçimi grup sonucunu da etkiliyor.** 30 mm'de dere/drenaj medyanı Aşama 4 modelinde 6 gün, yeni modelde 3 gün. Aynı eşikte (fark < 0,02) yalnızca istasyona özel yağış etkisi eklendi.
+
+### 4b sonucu
+
+**İstasyona özel etki modeli iyileştiriyor mu?**
+Biraz. Yağış sonrası Brier 0,0931'den 0,0899'a iniyor ve yeni model 29 sezonun hepsinde eski modelden iyi. LightGBM'e (0,0881) yetişmiyor. İyileşme yağmurdan hemen sonraki günlerde; 4–10. günlerde, yani 72 saat kuralının tartışıldığı dönemde, iyileşme yok. Etkiler sıfıra çekilmedi. Ama geç toparlanma etkisi farklı sezon yarılarında zayıf tekrarlanıyor (Spearman 0,30).
+
+**Rapor ana sonucu grup düzeyinde mi, istasyon düzeyinde mi vermeli?**
+Önerim: **ana sonuç grup düzeyinde (tip × yağış) verilsin.** Gerekçeler:
+1. İstasyon düzeyinde "72 saat yetersiz" listesi seçilen ölçüye çok bağlı. Mutlak ölçü kirli istasyonları, göreli ölçü başka istasyonları seçiyor. Aynı ölçüde bile model değişince sayı 395'ten 311'e iniyor.
+2. Tek bir istasyonun 4. günden sonraki toparlanması, verinin bir yarısından öbür yarısına zayıf tekrarlanıyor.
+3. Grup düzeyinde net sonuçlar var: 5 mm'de 72 saat her ölçüye göre yetiyor, kapalı koylarda 15 mm ve üstünde neredeyse her ölçüye göre yetmiyor. Yağış ve sezonun ilk yağışı her eşikte süreyi uzatıyor.
+
+İstasyon düzeyindeki sonuç ek tablo olarak kalabilir. Bu tablo istasyonun kirlilik seviyesini (kuru aşım olasılığı) ve yağıştan sonraki ilk günlerdeki fazla riski verir. "Bu istasyon X günde toparlanır" diye okunmamalı.
+
+Açık ve kararsız kalan grupların (açık plaj ve dere/drenaj, 15–30 mm) sonucu, hangi toparlanma ölçüsünün seçildiğine bağlı. Bu, istatistiksel değil yorumsal bir seçim: mutlak ölçü "fazladan kaç aşım", göreli ölçü "kuru günlere göre kaç kat" sorusunu yanıtlıyor. Raporda ikisi birlikte verilmeli.

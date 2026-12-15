@@ -16,11 +16,11 @@ Veri Madenciliği dönem projesi.
 | Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
 | Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
 | İstasyon tipleri: OpenStreetMap önerisi, yapay zekâ destekli uydu kontrolü (bağımsız elle doğrulama yok) | ✓ | [cikti/asama3/g3_son_tip.md](cikti/asama3/g3_son_tip.md) |
-| Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
+| Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi, istasyona özel yağış etkisi ve eşik duyarlılığı | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
 | Harita ve kümeleme | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
-Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. Aşama 4'teki modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük. İstasyon bazındaki toparlanma süreleri yağış miktarına ve seçilen eşiğe bağlı; sınırları raporda.
+Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. Aşama 4'teki modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük. İstasyon bazındaki toparlanma süreleri yağış miktarına, seçilen eşiğe ve ölçüye bağlı. Bu yüzden ana sonuç tip × yağış düzeyinde veriliyor; gerekçesi raporun 4b bölümünde.
 
 ## Veri
 
@@ -91,6 +91,9 @@ python betikler/22_kiyas_yontemleri.py
 python betikler/23_lojistik.py
 python betikler/24_lightgbm.py
 python betikler/25_toparlanma.py
+python betikler/26_istasyon_egimi.py
+python betikler/27_toparlanma_olcusu.py
+python betikler/28_esik_duyarlilik.py
 ```
 
 Sızıntı kurallarının ve metriklerin testleri: `python -m pytest testler`
@@ -130,6 +133,9 @@ python betikler/16_oneri_dogrulugu.py
 | `23_lojistik.py` | Lojistik regresyon: sezon dışarıda başarı, odds oranları (yaklaşık 15 dakika) |
 | `24_lightgbm.py` | LightGBM karşılaştırması ve SHAP (yaklaşık 6 dakika) |
 | `25_toparlanma.py` | İstasyon bazında toparlanma günü ve 72 saatin yeterli olma olasılığı |
+| `26_istasyon_egimi.py` | Lojistik modele istasyon × yağış etkileri, ayrı L2 cezası ve sezon dışarıda karşılaştırma (yaklaşık 13 dakika) |
+| `27_toparlanma_olcusu.py` | Toparlanma gününün mutlak ve göreli ölçüsü, kirlilik seviyesiyle ilişkisi |
+| `28_esik_duyarlilik.py` | Tip × yağış senaryosu medyan toparlanma gününün eşiğe duyarlılığı |
 | `ortak.py` | 04–25'in paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
