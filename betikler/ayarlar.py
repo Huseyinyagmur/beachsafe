@@ -175,3 +175,18 @@ TOHUM_GRUP = 2026             # 29: rastgele sayi tohumu [proje]
 KURU_YONTEMI = "istasyon"
 KURU_YONTEMI_DUYARLILIK = "tip"
 KIRLILIK_SINIRLARI = [0.02, 0.07]  # kis kuru referansi: < 0,02 dusuk, 0,02-0,07 orta, > 0,07 yuksek [kullanici karari]
+
+# ------------------------------------------------------------ Kumeleme (Asama 5, 32)
+TEKRAR_ESIGI = 0.5            # tek/cift sezon yarilari arasinda Spearman bundan kucukse ozellik kumelemeye girmez
+                              # [kullanici karari]
+MIN_OZELLIK_OLCUM = 20        # yagis sonrasi ozelligi icin istasyonun bir yarida en az bu kadar olcumu olmali [proje]
+ERKEN_GUNLER = (0, 2)         # erken fazla risk: yagistan sonraki 0-2. gunler (uclar dahil) [kullanici karari]
+GEC_GUNLER = (3, 6)           # gec fazla risk: 3-6. gunler [kullanici karari]
+BUYUK_YAGIS_GUNLER = (0, 2)   # buyuk yagisa tepki: >= MIKTAR_SINIRLARI[-1] mm olaydan sonraki 0-2. gunler [proje]
+KUME_SAYILARI = [2, 3, 4, 5, 6]  # denenen kume sayilari [kullanici karari]
+KMEANS_BASLANGIC = 20         # K-means farkli baslangiclarla kurulur, en iyisi alinir [proje]
+TOHUM_KUME = 2026             # 32: rastgele sayi tohumu [proje]
+KUME_SAYISI = 3               # secilen kume sayisi: siluet k=2'ye yakin, iki yari uyumu orta, uc kume yorumlanabilir;
+                              # k=2 surekli kirli istasyonlari yagmurla kirlenenlerle birlestiriyor [proje, 32 ciktisi]
+KUME_ADLARI = ["temiz, yagmura az tepki veren", "yagmurla kirlenen", "surekli kirli"]
+                              # kumeler kis kuru oraninin medyanina gore temizden kirliye siralanip adlandirilir [proje]

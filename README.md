@@ -17,7 +17,8 @@ Veri Madenciliği dönem projesi.
 | Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
 | İstasyon tipleri: OpenStreetMap önerisi, yapay zekâ destekli uydu kontrolü (bağımsız elle doğrulama yok) | ✓ | [cikti/asama3/g3_son_tip.md](cikti/asama3/g3_son_tip.md) |
 | Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi, istasyona özel yağış etkisi, eşik duyarlılığı, ham veriyle grup doğrulaması ve ana sonuç tablosu | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
-| Harita ve kümeleme | planlandı | |
+| Aşama 5: kümeleme (tekrarlanabilir özelliklerle, K-means) | ✓ | [raporlar/rapor_asama5.md](raporlar/rapor_asama5.md) |
+| Aşama 5: harita uygulaması | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
 Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. Aşama 4'teki modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük. Ana sonuç tip × yağış düzeyinde ve ham ölçümlerle doğrulanmış olarak veriliyor (raporun 4c bölümü). Kuru seviye olarak her istasyonun kendi kış kuru oranı kullanılıyor. 2,5–25 mm yağıştan sonra açık plajlarda 72 saat yetiyor. ≥25 mm yağıştan sonra (medyan olay ~47 mm) üç tipte de yetmiyor. Dere ve drenaj ağızlarında küçük yağıştan sonra fazla risk ana eşikte ancak 7. günde kuru düzeye iniyor, ama sonuç eşiğe bağlı (belirsiz). Sonuçlar yalnızca kış yağışları için. İstasyon için yalnızca tip ve kirlilik seviyesi veriliyor, çünkü istasyona özel toparlanma süresi veride zayıf tekrarlanıyor.
@@ -97,6 +98,7 @@ python betikler/28_esik_duyarlilik.py
 python betikler/29_ham_grup_dogrulama.py
 python betikler/30_ana_sonuc.py
 python betikler/31_istasyon_kirlilik.py
+python betikler/32_kumeleme.py
 ```
 
 Sızıntı kurallarının ve metriklerin testleri: `python -m pytest testler`
@@ -142,6 +144,7 @@ python betikler/16_oneri_dogrulugu.py
 | `29_ham_grup_dogrulama.py` | Tip × yağış grubunda ham fazla risk, istasyon kümeli bootstrap ve iki modelle karşılaştırma |
 | `30_ana_sonuc.py` | Ana sonuç tablosu: tip × senaryo toparlanma günü, aralığı ve 72 saat sınıfı |
 | `31_istasyon_kirlilik.py` | İstasyon tablosu: tip ve kış kuru referansına göre kirlilik seviyesi |
+| `32_kumeleme.py` | İstasyon özelliklerinin tekrarlanabilirliği, K-means / Ward kümeleme, kararlılık, tiplerle karşılaştırma, harita |
 | `ortak.py` | 04–25'in paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.
