@@ -148,6 +148,9 @@ TOHUM_LGBM = 2026             # 24: rastgele sayi tohumu [proje]
 # ------------------------------------------------------------ Istasyon bazinda toparlanma (Asama 4, 25)
 SENARYOLAR = [("5 mm", 5, 0), ("15 mm", 15, 0), ("30 mm", 30, 0), ("30 mm, ilk yagis", 30, 1)]
                               # (ad, yagis mm, sezonun ilk yagisi mi) [kullanici karari]
+# Ana toparlanma olcusu MUTLAK fark: P(gun k) - P(kuru) < DELTA. Halk sagligi karari mutlak riske dayanir
+# (EPA 2012 olcutleri, 1000 yuzucu basina hastalik sayisiyla tanimlanir); goreli olcu temiz plajda pratikte
+# onemsiz farklari "toparlanmamis" sayar. Goreli olcu (ORAN_ESIK) yalniz duyarlilik analizidir [kullanici karari]
 DELTA = 0.02                  # fazla risk bunun altina inince istasyon toparlandi sayilir [kullanici karari]
 DELTA_DUYARLILIK = [0.01, 0.05]  # duyarlilik analizinde denenen DELTA degerleri [proje]
 TAHMIN_YILI = 2025            # senaryolarin yili: verideki son tam takvim yili [proje]
@@ -158,6 +161,12 @@ KESINLIK = 0.9                # tekrarlarin en az bu payi ayni sonucu verirse is
 # ------------------------------------------------------------ Istasyona ozel yagis etkisi (Asama 4b, 26-28)
 EGIM_CEZA_IZGARASI = [300, 100, 30, 10, 3, 1.5]  # istasyon x yagis etkilerinin L2 cezasi; hepsi istasyon sabit etkisinin
                               # cezasindan (1) buyuk, az verili istasyon kendi tipinin egrisine cekilsin [kullanici karari]
-ORAN_ESIK = 1.25              # goreli olcu: P(gun k) / P(kuru) bunun altina inince toparlandi [kullanici karari]
-ORAN_ESIK_DUYARLILIK = [1.1, 1.5]
-KURU_GRUPLARI = 5  # kuru seviyeye gore esit buyuklukte istasyon gruplari (besli dilim)  # duyarlilik analizinde denenen oran esikleri [kullanici karari]
+ORAN_ESIK = 1.25              # goreli olcu (yalniz duyarlilik): P(gun k) / P(kuru) bunun altina inince toparlandi
+                              # [kullanici karari]
+ORAN_ESIK_DUYARLILIK = [1.1, 1.5]  # duyarlilik analizinde denenen oran esikleri [kullanici karari]
+KURU_GRUPLARI = 5             # kuru seviyeye gore esit buyuklukte istasyon gruplari (besli dilim) [proje]
+
+# ------------------------------------------------------------ Ham veriyle grup dogrulamasi (Asama 4c, 29-31)
+BOOT_GRUP = 1000              # 29: istasyon kumeli bootstrap tekrari [proje]
+TOHUM_GRUP = 2026             # 29: rastgele sayi tohumu [proje]
+KIRLILIK_SINIRLARI = [0.02, 0.07]  # kis kuru referansi: < 0,02 dusuk, 0,02-0,07 orta, > 0,07 yuksek [kullanici karari]
