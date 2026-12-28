@@ -1,0 +1,697 @@
+istasyon,kod,aciklama,ilce,tip,koordinat_supheli,kuru_oran,kuru_gun,kirlilik
+1,0,50\' N of Santa Ana River,Orange,dere_drenaj,0,0.04589114194236926,937,orta
+2,1000,Rincon Beach,Ventura,dere_drenaj,0,0.07234042553191489,235,yuksek
+3,10000,Solimar Beach,Ventura,dere_drenaj,0,0.036036036036036036,222,orta
+4,1001,Rincon Creek (mouth),Ventura,dere_drenaj,0,0.5813953488372093,43,yuksek
+5,1050,Rincon Beach,Ventura,acik_plaj,0,0.056179775280898875,89,orta
+6,1100,Rincon Beach,Ventura,acik_plaj,0,0.0847457627118644,59,yuksek
+7,11000,Emma Wood State Beach,Ventura,acik_plaj,0,0.029411764705882353,272,orta
+8,12000,Seaside Wilderness Park,Ventura,acik_plaj,0,0.0,60,dusuk
+9,12N,Beach Blvd,Orange,acik_plaj,0,0.02242152466367713,669,orta
+10,12S,Newport Pier,Orange,acik_plaj,0,0.047337278106508875,169,orta
+11,13000,Surfer's Point at Seaside,Ventura,acik_plaj,0,0.027303754266211604,293,orta
+12,13001,Ventura River (mouth),Ventura,dere_drenaj,0,0.32142857142857145,28,veri yetersiz
+13,14000,Promenade Pk-Figueroa St.,Ventura,acik_plaj,0,0.02413793103448276,290,orta
+14,15000,Promenade Pk-Redwood Apts,Ventura,acik_plaj,0,0.029411764705882353,68,orta
+15,15N,Jack\'s Snack Bar,Orange,acik_plaj,0,0.017994858611825194,778,dusuk
+16,15S,15th/16th St.,Orange,acik_plaj,0,0.035668789808917196,785,orta
+17,16000,Promenade Pk-Oak St.,Ventura,acik_plaj,0,0.016666666666666666,60,dusuk
+18,17000,Promenade Pk-Calif. St.,Ventura,acik_plaj,0,0.10112359550561797,89,yuksek
+19,18000,S.B. St. Bch-Kalorama St.,Ventura,dere_drenaj,0,0.06493506493506493,77,orta
+20,19000,S.B. St. Bch-San Jon Rd.,Ventura,dere_drenaj,0,0.045627376425855515,263,orta
+21,2000,La Conchita Beach,Ventura,acik_plaj,0,0.0,55,dusuk
+22,20000,S.B. St. Bch-Dover Lane,Ventura,acik_plaj,0,0.05128205128205128,78,orta
+23,Crown 2001 Shoreline Dr.,2001 Shoreline Dr.,East Bay Parks District,kapali_koy,0,0.1,70,yuksek
+24,21000,S.B. St. Bch-Weymouth Ln.,Ventura,acik_plaj,0,0.05194805194805195,77,orta
+25,21N,17th Street,Orange,acik_plaj,0,0.04619565217391304,736,orta
+26,21S,Balboa Pier,Orange,acik_plaj,0,0.014084507042253521,781,dusuk
+27,22000,Marina Park Beach,Ventura,acik_plaj,0,0.08108108108108109,74,yuksek
+28,23000,Peninsula Bch/Harbor Cove,Ventura,kapali_koy,0,0.06880733944954129,109,orta
+29,24000,South Jetty Beach,Ventura,acik_plaj,0,0.01694915254237288,59,dusuk
+30,25000,Surfer's Knoll Beach,Ventura,acik_plaj,0,0.024734982332155476,283,orta
+31,26000,McGrath State Beach,Ventura,acik_plaj,0,0.0,57,dusuk
+32,27000,McGrath State Beach,Ventura,acik_plaj,0,0.0,57,dusuk
+33,27N,Bluffs,Orange,acik_plaj,0,0.07466666666666667,750,yuksek
+34,27S,The Wedge,Orange,acik_plaj,0,0.008985879332477536,779,dusuk
+35,28000,McGrath State Beach,Ventura,acik_plaj,0,0.0,58,dusuk
+36,29000,Oxnard Bch-5th St.,Ventura,acik_plaj,0,0.0,70,dusuk
+37,29500,Oxnard Bch-Channel Way,Ventura,dere_drenaj,0,0.0,53,dusuk
+38,29S,Corona Del Mar,Orange,acik_plaj,0,0.031755915317559155,803,orta
+39,3000,Mussel Shoals Beach,Ventura,acik_plaj,0,0.034482758620689655,58,orta
+40,30000,Oxnard Bch-Outrigger Way,Ventura,acik_plaj,0,0.0,60,dusuk
+41,31000,Oxnard Bch-Amalfi Way,Ventura,acik_plaj,0,0.0,60,dusuk
+42,32000,Oxnard Bch Pk-Falkirk Ave,Ventura,acik_plaj,0,0.010752688172043012,93,dusuk
+43,33000,Oxnard Bch Pk-Starfish Dr,Ventura,acik_plaj,0,0.0,86,dusuk
+44,33N,Bolsa Chica Reserve,Orange,acik_plaj,0,0.01756756756756757,740,dusuk
+45,34000,Hollywood Bch-La Crescen.,Ventura,acik_plaj,0,0.0,94,dusuk
+46,35000,Hollywood Bch-Los Robles,Ventura,acik_plaj,0,0.004830917874396135,207,dusuk
+47,36000,Hobie Beach,Ventura,kapali_koy,0,0.09895833333333333,192,yuksek
+48,37000,Kiddie Beach,Ventura,kapali_koy,0,0.13425925925925927,324,yuksek
+49,37500,Cat Rocks,Ventura,kapali_koy,0,0.15384615384615385,26,veri yetersiz
+50,38000,Silverstrand Bch-San Nic.,Ventura,kapali_koy,0,0.012345679012345678,243,dusuk
+51,39000,Silverstrand Bch-S. Paula,Ventura,acik_plaj,0,0.004739336492890996,211,dusuk
+52,39N,Bolsa Chica Beach,Orange,acik_plaj,0,0.01310615989515072,763,dusuk
+53,39S,Crystal Cove State Park - Pelican Point Beach,Orange,acik_plaj,0,0.0013175230566534915,759,dusuk
+54,3N,Brookhurst Street,Orange,acik_plaj,0,0.07529162248144221,943,yuksek
+55,3S,Orange Street,Orange,acik_plaj,0,0.035623409669211195,786,orta
+56,4000,Oil Piers Beach,Ventura,acik_plaj,0,0.01694915254237288,177,dusuk
+57,40000,Silverstrand Bch-Sawtelle,Ventura,acik_plaj,0,0.018018018018018018,222,dusuk
+58,41000,Port Hueneme Beach Pk.,Ventura,acik_plaj,0,0.035398230088495575,226,orta
+59,42000,Ormond Beach- J St.,Ventura,dere_drenaj,0,0.04924242424242424,264,orta
+60,43000,Ormond Bch-Indust. Drain,Ventura,dere_drenaj,0,0.01675041876046901,199,dusuk
+61,44000,Ormond Beach-Arnold Rd.,Ventura,acik_plaj,0,0.0,157,dusuk
+62,45000,Point Mugu Beach,Ventura,acik_plaj,0,0.0,67,dusuk
+63,46000,Thornhill Broome Beach,Ventura,acik_plaj,0,0.017241379310344827,58,dusuk
+64,47000,Sycamore Cove Beach,Ventura,dere_drenaj,0,0.04477611940298507,67,orta
+65,48000,Deer Creek Beach,Ventura,dere_drenaj,0,0.03773584905660377,53,orta
+66,49000,County Line Beach,Ventura,acik_plaj,0,0.022727272727272728,88,orta
+67,5000,Hobson County Park,Ventura,acik_plaj,0,0.016129032258064516,62,dusuk
+68,50000,Staircase Beach,Ventura,acik_plaj,0,0.044444444444444446,45,orta
+69,6000,Rincon Parkway North,Ventura,dere_drenaj,0,0.0,56,dusuk
+70,6N,Magnolia Street,Orange,acik_plaj,0,0.08983957219251337,935,yuksek
+71,6S,52nd/53rd Street,Orange,acik_plaj,0,0.016581632653061226,784,dusuk
+73,8000,Mandos Cove Beach,Ventura,acik_plaj,0,0.021052631578947368,95,orta
+74,9000,Solimar Beach,Ventura,acik_plaj,0,0.05555555555555555,54,orta
+75,9N,Newland Street,Orange,acik_plaj,0,0.028017241379310345,928,orta
+76,9S,38th Street,Orange,acik_plaj,0,0.015151515151515152,792,dusuk
+77,AB8,249 yds east of pier by last steps on rock wall-Sa,San Luis Obispo,acik_plaj,0,0.06422018348623854,218,orta
+78,AB9,Halfway between San Luis Creek and pier - 176 yds,San Luis Obispo,acik_plaj,0,0.015503875968992248,129,dusuk
+94,Aquatic Park,Aquatic Park,San Mateo,kapali_koy,0,0.24107142857142858,112,yuksek
+96,B-10,55th Place-Beach,Long Beach City,kapali_koy,0,0.044444444444444446,315,orta
+97,B-11,72nd Place-Beach,Long Beach City,kapali_koy,0,0.14689265536723164,354,yuksek
+100,B-14,Alamitos-Bay shore Float,Long Beach City,kapali_koy,0,0.08843537414965986,294,yuksek
+108,B-22,Mothers' Beach,Long Beach City,kapali_koy,0,0.07341269841269842,252,yuksek
+110,B-24,Colorado Lagoon-South,Long Beach City,kapali_koy,0,0.13565891472868216,258,yuksek
+111,B-25,Colorado Lagoon-North,Long Beach City,kapali_koy,0,0.11764705882352941,255,yuksek
+112,B-26,Colorado Lagoon-Center,Long Beach City,kapali_koy,0,0.06766917293233082,133,orta
+115,B-29,1st & Bayshore,Long Beach City,kapali_koy,0,0.08,125,yuksek
+116,B-3,E/side of Belmont Pier,Long Beach City,dere_drenaj,0,0.1640625,128,yuksek
+118,B-31,56th Place-On Bayside,Long Beach City,kapali_koy,0,0.08097165991902834,247,yuksek
+125,B-5,5th Place-Beach,Long Beach City,kapali_koy,0,0.12526997840172785,463,yuksek
+132,B-56,10th Place-Beach,Long Beach City,dere_drenaj,0,0.08536585365853659,410,yuksek
+136,B-6,16th Place-Beach,Long Beach City,kapali_koy,0,0.13970588235294118,136,yuksek
+137,B-60,Molino Ave-Beach,Long Beach City,dere_drenaj,0,0.14617169373549885,431,yuksek
+139,B-62,36th Place-Beach,Long Beach City,kapali_koy,0,0.08870967741935484,124,yuksek
+140,B-63,3rd Place-Beach,Long Beach City,kapali_koy,0,0.17391304347826086,138,yuksek
+141,B-64,Granada Ave-Beach,Long Beach City,kapali_koy,0,0.09895833333333333,288,yuksek
+142,B-65,54th Place-Beach,Long Beach City,kapali_koy,0,0.05785123966942149,121,orta
+143,B-66,62nd Place-Beach,Long Beach City,kapali_koy,0,0.07627118644067797,118,yuksek
+144,B-67,2nd St Bridge & Bayshore,Long Beach City,kapali_koy,0,0.12547528517110265,263,yuksek
+146,B-69,Bayshore at Division st,Long Beach City,kapali_koy,0,0.3269230769230769,52,yuksek
+147,B-7,Coronado Ave-Beach,Long Beach City,kapali_koy,0,0.08700440528634361,454,yuksek
+148,B-70,Mother's Beach South,Long Beach City,kapali_koy,0,0.09523809523809523,42,yuksek
+149,B-8,W/side of Belmont Pier,Long Beach City,dere_drenaj,0,0.08797327394209355,449,yuksek
+150,B-9,Prospect Ave-Beach,Long Beach City,kapali_koy,0,0.12209302325581395,344,yuksek
+151,BAKER NE,"Fort Baker, Horseshoe Cove - Northeast",Marin,kapali_koy,0,0.0,4,veri yetersiz
+152,BAKER NW,"Fort Baker, Horseshoe Cove - Northwest",Marin,kapali_koy,0,0.0,4,veri yetersiz
+153,BAKER SW,"Fort Baker, Horseshoe Cove - Southwest",Marin,kapali_koy,0,0.0,5,veri yetersiz
+155,Crown Bath House,Bath House,East Bay Parks District,kapali_koy,0,0.13432835820895522,67,yuksek
+172,BAY#202.2_SL,"Crissy Field, Trees",San Francisco,kapali_koy,0,0.07692307692307693,26,veri yetersiz
+173,BAY#202.4_SL,"Crissy Field, East",San Francisco,kapali_koy,0,0.2023121387283237,173,yuksek
+174,BAY#210.1_SL,Hyde Street Pier,San Francisco,kapali_koy,0,0.022727272727272728,132,orta
+175,BAY#211_SL,Aquatic Park Beach,San Francisco,kapali_koy,0,0.1032258064516129,155,yuksek
+176,BAY#300.1_SL,Sunnydale Cove,San Francisco,kapali_koy,0,0.12738853503184713,157,yuksek
+177,BAY#301.1_SL,Windsurfer Circle,San Francisco,kapali_koy,0,0.22093023255813954,172,yuksek
+178,BAY#301.2_SL,Jack Rabbit Beach,San Francisco,kapali_koy,0,0.07792207792207792,154,yuksek
+182,BDP07,Fuel Dock,Orange,kapali_koy,0,0.004651162790697674,215,dusuk
+183,BDP08,Pier,Orange,kapali_koy,0,0.013953488372093023,215,dusuk
+184,BDP12,Baby Beach - West End,Orange,kapali_koy,0,0.13215859030837004,227,yuksek
+185,BDP13,Baby Beach - Buoy Line,Orange,kapali_koy,0,0.1875,224,yuksek
+186,BDP14,Baby Beach - Swim Area,Orange,kapali_koy,0,0.20689655172413793,232,yuksek
+187,BDP15,Baby Beach - East End,Orange,kapali_koy,0,0.136986301369863,219,yuksek
+188,BDP16,Pilgrim Dock,Orange,kapali_koy,0,0.013574660633484163,221,dusuk
+189,BDP17,Youth Dock,Orange,kapali_koy,0,0.02262443438914027,221,orta
+192,BHH04,11th Street,Orange,kapali_koy,0,0.11068702290076336,262,yuksek
+193,BHH05,Anaheim Bay - Gas Dock,Orange,kapali_koy,0,0.0043859649122807015,228,dusuk
+194,BHH06,Humboldt Beach,Orange,kapali_koy,0,0.01276595744680851,235,dusuk
+195,BHH08,Bolsa Bay,Orange,kapali_koy,0,0.017857142857142856,112,dusuk
+196,BHH09,Sea Gate,Orange,kapali_koy,0,0.028688524590163935,244,orta
+197,BHH11,Admiralty Drive Channel,Orange,kapali_koy,0,0.053497942386831275,243,orta
+198,BHH12,Trinidad Lane Beach,Orange,kapali_koy,0,0.021367521367521368,234,orta
+199,BHH13,Harbour Channel,Orange,kapali_koy,0,0.03305785123966942,242,orta
+200,BHH15,Mothers Beach,Orange,kapali_koy,0,0.12547528517110265,263,yuksek
+201,BHH16,Coral Cay Beach,Orange,kapali_koy,0,0.05194805194805195,231,orta
+203,Crown Bird Sanctuary,Bird Sanctuary,East Bay Parks District,kapali_koy,0,0.22077922077922077,77,yuksek
+206,BNB01,Park Avenue,Orange,kapali_koy,0,0.010238907849829351,293,dusuk
+207,BNB02,Onyx Avenue,Orange,kapali_koy,0,0.08387096774193549,310,yuksek
+208,BNB03,Ruby Avenue,Orange,kapali_koy,0,0.048701298701298704,308,orta
+209,BNB05,Bayshore Beach,Orange,kapali_koy,0,0.030201342281879196,298,orta
+210,BNB07,Via Genoa,Orange,kapali_koy,0,0.04697986577181208,298,orta
+211,BNB09,43rd Street,Orange,kapali_koy,0,0.09508196721311475,305,yuksek
+212,BNB10,38th Street,Orange,kapali_koy,0,0.056291390728476824,302,orta
+213,BNB11,33rd Street,Orange,kapali_koy,0,0.1111111111111111,306,yuksek
+214,BNB12,Rhine Channel,Orange,kapali_koy,0,0.006756756756756757,296,dusuk
+215,BNB14,19th Street,Orange,kapali_koy,0,0.07739938080495357,323,yuksek
+216,BNB15,15th Street,Orange,kapali_koy,0,0.023178807947019868,302,orta
+217,BNB17,10th Street,Orange,kapali_koy,0,0.08463949843260188,319,yuksek
+218,BNB18,Alvarado/Bay Island,Orange,kapali_koy,0,0.0759493670886076,316,yuksek
+219,BNB20,Sapphire Avenue,Orange,kapali_koy,0,0.07166123778501629,307,yuksek
+220,BNB21,Abalone Avenue,Orange,kapali_koy,0,0.0372168284789644,309,orta
+221,BNB22,N Street Beach,Orange,kapali_koy,0,0.009933774834437087,302,dusuk
+222,BNB23,Rocky Point,Orange,kapali_koy,0,0.017241379310344827,232,dusuk
+223,BNB24E,Newport Dunes East,Orange,kapali_koy,0,0.0804953560371517,323,yuksek
+224,BNB24M,Newport Dunes Middle,Orange,kapali_koy,0,0.06031746031746032,315,orta
+225,BNB24N,Newport Dunes North,Orange,kapali_koy,0,0.08571428571428572,315,yuksek
+226,BNB24W,Newport Dunes West,Orange,kapali_koy,0,0.07232704402515723,318,yuksek
+227,BNB25,Vaughns Launch,Orange,kapali_koy,0,0.16666666666666666,150,yuksek
+228,BNB26,Ski Zone,Orange,kapali_koy,0,0.1511627906976744,86,yuksek
+229,BNB28,North Star Beach,Orange,kapali_koy,0,0.05194805194805195,308,orta
+230,BNB29,Promontory Point,Orange,kapali_koy,0,0.010238907849829351,293,dusuk
+231,BNB30,De Anza,Orange,kapali_koy,0,0.03367003367003367,297,orta
+232,BNB31,Garnet Avenue,Orange,kapali_koy,0,0.043333333333333335,300,orta
+233,BNB32,Lido Yacht Club,Orange,kapali_koy,0,0.0297029702970297,303,orta
+234,BNB33,Bayside Drive Beach,Orange,kapali_koy,0,0.054313099041533544,313,orta
+235,BNB34,Grand Canal,Orange,kapali_koy,0,0.017857142857142856,280,dusuk
+236,BNB35,Newport Blvd Bridge,Orange,kapali_koy,0,0.25170068027210885,294,yuksek
+237,BNS01,Lancaster Street,Orange,kapali_koy,0,0.12162162162162163,222,yuksek
+238,BNS02,Grant Street,Orange,kapali_koy,0,0.13617021276595745,235,yuksek
+241,BOLINAS,Bolinas Beach,Marin,acik_plaj,0,0.0,2,veri yetersiz
+242,C1,Aliso Creek Mouth,Orange,dere_drenaj,0,0.45,180,yuksek
+243,C-1,San Juan Creek Mouth,Orange,dere_drenaj,0,0.9929577464788732,142,yuksek
+246,Campbell Cove,Campbell Cove State Beach,Sonoma,kapali_koy,0,0.13333333333333333,15,veri yetersiz
+247,Caspar Headlands,Casper Headlands,Mendocino,dere_drenaj,0,0.0,2,veri yetersiz
+248,CAY13,"Studio drive parking lot, south of Old Creek",San Luis Obispo,dere_drenaj,0,0.01092896174863388,183,dusuk
+249,CAY14,"Farthest swing set, near D street",San Luis Obispo,acik_plaj,0,0.03076923076923077,195,orta
+250,CAY15,Half way between creek and pier,San Luis Obispo,dere_drenaj,0,0.02608695652173913,115,orta
+251,CBOA,Carmel Beach,Monterey,acik_plaj,0,0.044444444444444446,45,orta
+252,CDBNC,North Beach Creek,Orange,dere_drenaj,0,0.9108910891089109,101,yuksek
+255,CHICKEN RANCH,Chicken Ranch Beach at Creek,Marin,dere_drenaj,0,0.0,1,veri yetersiz
+257,CHINA CAMP,China Camp,Marin,kapali_koy,0,0.0,3,veri yetersiz
+258,Clam Beach Co. Park,Clam Beach near Strawberry Creek,Humboldt,dere_drenaj,0,0.0,5,veri yetersiz
+259,CLBBC,Broadway Creek,Orange,dere_drenaj,0,0.9361702127659575,94,yuksek
+260,CLBEB,Emerald Bay Drain,Orange,dere_drenaj,0,0.9487179487179487,39,yuksek
+261,CNB45,El Morro Creek,Orange,dere_drenaj,0,0.7596153846153846,104,yuksek
+263,CNBBG,Buck Gully,Orange,dere_drenaj,1,0.7068965517241379,116,yuksek
+264,CNBCC,Crystal Cove Creek,Orange,dere_drenaj,0,0.49137931034482757,116,yuksek
+270,CNBMC,Muddy Creek,Orange,dere_drenaj,0,0.5263157894736842,95,yuksek
+272,CNBPM,Middle Creek,Orange,dere_drenaj,0,0.4418604651162791,86,yuksek
+273,CNBPP,Pelican Point Creek,Orange,dere_drenaj,0,0.9,110,yuksek
+274,CNBPW,Pelican Hill Waterfall,Orange,dere_drenaj,0,0.16666666666666666,117,yuksek
+276,Coyote Point County Park,"Coyote Point, beach at parking lot down road from rifle club",San Mateo,kapali_koy,0,0.078125,128,yuksek
+279,CSGR1,San Gab R @ 1st St Pk Lot,Orange,dere_drenaj,0,0.29365079365079366,126,yuksek
+280,CSGRM,San Gab R @ Marina Drive,Orange,dere_drenaj,0,0.14285714285714285,119,yuksek
+281,CSLSC,Salt Creek,Orange,dere_drenaj,0,0.8796296296296297,108,yuksek
+282,DPH 001,Big Rock Beach,Los Angeles,acik_plaj,0,0.09691629955947137,227,yuksek
+283,DPH 002,Malibu Pier,Los Angeles,acik_plaj,0,0.1276595744680851,235,yuksek
+284,DPH 003,Malibu Colony Dr.,Los Angeles,acik_plaj,0,0.07053941908713693,241,yuksek
+285,DPH 004,Puerco Beach,Los Angeles,dere_drenaj,0,0.050761421319796954,197,orta
+286,DPH 005,Latigo Shore Dr. on Dan Blocker State Beach,Los Angeles,dere_drenaj,0,0.08415841584158416,202,yuksek
+287,DPH 006,Ramirez Creek,Los Angeles,dere_drenaj,0,0.2,200,yuksek
+288,DPH 007,Westward Beach on Point Dume County Beach,Los Angeles,acik_plaj,0,0.03208556149732621,187,orta
+289,DPH 008,Zuma Beach,Los Angeles,dere_drenaj,0,0.05963302752293578,218,orta
+290,DPH 009,Nicholas Beach,Los Angeles,dere_drenaj,0,0.023923444976076555,209,orta
+291,DPH 010,Leo Carrillo State Beach,Los Angeles,dere_drenaj,0,0.08786610878661087,239,yuksek
+292,DPH 101,17200 Pacific Coast Hwy,Los Angeles,acik_plaj,0,0.006097560975609756,164,dusuk
+293,DPH 102,Bel Air Bay Club on Will Rogers Beach,Los Angeles,acik_plaj,0,0.044,250,orta
+294,DPH 103,Temescal Canyon storn drain on Will Rogers Beach,Los Angeles,dere_drenaj,0,0.09055118110236221,254,yuksek
+295,DPH 104,Montana Ave. on Santa Monica State Beach,Los Angeles,dere_drenaj,0,0.047619047619047616,252,orta
+296,DPH 105,Wilshire Blvd. on Santa Monica State Beach,Los Angeles,dere_drenaj,0,0.12359550561797752,267,yuksek
+297,DPH 106,Strand Street on Santa Monica State Beach,Los Angeles,acik_plaj,0,0.06538461538461539,260,orta
+298,DPH 107,Brooks Ave. on Venice City Beach,Los Angeles,acik_plaj,0,0.05928853754940711,253,orta
+299,DPH 108,Venice Pier on Venice City Beach,Los Angeles,acik_plaj,0,0.0321285140562249,249,orta
+300,DPH 109,Topsail Street on Venice City Beach,Los Angeles,acik_plaj,0,0.03614457831325301,249,orta
+301,DPH 110,World Way,Los Angeles,acik_plaj,0,0.02510460251046025,239,orta
+302,DPH 111,Hyperion Plant,Los Angeles,acik_plaj,0,0.02074688796680498,241,orta
+303,DPH 112,Grand Ave.,Los Angeles,acik_plaj,0,0.02510460251046025,239,orta
+304,DPH 113,28th Street at storm drain,Los Angeles,dere_drenaj,0,0.040238450074515646,671,orta
+305,DPH 114,26th Street,Los Angeles,acik_plaj,0,0.016736401673640166,239,dusuk
+306,DPH 115,Herondo Street at Storm Drain,Los Angeles,dere_drenaj,0,0.06356589147286822,645,orta
+307,DPH 116,Topaz Street,Los Angeles,acik_plaj,0,0.08333333333333333,240,yuksek
+308,DPH 117,near storm drain,Los Angeles,dere_drenaj,0,0.0,2,veri yetersiz
+309,DPH 118,south of GP Pier,Los Angeles,kapali_koy,0,0.0,2,veri yetersiz
+310,DPH 119,north of GP Pier,Los Angeles,kapali_koy,0,0.0,2,veri yetersiz
+311,DPH 120,West of the pier,Los Angeles,kapali_koy,0,0.0,2,veri yetersiz
+312,DPH 121,bet. BBC and TC,Los Angeles,kapali_koy,0,0.0,2,veri yetersiz
+313,DILLON,Dillon Beach,Marin,acik_plaj,0,0.0,1,veri yetersiz
+314,DMB,Del Monte Beach,Monterey,acik_plaj,0,0.18867924528301888,53,yuksek
+315,Doran Park,Doran Regional Park Beach,Sonoma,acik_plaj,0,0.0,7,veri yetersiz
+318,Dunes State Beach,Dunes State Beach,San Mateo,dere_drenaj,0,0.058823529411764705,119,orta
+319,EH-010,Cortez Ave,San Diego,acik_plaj,0,0.10132890365448505,301,yuksek
+322,EH-030,Imperial Beach Pier,San Diego,acik_plaj,0,0.06484149855907781,347,orta
+324,EH-041,Camp Surf jetty,San Diego,acik_plaj,0,0.0,1,veri yetersiz
+325,EH-050,Loma Ave (frmrly Isabella,San Diego,dere_drenaj,0,0.0,157,dusuk
+328,EH-060,Navy Fence (A),San Diego,dere_drenaj,0,0.008968609865470852,223,dusuk
+329,EH-062,NASNI beach [C],San Diego,acik_plaj,0,0.0,148,dusuk
+330,EH-070,Tidelands Park,San Diego,kapali_koy,0,0.10277777777777779,120,yuksek
+331,EH-080,Glorietta Bay,San Diego,kapali_koy,0,0.18939393939393942,44,yuksek
+332,EH-090,Silver Strand (bayside),San Diego,kapali_koy,0,0.0,6,veri yetersiz
+335,EH-120,Bayside Park (J Street),San Diego,kapali_koy,0,0.21739130434782608,23,veri yetersiz
+339,EH-160,Spanish Landing,San Diego,kapali_koy,0,0.0,5,veri yetersiz
+343,EH-200,Shelter Is shoreline park,San Diego,kapali_koy,0,0.1913214990138067,169,yuksek
+344,EH-205,Bessemer St,San Diego,kapali_koy,0,0.16666666666666666,3,veri yetersiz
+345,EH-210,Lawrence (Kellogg) St.,San Diego,dere_drenaj,0,0.16666666666666666,5,veri yetersiz
+346,EH-211,Lawrence St. outlet,San Diego,dere_drenaj,0,0.16666666666666666,6,veri yetersiz
+349,EH-230,Capistrano Place,San Diego,acik_plaj,0,0.0,1,veri yetersiz
+351,EH-250,Grand Ave.,San Diego,acik_plaj,0,0.07291666666666667,48,yuksek
+354,EH-255,inside cove at P.B. Point,San Diego,acik_plaj,0,0.16310861423220974,89,yuksek
+355,EH-260,Palomar,San Diego,acik_plaj,0,0.0,33,dusuk
+357,EH-280,Playa Del Norte,San Diego,acik_plaj,0,0.023316062176165803,193,orta
+358,EH-290,Vista De La Playa,San Diego,acik_plaj,0,0.02702702702702703,37,orta
+360,EH-300,Ravina south Nicholson Pt,San Diego,acik_plaj,0,0.08088235294117647,68,yuksek
+361,EH-303,Coast Blvd gazebo,San Diego,acik_plaj,0,,0,veri yetersiz
+362,EH-305,South Casa beach,San Diego,acik_plaj,0,0.0,38,dusuk
+363,EH-310,Children's Pool,San Diego,kapali_koy,0,0.14102564102564102,78,yuksek
+365,EH-320,Vallecitos,San Diego,acik_plaj,0,0.08333333333333333,42,yuksek
+366,EH-330,Del Oro,San Diego,acik_plaj,0,0.08974358974358974,39,yuksek
+367,EH-340,El Paseo Grande,San Diego,dere_drenaj,0,0.08055555555555555,60,yuksek
+368,EH-350,Scripps Pier S,San Diego,acik_plaj,0,0.06666666666666667,3,veri yetersiz
+370,EH-355,Sea Orbit Ln,San Diego,acik_plaj,0,0.0,6,veri yetersiz
+373,EH-360,15th St. near outlet,San Diego,dere_drenaj,0,0.020134228187919462,149,orta
+374,EH-370,17th St Lifeguard station,San Diego,acik_plaj,0,0.3,5,veri yetersiz
+376,EH-390,Seascape near outlet,San Diego,acik_plaj,0,0.2857142857142857,7,veri yetersiz
+377,EH-400,Pipes,San Diego,acik_plaj,0,0.004830917874396135,207,dusuk
+380,EH-410,Swami\'s,San Diego,acik_plaj,0,0.0,27,veri yetersiz
+381,EH-420,Cottonwood Creek outlet,San Diego,dere_drenaj,0,0.04419734151329243,326,orta
+383,EH-435,Grandview,San Diego,acik_plaj,0,0.0,13,veri yetersiz
+384,EH-440,Batiquitos Lagoon outlet,San Diego,dere_drenaj,0,0.005154639175257732,97,dusuk
+387,EH-455,Warm Water Jetty,San Diego,acik_plaj,0,0.0,4,veri yetersiz
+388,EH-460,Tamarack Av,San Diego,dere_drenaj,0,0.0,164,dusuk
+390,EH-475,Carlsbad Village Drive,San Diego,acik_plaj,0,,0,veri yetersiz
+394,EH-480,Buena Vista Lagoon outlet,San Diego,dere_drenaj,0,0.10256410256410256,26,veri yetersiz
+395,EH-490,Wisconsin Street,San Diego,acik_plaj,0,,0,veri yetersiz
+396,EH-500,Camp del Mar,San Diego,acik_plaj,0,,0,veri yetersiz
+399,EH-520,Trestles San Mateo Crk,San Diego,dere_drenaj,0,0.25925925925925924,9,veri yetersiz
+400,EN-010,Poinsettia Lane,San Diego,acik_plaj,0,0.0037593984962406013,266,dusuk
+401,EN-020,Ponto Drive,San Diego,acik_plaj,0,0.0,267,dusuk
+402,EN-030,Encina Creek outlet,San Diego,dere_drenaj,0,0.003745318352059925,267,dusuk
+403,EN-040,Palomar Airport,San Diego,acik_plaj,0,0.0,265,dusuk
+404,EN-050,Cerezo Drive,San Diego,acik_plaj,0,0.0,266,dusuk
+408,Fitzgerald Marine (Moss Beach),Fitzgerald Marine (Moss Beach),San Mateo,dere_drenaj,0,0.10077519379844961,129,yuksek
+409,FM-010,San Diego River outlet,San Diego,dere_drenaj,0,0.16150895140664961,391,yuksek
+410,FM-020,Crystal Pier,San Diego,acik_plaj,0,0.06666666666666667,15,veri yetersiz
+411,FM-030,Tourmaline drain outlet,San Diego,dere_drenaj,0,0.04020979020979021,286,orta
+413,FM-050,Bonair,San Diego,acik_plaj,0,0.022727272727272728,66,orta
+414,FM-060,Coast Blvd.-Nicholson Pt,San Diego,acik_plaj,0,0.2777777777777778,18,veri yetersiz
+415,FM-070,La Jolla Cove,San Diego,kapali_koy,0,0.05164319248826291,142,orta
+416,FM-080,Ave De La Playa,San Diego,acik_plaj,0,0.1006006006006006,222,yuksek
+418,FM-100,Los Penasquitos Lagoon,San Diego,dere_drenaj,0,0.004048582995951417,247,dusuk
+419,Francis State Beach,Francis State Beach,San Mateo,acik_plaj,0,0.06569343065693431,137,orta
+422,Gazos Creek Access,Gazos Creek Access,San Mateo,dere_drenaj,0,0.056179775280898875,89,orta
+424,Goat Rock,Goat Rock State Beach,Sonoma,acik_plaj,0,0.0,9,veri yetersiz
+429,Hare Creek,Hare Creek,Mendocino,dere_drenaj,0,0.0,2,veri yetersiz
+430,HAZ10,Hazard Canyon,San Luis Obispo,acik_plaj,0,0.010101010101010102,99,dusuk
+431,HEARTS DESIRE,Heart's Desire,Marin,kapali_koy,0,0.0,1,veri yetersiz
+435,CB-01,Inner Cabrillo Beach,Los Angeles,kapali_koy,0,0.1243680485338726,989,yuksek
+436,CB-02,Inner Cabrillo Beach,Los Angeles,kapali_koy,0,0.3629032258064516,992,yuksek
+437,SMB-MC-2,Malibu Lagoon State Beach,Los Angeles,dere_drenaj,0,0.24392523364485982,1070,yuksek
+438,SMB-BC-1,Ballona Creek,Los Angeles,dere_drenaj,0,0.10327455919395466,397,yuksek
+439,SMB-2-10,Culver Blvd,Los Angeles,acik_plaj,0,0.039647577092511016,227,orta
+440,SMB-2-13,Imperial Hwy. storm drain,Los Angeles,dere_drenaj,0,0.046296296296296294,216,orta
+441,SMB-5-1,40th Street extended,Los Angeles,acik_plaj,0,0.014084507042253521,71,dusuk
+442,SMB-5-3,Manhattan Beach Pier,Los Angeles,acik_plaj,0,0.014084507042253521,71,dusuk
+443,SMB-5-5,Hermosa Beach Pier,Los Angeles,acik_plaj,0,0.012987012987012988,77,dusuk
+444,HYPS16,Redondo Pier,Los Angeles,acik_plaj,0,0.21103896103896103,308,yuksek
+445,SMB-6-5,Avenue I extended,Los Angeles,acik_plaj,0,0.045454545454545456,66,orta
+446,SMB-6-6,Arroyo Circle,Los Angeles,acik_plaj,0,0.038461538461538464,78,orta
+447,SMB-1-18,Topanga Beach,Los Angeles,dere_drenaj,0,0.17411545623836128,1074,yuksek
+448,SMB-2-4,Pulga storm drain on Will Rogers State Beach,Los Angeles,dere_drenaj,0,0.03418803418803419,234,orta
+449,SMB-2-7,Santa Monica Canyon on Will Rogers State Beach,Los Angeles,dere_drenaj,0,0.20752984389348025,1089,yuksek
+450,SMB-3-3,Santa Monica Pier,Los Angeles,acik_plaj,0,0.2302092811646952,1099,yuksek
+451,SMB-3-4,Pico Kenter storm drain,Los Angeles,dere_drenaj,0,0.1372369624885636,1093,yuksek
+452,SMB-3-5,Ashland storm drain,Los Angeles,dere_drenaj,0,0.04021937842778794,1094,orta
+453,SMB-3-8,Windward storm drain,Los Angeles,dere_drenaj,0,0.059322033898305086,236,orta
+454,MDRH-2,Lifeguard Tower,Los Angeles,kapali_koy,0,0.3380952380952381,630,yuksek
+455,IB-010,Border Fence N side,San Diego,acik_plaj,0,0.16995073891625614,406,yuksek
+456,IB-020,Monument Rd.,San Diego,acik_plaj,0,0.20987654320987653,405,yuksek
+457,IB-030,Tijuana Estuary mouth,San Diego,dere_drenaj,0,0.30457380457380456,481,yuksek
+458,IB-040,3/4 mi. N of TJ River,San Diego,acik_plaj,0,0.13354037267080746,322,yuksek
+459,IB-050,End of Seacoast Dr,San Diego,acik_plaj,0,0.1286549707602339,513,yuksek
+460,IB-060,Carnation Ave.,San Diego,acik_plaj,0,0.057971014492753624,483,orta
+461,IB-070,Silver Strand N end (ocean),San Diego,acik_plaj,0,0.01644736842105263,304,dusuk
+462,IB-080,Avd. del Sol,San Diego,acik_plaj,0,0.00468384074941452,427,dusuk
+467,SMB-7-3,Long Point,Los Angeles,acik_plaj,0,0.015625,128,dusuk
+468,SMB-7-5,Portuguese Bend,Los Angeles,acik_plaj,0,0.0,125,dusuk
+469,SMB-7-6,White Point,Los Angeles,acik_plaj,0,0.043824701195219126,251,orta
+470,SMB-7-8,Wilder Park,Los Angeles,acik_plaj,0,0.05405405405405406,148,orta
+471,SMB-7-9,Outer Cabrillo Beach,Los Angeles,acik_plaj,0,0.013824884792626729,217,dusuk
+473,LAWSONS LANDING,Lawson's Landing,Marin,kapali_koy,0,0.0,1,veri yetersiz
+475,LOP,Lovers Point,Monterey,kapali_koy,0,0.17647058823529413,51,yuksek
+476,Luffenholtz Creek,Luffenholtz Beach near Luffenholtz Creek.,Humboldt,dere_drenaj,0,0.0,6,veri yetersiz
+477,MacKerricher,MacKerricher,Mendocino,dere_drenaj,0,0.0,1,veri yetersiz
+480,MB-010,Fiesta Island Bridge,San Diego,kapali_koy,0,0.17142857142857143,35,yuksek
+482,MB-020,Hidden Anchorage,San Diego,kapali_koy,0,0.15625,48,yuksek
+483,MB-030,Tecolote Creek outlet,San Diego,dere_drenaj,0,0.2724358974358974,52,yuksek
+484,MB-031,Tecolote playground,San Diego,kapali_koy,0,0.0,13,veri yetersiz
+485,MB-040,Tecolote Shores drain,San Diego,dere_drenaj,0,0.1774193548387097,31,yuksek
+486,MB-041,Tecolote Shores swim are,San Diego,kapali_koy,0,0.0,9,veri yetersiz
+488,MB-050,Leisure Lagoon drain,San Diego,dere_drenaj,0,0.13333333333333333,45,yuksek
+489,MB-051,Leisure Lagoon swim area,San Diego,kapali_koy,0,0.0,7,veri yetersiz
+490,MB-053,Comfort St N of Leisure,San Diego,kapali_koy,0,0.14285714285714285,49,yuksek
+492,MB-060,drain S of Visitor's Cntr,San Diego,dere_drenaj,0,0.24210526315789474,95,yuksek
+494,MB-070,1st drain east of swim area,San Diego,dere_drenaj,0,0.11764705882352941,68,yuksek
+496,MB-080,Campland swimming area,San Diego,dere_drenaj,0,0.28910256410256413,130,yuksek
+497,MB-085,Fiesta Island NW shore,San Diego,kapali_koy,0,0.3333333333333333,1,veri yetersiz
+498,MB-090,Wildlife Refuge fence,San Diego,kapali_koy,0,0.16666666666666666,54,yuksek
+500,MB-100,Crown Point drain,San Diego,dere_drenaj,0,0.14285714285714285,42,yuksek
+502,MB11,75 ft north of main parking lot,San Luis Obispo,acik_plaj,0,0.02,200,orta
+503,MB-110,La Cima,San Diego,kapali_koy,0,0.07894736842105263,38,yuksek
+505,MB12,Small parking lot south side of Morro Bay Creek,San Luis Obispo,dere_drenaj,0,0.0106951871657754,187,dusuk
+506,MB-120,Fanuel Park,San Diego,kapali_koy,0,0.1619718309859155,71,yuksek
+507,MB13,Atascadero Ave,San Luis Obispo,acik_plaj,0,0.026595744680851064,188,orta
+508,MB-130,Whiting Ct Catamaran,San Diego,kapali_koy,0,0.078125,32,yuksek
+509,MB-131,"Santa Clara Cove, S end",San Diego,kapali_koy,0,0.0,10,veri yetersiz
+511,MB-135,Santa Clara Pt. East,San Diego,kapali_koy,0,0.0,2,veri yetersiz
+512,MB14,Alva Paul-Beachcomber Dr & Luzon South restroom ov,San Luis Obispo,dere_drenaj,0,0.016304347826086956,184,dusuk
+513,MB-140,San Juan Pl,San Diego,kapali_koy,0,0.034482758620689655,29,veri yetersiz
+514,MB-150,Island Ct drain,San Diego,dere_drenaj,0,0.03571428571428571,28,veri yetersiz
+516,MB-160,Bahia Point,San Diego,kapali_koy,0,0.07042253521126761,71,yuksek
+518,MB-170,Bonita Cove north end,San Diego,kapali_koy,0,0.3163841807909605,59,yuksek
+519,MB-173,Bonita Cove eastern shore,San Diego,kapali_koy,0,0.0,6,veri yetersiz
+520,MB-180,Quivera Basin,San Diego,kapali_koy,0,0.0,28,veri yetersiz
+521,MB-190,Perez Cove,San Diego,kapali_koy,0,0.0,28,veri yetersiz
+522,MB-191,w outfall Sea World,San Diego,dere_drenaj,0,0.045454545454545456,22,veri yetersiz
+523,MB-192,e outfall SeaWorld,San Diego,dere_drenaj,0,0.0,22,veri yetersiz
+526,MB-203,Ski Beach,San Diego,kapali_koy,0,0.0625,16,veri yetersiz
+527,MB-223,Ventura Cove,San Diego,kapali_koy,0,0.0,2,veri yetersiz
+528,MB-225,Balboa Ct.,San Diego,kapali_koy,0,0.07692307692307693,13,veri yetersiz
+530,MBH,Monterey Beach Hotel,Monterey,dere_drenaj,0,0.045454545454545456,44,orta
+531,McNEARS BEACH,McNears Beach,Marin,kapali_koy,0,0.0,2,veri yetersiz
+532,MDP10,Harbor Patrol Dock,Orange,kapali_koy,0,0.018691588785046728,214,dusuk
+533,MDP11,Guest Dock,Orange,kapali_koy,0,0.0273972602739726,219,orta
+534,MDP18,M Dock (East Basin),Orange,kapali_koy,0,0.06521739130434782,138,orta
+535,MHH01,Clubhouse Marina,Orange,kapali_koy,0,0.10869565217391304,253,yuksek
+536,MHH07,Sunset Aquatic Marina,Orange,kapali_koy,0,0.10074626865671642,268,yuksek
+537,MHH10,Davenport Beach,Orange,kapali_koy,0,0.028925619834710745,242,orta
+538,MHH14,Peters Landing Marina,Orange,kapali_koy,0,0.07468879668049792,241,yuksek
+539,Keller Mid Beach,Mid Beach,East Bay Parks District,kapali_koy,0,0.0,2,veri yetersiz
+540,Mill Creek/Trinidad,Trinidad Beach near Mill Creek,Humboldt,dere_drenaj,0,0.0,6,veri yetersiz
+541,MILLER PARK,Miller Point,Marin,kapali_koy,0,0.0,1,veri yetersiz
+542,MILLERTON POINT,Millerton Point,Marin,kapali_koy,0,0.0,1,veri yetersiz
+543,Montara State Beach,Montara State Beach,San Mateo,acik_plaj,0,0.011904761904761904,84,dusuk
+544,Moonstone Beach,Moonstone Beach near Little River,Humboldt,dere_drenaj,0,0.0,6,veri yetersiz
+545,MSB,Marina State Beach,Monterey,acik_plaj,0,0.0,25,veri yetersiz
+546,MSL,Moss Landing State Beach,Monterey,kapali_koy,0,0.0,18,veri yetersiz
+547,MUIR BEACH - CENTRAL,Muir Beach - Central,Marin,dere_drenaj,0,0.0,6,veri yetersiz
+548,MUIR BEACH - NORTH,Muir Beach - North,Marin,dere_drenaj,0,0.16666666666666666,6,veri yetersiz
+549,MUIR BEACH - SOUTH,Muir Beach - South,Marin,acik_plaj,0,0.0,6,veri yetersiz
+552,Keller North Beach,North Beach,East Bay Parks District,kapali_koy,0,0.08771929824561403,57,yuksek
+553,North Mad River Mouth,Clam Beach near Mad River,Humboldt,dere_drenaj,0,0.0,3,veri yetersiz
+556,O010,Pajaro Dunes State Beach,Santa Cruz,acik_plaj,0,0.017857142857142856,56,dusuk
+557,O060,Sunset Beach,Santa Cruz,acik_plaj,0,0.0,32,dusuk
+558,O080,Manresa State Beach,Santa Cruz,dere_drenaj,0,0.05555555555555555,36,orta
+559,O099,Hidden Beach,Santa Cruz,dere_drenaj,0,0.05405405405405406,37,orta
+560,O110,Rio del Mar Beach,Santa Cruz,dere_drenaj,0,0.09352517985611511,139,yuksek
+561,O140,Seacliff State Beach,Santa Cruz,acik_plaj,0,0.014388489208633094,139,dusuk
+562,O170,New Brighton State Beach,Santa Cruz,dere_drenaj,0,0.05384615384615385,130,orta
+563,O235,Capitola Beach east of Jetty,Santa Cruz,acik_plaj,0,0.071875,160,yuksek
+564,O240,Capitola Beach west of Jetty,Santa Cruz,acik_plaj,0,0.1751412429378531,177,yuksek
+565,O320,Pleasure Point Beach,Santa Cruz,acik_plaj,0,0.0,35,dusuk
+566,O340,Moran Lake Beach,Santa Cruz,dere_drenaj,0,0.0,30,dusuk
+567,O370,Corcoran Lagoon Beach,Santa Cruz,acik_plaj,0,0.03125,32,orta
+568,O380,Sunny Cove Beach,Santa Cruz,acik_plaj,0,0.07142857142857142,28,veri yetersiz
+569,O410,Twin Lakes State Beach,Santa Cruz,dere_drenaj,0,0.02962962962962963,135,orta
+570,O440,Seabright State Beach,Santa Cruz,dere_drenaj,0,0.05214723926380368,163,orta
+571,O450,Main Beach at San Lorenzo,Santa Cruz,dere_drenaj,0,0.06521739130434782,138,orta
+572,O460,Main Beach at Boardwalk,Santa Cruz,acik_plaj,0,0.07236842105263158,152,yuksek
+573,O490,Cowell Beach,Santa Cruz,dere_drenaj,0,0.05337078651685393,178,orta
+574,O494,Cowell Beach Stairs,Santa Cruz,acik_plaj,0,0.044444444444444446,135,orta
+575,O510,Lighthouse Beach,Santa Cruz,acik_plaj,0,0.09090909090909091,33,yuksek
+576,O520,Mitchells Cove Beach,Santa Cruz,acik_plaj,0,0.20512820512820512,78,yuksek
+577,O530,Natural Bridges State Beach,Santa Cruz,dere_drenaj,0,0.018404907975460124,163,dusuk
+578,O560,San Vicente Beach,Santa Cruz,dere_drenaj,0,0.0,20,veri yetersiz
+579,O580,Scott Creek Beach,Santa Cruz,dere_drenaj,0,0.0,21,veri yetersiz
+580,O590,Waddell Creek Beach,Santa Cruz,dere_drenaj,0,0.05,20,veri yetersiz
+581,OC-010,St. Malo Beach,San Diego,acik_plaj,0,0.011320754716981131,265,dusuk
+582,OC-020,Cassidy Street,San Diego,acik_plaj,0,0.007547169811320755,265,dusuk
+583,OC-022,Loma Alta Creek oultet,San Diego,dere_drenaj,0,0.11463844797178131,189,yuksek
+584,OC-030,500'N. of Loma Alta outlet,San Diego,acik_plaj,0,0.007547169811320755,265,dusuk
+586,OC-040,Forster Street,San Diego,acik_plaj,0,0.0076045627376425855,263,dusuk
+587,OC-050,Tyson Street,San Diego,acik_plaj,0,0.0038022813688212928,263,dusuk
+588,OC-080,Oceanside pier,San Diego,acik_plaj,0,0.0,89,dusuk
+589,OC-090,Surfrider Way,San Diego,acik_plaj,0,0.01098901098901099,91,dusuk
+590,OC-100,San Luis Rey River outlet,San Diego,dere_drenaj,0,0.0959119496855346,318,yuksek
+591,OC-110,Harbor Beach,San Diego,acik_plaj,0,0.008333333333333333,120,dusuk
+592,OCB11,571 yds south of Pier Ave last house end of Strand,San Luis Obispo,acik_plaj,0,0.01715686274509804,204,dusuk
+593,OCB12,Pier Ave,San Luis Obispo,acik_plaj,0,0.028037383177570093,214,orta
+594,OCB13,350 yds north of Pier Ave,San Luis Obispo,acik_plaj,0,0.014634146341463415,205,dusuk
+595,OCEAN#15_SL,"Baker Beach, Lobos Creek at Lower Parking Lot",San Francisco,dere_drenaj,0,0.09375,160,yuksek
+596,OCEAN#15EAST_SL,"Baker Beach East, Upper Parking Lot",San Francisco,acik_plaj,0,0.03125,160,orta
+597,OCEAN#16_SL,"Baker Beach West, Opposite Seacliff 2 Pumping Station",San Francisco,dere_drenaj,0,0.0684931506849315,146,orta
+598,OCEAN#17_SL,China Beach,San Francisco,acik_plaj,0,0.029197080291970802,137,orta
+599,OCEAN#18_SL,"Ocean Beach, at Balboa St.",San Francisco,acik_plaj,0,0.03048780487804878,164,orta
+600,OCEAN#19_SL,"Ocean Beach, at Lincoln Ave.",San Francisco,dere_drenaj,0,0.03614457831325301,166,orta
+601,OCEAN#20_SL,"Ocean Beach, at Pacheco St.",San Francisco,acik_plaj,0,0.4,5,veri yetersiz
+602,OCEAN#21.1_SL,"Ocean Beach, at Sloat Blvd.",San Francisco,acik_plaj,0,0.024539877300613498,163,orta
+603,OCEAN#21_SL,Ocean Beach at Vicente St.,San Francisco,dere_drenaj,0,0.4,5,veri yetersiz
+604,OCEAN#22_SL,Fort Funston,San Francisco,dere_drenaj,0,0.4,5,veri yetersiz
+606,ODB02,North Beach,Orange,dere_drenaj,0,0.7948717948717948,117,yuksek
+607,ODB05,250' south of San Juan Ck,Orange,acik_plaj,0,0.6904761904761905,84,yuksek
+608,OLB00,Laguna Main Beach,Orange,dere_drenaj,0,0.05426356589147287,129,orta
+609,OLB05,Crescent Bay,Orange,acik_plaj,0,0.030821917808219176,292,orta
+610,OLB10,Emerald Bay,Orange,dere_drenaj,0,0.016260162601626018,123,dusuk
+611,OLDE11,Lifeguard station/restrooms,San Luis Obispo,acik_plaj,0,0.06451612903225806,31,orta
+612,OLDE12,131 yds west of lifeguard station/restrooms,San Luis Obispo,acik_plaj,0,0.12325581395348838,215,yuksek
+613,ONB31,Liittle Corona,Orange,dere_drenaj,0,0.05925925925925926,135,orta
+614,ONB35,Pelican Point,Orange,belirsiz,1,0.0,120,dusuk
+615,ONB43,Muddy Creek Surf,Orange,dere_drenaj,0,0.0,113,dusuk
+616,ONB45,El Morro,Orange,dere_drenaj,0,0.0,123,dusuk
+617,OSB01,Sea Way,Orange,acik_plaj,0,0.0034482758620689655,290,dusuk
+618,OSB02,1st Street,Orange,dere_drenaj,0,0.1162227602905569,413,yuksek
+619,OSB03,8th Street,Orange,acik_plaj,0,0.05016722408026756,299,orta
+620,OSB04,14th Street,Orange,acik_plaj,0,0.01730103806228374,289,dusuk
+621,OSB05,100 yds South of  Pier,Orange,acik_plaj,0,0.043478260869565216,253,orta
+622,OSC01,Trafalgar Street Beach,Orange,acik_plaj,0,0.06329113924050633,79,orta
+624,OSL25,Monarch Beach North,Orange,acik_plaj,0,0.06887755102040816,196,orta
+625,OSUB1,Broadway,Orange,acik_plaj,0,0.0034965034965034965,286,dusuk
+626,Oyster Point Marina,"Oyster Point Marina, at beach",San Mateo,kapali_koy,0,0.07758620689655173,116,yuksek
+627,PARADISE COVE,Paradise Cove,Marin,kapali_koy,0,0.0,2,veri yetersiz
+628,PB3,302 yds south of Pier-Sea Venture green roof-Ocean,San Luis Obispo,acik_plaj,0,0.01904761904761905,210,dusuk
+629,PB4,40 ft south of pier,San Luis Obispo,acik_plaj,0,0.03225806451612903,217,orta
+630,PB5,338 yds north of pier-Edgewater Motel with blue ro,San Luis Obispo,acik_plaj,0,0.02669902912621359,206,orta
+632,Pescadero State Beach,Pescadero State Beach,San Mateo,dere_drenaj,0,0.0,101,dusuk
+633,PFB,Pfeiffer Beach,Monterey,dere_drenaj,0,0.07142857142857142,14,veri yetersiz
+634,PICO23,Pico Ave-San Simeon-out from stairs,San Luis Obispo,acik_plaj,0,0.0273972602739726,146,orta
+635,Pillar Point #7,local name = surf-west point avenue,San Mateo,dere_drenaj,0,0.17985611510791366,139,yuksek
+636,Pillar Point #8,local name = Mavericks Parking lot,San Mateo,kapali_koy,0,0.11475409836065574,122,yuksek
+637,PL-010,Palm Ave,San Diego,acik_plaj,0,0.09090909090909091,33,yuksek
+638,PL-040,north of lighthouse,San Diego,acik_plaj,0,0.0,267,dusuk
+639,PL-050,Point Loma Treatment Plant,San Diego,acik_plaj,0,0.007462686567164179,268,dusuk
+640,PL-060,Woodward Rd,San Diego,belirsiz,1,0.0,11,veri yetersiz
+641,PL-070,Ladera Street,San Diego,acik_plaj,0,0.0037735849056603774,265,dusuk
+642,PL-080,Bermuda Ave (D8),San Diego,acik_plaj,0,0.034482758620689655,232,orta
+643,PL-090,O.B. pier @ Narrangaset,San Diego,acik_plaj,0,0.015384615384615385,260,dusuk
+644,PL-100,Newport Ave,San Diego,acik_plaj,0,0.01329243353783231,326,dusuk
+645,PL-110,Stub Jetty south side,San Diego,acik_plaj,0,0.025252525252525256,330,orta
+646,PL-120,Belmont Park,San Diego,acik_plaj,0,0.00784313725490196,255,dusuk
+648,Pomponio State Beach,Pomponio State Beach,San Mateo,dere_drenaj,0,0.01904761904761905,105,dusuk
+649,Pudding Creek,Pudding Creek,Mendocino,dere_drenaj,0,,0,veri yetersiz
+652,Rockaway Beach,Rockaway Beach,San Mateo,dere_drenaj,0,0.041916167664670656,167,orta
+653,RODEO BEACH - CENTRAL,Rodeo Beach - Central,Marin,acik_plaj,0,0.0,6,veri yetersiz
+654,RODEO BEACH - NORTH,Rodeo Beach - North,Marin,dere_drenaj,0,0.0,6,veri yetersiz
+655,RODEO BEACH - SOUTH,Rodeo Beach - South,Marin,acik_plaj,0,0.0,6,veri yetersiz
+656,Roosevelt State Beach,Roosevelt State Beach,San Mateo,dere_drenaj,0,0.055944055944055944,143,orta
+658,S-0,Surfzone at Outfall,Orange,dere_drenaj,0,0.43389830508474575,295,yuksek
+659,S1,Dana Strands,Orange,acik_plaj,0,0.015873015873015872,441,dusuk
+660,S-1,1000' South Outfall,Orange,acik_plaj,1,0.3295698924731183,310,yuksek
+661,S10,Aliso Beach - North,Orange,acik_plaj,0,0.007633587786259542,524,dusuk
+662,S11,Treasure Island Sign,Orange,acik_plaj,0,0.009560229445506692,523,dusuk
+663,S-11,7500\' South Outfall,Orange,acik_plaj,0,0.16428571428571428,280,yuksek
+664,S12,Treasure Island Pier,Orange,acik_plaj,0,0.010080645161290322,496,dusuk
+665,S13,Blue Lagoon,Orange,dere_drenaj,0,0.03359173126614987,387,orta
+666,S-13,10000\' South Outfall,Orange,acik_plaj,0,0.13028169014084506,284,yuksek
+667,S14,Victoria Beach,Orange,acik_plaj,0,0.03359173126614987,387,orta
+668,S15,Bluebird Canyon,Orange,acik_plaj,0,0.0741687979539642,391,yuksek
+669,S-15,Poche Beach,Orange,dere_drenaj,0,0.16606498194945848,277,yuksek
+670,S16,Hotel Laguna,Orange,acik_plaj,0,0.08418367346938775,392,yuksek
+671,S-17,North Beach,Orange,acik_plaj,0,0.14726027397260275,292,yuksek
+672,S-19,450\' North of Pier,Orange,acik_plaj,0,0.05150214592274678,233,orta
+673,S2,Salt Creek Beach,Orange,acik_plaj,0,0.028629856850715747,489,orta
+674,S-2,North of San Juan Creek,Orange,dere_drenaj,0,0.4386792452830189,318,yuksek
+675,S-21,Avenida Calafia,Orange,acik_plaj,0,0.0365296803652968,219,orta
+676,S-23,Las Palmeras,Orange,acik_plaj,0,0.026737967914438502,187,orta
+677,S3,Three Arch Bay,Orange,acik_plaj,0,0.01949317738791423,513,dusuk
+678,S-3,2000\' South Outfall,Orange,dere_drenaj,0,0.31756756756756754,296,yuksek
+679,S4,9th St/1000 Steps Beach,Orange,acik_plaj,0,0.0058823529411764705,510,dusuk
+680,S-4,Harbor Entrance,Orange,kapali_koy,0,0.07098765432098765,162,yuksek
+681,S5,Laguna Lido Apartment,Orange,acik_plaj,0,0.003913894324853229,511,dusuk
+682,S-5,3000' South Outfall,Orange,acik_plaj,0,0.2620689655172414,290,yuksek
+683,S6,Table Rock,Orange,acik_plaj,0,0.005905511811023622,508,dusuk
+684,S-6,MSI Beach,Orange,acik_plaj,0,0.011152416356877323,269,dusuk
+685,S7,Camel Point,Orange,acik_plaj,0,0.005747126436781609,522,dusuk
+686,S-7,4000' South Outfall,Orange,acik_plaj,0,0.3942857142857143,175,yuksek
+687,S8,Aliso Beach - South,Orange,acik_plaj,0,0.03207547169811321,530,orta
+688,S8.5,Aliso Beach,Orange,dere_drenaj,0,0.0718232044198895,181,yuksek
+689,S9,Aliso Beach - Middle,Orange,dere_drenaj,0,0.08646616541353383,532,yuksek
+690,S-9,5000' South Outfall,Orange,acik_plaj,0,0.22456140350877193,285,yuksek
+691,Salmon Creek,Salmon Creek State Beach,Sonoma,acik_plaj,0,0.0,13,veri yetersiz
+693,San Gregorio State Beach,San Gregorio State Beach,San Mateo,dere_drenaj,0,0.0,79,dusuk
+695,SAR-N,Santa Ana River - North,Orange,dere_drenaj,0,0.10222222222222223,675,yuksek
+696,SAR-S,Santa Ana River - South,Orange,dere_drenaj,0,0.15873015873015872,504,yuksek
+699,SCB,San Carlos Beach,Monterey,acik_plaj,0,0.044444444444444446,45,orta
+701,SCHOONMAKER BEACH,Schoonmaker Beach,Marin,kapali_koy,0,0.0,3,veri yetersiz
+702,SDA,Sunset at Asilomar,Monterey,belirsiz,1,0.022727272727272728,44,orta
+703,SE-010,Fletcher Cove outlet,San Diego,dere_drenaj,0,0.008097165991902834,247,dusuk
+704,SE-020,Tide Beach center,San Diego,acik_plaj,0,0.004273504273504274,234,dusuk
+705,SE-030,Seaside State Park,San Diego,acik_plaj,0,0.004032258064516129,248,dusuk
+706,SE-040,Las Olas (Georges),San Diego,acik_plaj,0,0.004098360655737705,244,dusuk
+707,SE-050,Charthouse parking,San Diego,acik_plaj,0,0.008097165991902834,247,dusuk
+708,SE-060,Cardiff/ San Elijo Lagoon,San Diego,dere_drenaj,0,0.038945578231292514,294,orta
+709,SE-070,stairs near main entrance,San Diego,acik_plaj,0,0.0,238,dusuk
+710,SEW7,Silver Shoals Drive,San Luis Obispo,acik_plaj,0,0.024271844660194174,206,orta
+711,Sharp Park Beach #3,Sharp Park Beach #3,San Mateo,acik_plaj,0,0.0,119,dusuk
+712,Sharp Park Beach #6,Sharp Park Beach #6,San Mateo,acik_plaj,0,0.0,70,dusuk
+713,SHELL BEACH,Shell Beach,Marin,kapali_koy,0,0.0,1,veri yetersiz
+714,Keller South Beach,South Beach,East Bay Parks District,kapali_koy,0,0.19642857142857142,56,yuksek
+716,SPB,Spanish Bay Beach,Monterey,acik_plaj,0,0.08695652173913043,46,yuksek
+717,SPY6,Spyglass Park - Spyglass Drive,San Luis Obispo,dere_drenaj,0,0.0,22,veri yetersiz
+718,SSB,Seaside,Monterey,acik_plaj,0,0.0,23,veri yetersiz
+719,STCO,Stillwater Cove,Monterey,dere_drenaj,0,0.0625,48,orta
+720,Stillwater,Stillwater Regional Park Beach,Sonoma,dere_drenaj,0,0.07692307692307693,13,veri yetersiz
+721,STINSON BEACH - CENTRAL,Stinson Beach - Central,Marin,acik_plaj,0,0.0,6,veri yetersiz
+722,STINSON BEACH - NORTH,Stinson Beach - North,Marin,acik_plaj,0,0.0,6,veri yetersiz
+723,STINSON BEACH - SOUTH,Stinson Beach - South,Marin,acik_plaj,0,0.0,6,veri yetersiz
+724,Crown Sunset Rd.,Sunset Rd.,East Bay Parks District,kapali_koy,0,0.06349206349206349,63,orta
+725,Surfers Beach,Surfers Beach,San Mateo,acik_plaj,0,0.050724637681159424,138,orta
+731,Venice Beach,Venice Beach,San Mateo,dere_drenaj,0,0.20863309352517986,139,yuksek
+732,Virgin Creek,Virgin Creek,Mendocino,dere_drenaj,0,0.0,2,veri yetersiz
+733,VVS,Valley View at Scenic,Monterey,acik_plaj,0,0.0,23,veri yetersiz
+736,Crown Windsurfer Corner,Windsurfer Corner,East Bay Parks District,kapali_koy,0,0.1111111111111111,63,yuksek
+737,WP0000004,Hammonds,Santa Barbara,dere_drenaj,0,0.10915492957746478,284,yuksek
+738,WP0000007,Leadbetter,Santa Barbara,dere_drenaj,0,0.11510791366906475,278,yuksek
+739,WP0000012,Sands at Coal Oil Point,Santa Barbara,dere_drenaj,0,0.0,216,dusuk
+740,WP0000013,El Capitan State Beach,Santa Barbara,dere_drenaj,0,0.048034934497816595,229,orta
+741,WP0000018,Guadalupe Dunes Beach,Santa Barbara,acik_plaj,0,0.013888888888888888,216,dusuk
+742,WP0000023,Butterfly Beach,Santa Barbara,acik_plaj,0,0.06374501992031872,251,orta
+743,WP0000037,Goleta Beach,Santa Barbara,dere_drenaj,0,0.12371134020618557,291,yuksek
+744,WP0000072,Hope Ranch Beach,Santa Barbara,acik_plaj,0,0.07394366197183098,284,yuksek
+746,WP0000080,Jalama Beach,Santa Barbara,dere_drenaj,0,0.03271028037383177,214,orta
+747,WP0000081,Ocean Beach,Santa Barbara,acik_plaj,0,0.02631578947368421,38,orta
+748,WP0000083,East Beach Sycamore Creek,Santa Barbara,dere_drenaj,0,0.09859154929577464,284,yuksek
+749,WP0000084,Arroyo Quemada,Santa Barbara,dere_drenaj,0,0.5578947368421052,95,yuksek
+750,WP0000085,East Beach- Mission Creek,Santa Barbara,dere_drenaj,0,0.1779935275080906,309,yuksek
+751,WP0000123,Rincon at Bates Beach,Santa Barbara,dere_drenaj,0,0.041666666666666664,48,orta
+752,WP0000134,Carpinteria City,Santa Barbara,acik_plaj,0,0.050505050505050504,99,orta
+753,WP0000147,Arroyo Burro,Santa Barbara,dere_drenaj,0,0.1482758620689655,290,yuksek
+754,WP0000180,Carpinteria State,Santa Barbara,dere_drenaj,0,0.1070110701107011,271,yuksek
+755,WP0000183,Refugio State Beach,Santa Barbara,dere_drenaj,0,0.043010752688172046,186,orta
+756,WP0000186,Haskell's Beach,Santa Barbara,dere_drenaj,0,0.014285714285714285,70,dusuk
+760,ENCINAL BEACH NORTH,Alameda Point Encinal Beach North,East Bay Parks District,kapali_koy,0,0.0,20,veri yetersiz
+761,ENCINAL BEACH SOUTH,Alameda Point Encinal Beach South,East Bay Parks District,kapali_koy,0,0.047619047619047616,21,veri yetersiz
+762,CBCW1,Bolsa Chica Wetlands,Orange,acik_plaj,0,0.0,30,dusuk
+763,ONB39,Los Trancos,Orange,dere_drenaj,0,0.024305555555555556,288,orta
+765,TRFCYND,T-Street Beach - Downcoast,Orange,dere_drenaj,0,0.0,60,dusuk
+767,EMRLDD,Emerald Bay - Downcoast,Orange,acik_plaj,0,0.019230769230769232,52,dusuk
+769,MAINBCD,Laguna Main Beach - Downcoast,Orange,dere_drenaj,0,0.04054054054054054,74,orta
+770,MAINBCU,Laguna Main Beach - Upcoast,Orange,dere_drenaj,0,0.05555555555555555,36,orta
+771,BGCD,Little Corona - Downcoast,Orange,dere_drenaj,0,0.08823529411764706,170,yuksek
+772,BGCU,Little Corona - Upcoast,Orange,dere_drenaj,0,0.060240963855421686,166,orta
+773,MDCD,Muddy Creek - Downcoast,Orange,dere_drenaj,0,0.005952380952380952,168,dusuk
+774,MDCU,Muddy Creek - Upcoast,Orange,acik_plaj,1,0.011235955056179775,89,dusuk
+775,PPCD,Pelican Point - Downcoast,Orange,dere_drenaj,0,0.012269938650306749,163,dusuk
+776,PPCU,Pelican Point - Upcoast,Orange,dere_drenaj,0,0.0,49,dusuk
+777,DSB5D,North Beach - Downcoast,Orange,dere_drenaj,0,0.38235294117647056,68,yuksek
+778,DSB5U,North Beach - Upcoast,Orange,dere_drenaj,0,0.4583333333333333,24,veri yetersiz
+779,MB-205,Mission Bay Vacation Isle North Cove,San Diego,kapali_koy,0,0.1574074074074074,54,yuksek
+781,WP0000188,Summerland Beach,Santa Barbara,dere_drenaj,0,0.05913978494623656,186,orta
+782,Linda Mar Beach #5,Linda Mar Beach # 555,San Mateo,dere_drenaj,0,0.2413793103448276,174,yuksek
+783,Linda Mar Beach #6,Linda Mar Beach #6,San Mateo,acik_plaj,0,0.0,40,dusuk
+784,Lakeshore Park Rec Center,Lakeshore Park Rec Center,San Mateo,kapali_koy,0,0.16379310344827586,116,yuksek
+785,Kiteboard Beach,"Kiteboard Beach, at the end of Lakeside Drive",San Mateo,kapali_koy,0,0.13333333333333333,105,yuksek
+791,BAY#202.5_SL,Crissy Field West,San Francisco,kapali_koy,0,0.0,116,dusuk
+793,DPH 004B,Puerco Beach at life guard station near bridge,Los Angeles,dere_drenaj,0,0.046357615894039736,151,orta
+794,DPH 005B,In front of Trivoli Bay Vila Treatment Plant on Dan Blocker State Beach,Los Angeles,dere_drenaj,0,0.014184397163120567,141,dusuk
+795,DPH 007B,Westward Beach just east of Zuma Creek  on Point Dume County Beach,Los Angeles,dere_drenaj,0,0.028735632183908046,174,orta
+796,DPH 008B,Zuma Beach 50 yds east of Trancas Bridge,Los Angeles,dere_drenaj,0,0.03468208092485549,173,orta
+797,DPH 009B,Nicholas Beach 100 ft west of lifeguard tower,Los Angeles,acik_plaj,0,0.01764705882352941,170,dusuk
+798,DPH 010B,Leo Carillo Beach 35000 Pacific Coast Highway,Los Angeles,dere_drenaj,0,0.10674157303370786,178,yuksek
+799,DPH 102B,Pacific Palisades. At chainlink fence. on Will Rogers Beach,Los Angeles,acik_plaj,0,0.031914893617021274,188,orta
+800,DPH 103B,50 yards south of  storm drain on Will Rogers Beach,Los Angeles,dere_drenaj,0,0.021505376344086023,186,orta
+801,DPH 104B,Montana 50 yards south of storm drain on Santa Monica State Beach,Los Angeles,dere_drenaj,0,0.036458333333333336,192,orta
+802,DPH 105B,Wilshire 50 yards south of storm drain on Santa Monica State Beach,Los Angeles,dere_drenaj,0,0.08247422680412371,194,yuksek
+803,DPH 107B,Brooks 50 yards south of storm drain on Venice City Beach,Los Angeles,dere_drenaj,0,0.05641025641025641,195,orta
+804,DPH 112B,Grand Ave. 50 yards south of storm drain,Los Angeles,dere_drenaj,0,0.01092896174863388,183,dusuk
+805,DPH 113B,28th Street 50 yards south of storm drain,Los Angeles,dere_drenaj,0,0.01092896174863388,183,dusuk
+806,DPH 115B,Herdondo 50 yards north of storm drain,Los Angeles,dere_drenaj,0,0.05027932960893855,179,orta
+807,SMB-7-4,Abalone Cove,Los Angeles,acik_plaj,0,0.0,111,dusuk
+808,SMB-7-1,Malaga Cove,Los Angeles,acik_plaj,0,0.00819672131147541,122,dusuk
+809,SMB-7-2,Bluff Cove,Los Angeles,acik_plaj,0,0.0,124,dusuk
+811,Crown Crab Cove,Crab Cove,East Bay Parks District,kapali_koy,0,0.22058823529411764,68,yuksek
+812,Pillar Point #5,Pillar Point #5 (local name = Capistrano),San Mateo,kapali_koy,0,0.27717391304347827,92,yuksek
+813,Pillar Point #9,local name = outter harbor,San Mateo,kapali_koy,0,0.35555555555555557,90,yuksek
+815,SI-010,1000 ft south of Scripps Pier,San Diego,acik_plaj,0,0.0,124,dusuk
+816,SI-020,250 feet sout of Scripps Pier,San Diego,acik_plaj,0,0.0,124,dusuk
+817,SI-030,500 feet north of Scripps Pier,San Diego,acik_plaj,0,0.0,124,dusuk
+818,2500,La Conchita Beach,Ventura,dere_drenaj,0,0.0,9,veri yetersiz
+819,8100,Mondos Cove Beach,Ventura,acik_plaj,0,,0,veri yetersiz
+820,49500,County Line Beach,Ventura,acik_plaj,0,0.0,45,dusuk
+821,ACM1D,Aliso Creek Interface - Downcoast,Orange,dere_drenaj,0,0.029411764705882353,34,orta
+822,ACM1U,Aliso Creek Interface - Upcoast,Orange,dere_drenaj,0,0.0,34,dusuk
+823,ACM1Z,Aliso Creek Interface - Zero Point,Orange,dere_drenaj,0,0.045454545454545456,110,orta
+824,BCO1,Sample location at center of bridge crossing inlet to wetlands,Orange,acik_plaj,0,0.025,80,orta
+826,BLUBRDD,Bluebird Canyon Drive - Downcoast,Orange,acik_plaj,0,0.045454545454545456,66,orta
+827,BLUBRDU,Bluebird Canyon Drive - Upcoast,Orange,acik_plaj,0,0.0273972602739726,73,orta
+828,BLUBRDZ,Bluebird Canyon Drive - Zero Point,Orange,dere_drenaj,0,0.058823529411764705,102,orta
+829,BLULGND,Blue Lagoon - Downcoast,Orange,acik_plaj,1,0.0,40,dusuk
+830,BLULGNU,Blue Lagoon - Upcoast,Orange,acik_plaj,1,0.0,38,dusuk
+831,BLULGNZ,Blue Lagoon - Zero Point,Orange,dere_drenaj,0,0.0,85,dusuk
+834,CLEOZ,Cleo Street drain - Zero Point,Orange,dere_drenaj,0,0.21428571428571427,28,veri yetersiz
+837,CSBBR1Z,Capistrano Bay Community Beach,Orange,acik_plaj,0,0.08695652173913043,23,veri yetersiz
+843,DSB1Z,Doheny State Beach - End of the park,Orange,acik_plaj,0,0.00909090909090909,110,dusuk
+846,DSB4Z,Doheny State Beach - South Day Use Area Drain,Orange,dere_drenaj,0,0.03669724770642202,109,orta
+847,DSB5Z,North Beach - Zero Point,Orange,dere_drenaj,0,0.2540983606557377,122,yuksek
+850,DUMONDZ,Victoria Beach - Zero Point,Orange,dere_drenaj,0,0.0,104,dusuk
+851,ELMOROD,Projection of El Moro Creek,Orange,dere_drenaj,0,0.0,32,dusuk
+852,ELMOROU,,Orange,dere_drenaj,0,0.0,28,veri yetersiz
+853,ELMOROZ,Projection of El Moro Creek,Orange,dere_drenaj,0,0.0,110,dusuk
+854,EMRLDZ,Emerald Bay - Zero Point,Orange,dere_drenaj,0,0.008928571428571428,112,dusuk
+857,HEISLRZ,Divers Cove at Cliff Drive - Zero Point,Orange,dere_drenaj,0,0.03773584905660377,106,orta
+863,LINDALZ,Linda Lane - Zero Point,Orange,dere_drenaj,0,0.053763440860215055,93,orta
+864,MAINBCZ,Laguna Main Beach - Zero Point,Orange,dere_drenaj,0,0.07079646017699115,113,yuksek
+867,MARIPOZ,Mariposa Street - Zero Point,Orange,dere_drenaj,0,0.016129032258064516,62,dusuk
+871,PEARLZ,Pearl Street drain - Zero Point,Orange,dere_drenaj,0,0.03125,64,orta
+872,PIERD,,Orange,acik_plaj,0,0.046875,64,orta
+873,PIERU,,Orange,acik_plaj,0,0.03076923076923077,65,orta
+874,PIERZ,San Clemente Pier - Zero Point,Orange,dere_drenaj,0,0.18095238095238095,105,yuksek
+875,POCHED,Poche Beach - Downcoast,Orange,dere_drenaj,0,0.07228915662650602,83,yuksek
+876,POCHEU,Poche Beach - Upcoast,Orange,dere_drenaj,0,0.03409090909090909,88,orta
+877,POCHEZ,Poche Beach - Zero Point,Orange,dere_drenaj,0,0.3274336283185841,113,yuksek
+881,RIVERAZ,Riviera Beach - Zero Point,Orange,dere_drenaj,0,0.0,76,dusuk
+888,SCM1D,Salt Creek Ocean Interface at Monarch Beach - Downcoast,Orange,dere_drenaj,0,0.0990990990990991,111,yuksek
+889,SCM1U,,Orange,dere_drenaj,0,0.08108108108108109,37,yuksek
+890,SCM1Z,Salt Creek Ocean Interface at Monarch Beach - Zero Point,Orange,dere_drenaj,0,0.4690265486725664,113,yuksek
+891,SJC1D,San Juan Creek Ocean Interface at Doheny State Beach - Downcoast,Orange,dere_drenaj,0,0.2542372881355932,59,yuksek
+892,SJC1U,San Juan Creek Ocean Interface at Doheny State Beach - Upcoast,Orange,dere_drenaj,0,0.15254237288135594,59,yuksek
+893,SJC1Z,San Juan Creek Ocean Interface at Doheny State Beach - Zero Point,Orange,dere_drenaj,0,0.1875,128,yuksek
+894,TRFCYNZ,T-Street Beach - Zero Point,Orange,dere_drenaj,0,0.0625,96,orta
+897,VICTRAZ,Hotel Laguna - Zero Point,Orange,dere_drenaj,0,0.019801980198019802,101,dusuk
+900,WESTZ,West Street drain - Zero Point,Orange,dere_drenaj,0,0.0,105,dusuk
+901,PICOZ,North Beach,Orange,dere_drenaj,0,0.09574468085106383,94,yuksek
+903,PICOD,North Beach,Orange,dere_drenaj,0,0.08333333333333333,24,veri yetersiz
+904,HSB23,100 yards west of the pier (creek outfall),San Luis Obispo,dere_drenaj,0,0.03333333333333333,60,orta
+905,CAY16,North of pier at creek outfall,San Luis Obispo,dere_drenaj,0,0.05063291139240506,79,orta
+906,AB10,350 yards west of pier (creek outfall),San Luis Obispo,dere_drenaj,0,0.054878048780487805,82,orta
+933,O488,Cowell Beach West of Wharf,Santa Cruz,dere_drenaj,0,0.0794392523364486,107,yuksek
+935,O478,Main Beach 25 yrds east of wharf,Santa Cruz,acik_plaj,0,0.1282051282051282,39,yuksek
+936,O493,Cowell Beach at Cave (Collins),Santa Cruz,acik_plaj,0,0.25,4,veri yetersiz
+940,BAY#320_SL,Islais creek at Islais Landing,San Francisco,dere_drenaj,0,0.04225352112676056,71,orta
+944,BAY#220_SL,Mission creek at kayak landing,San Francisco,dere_drenaj,0,0.0,54,dusuk
+959,DPH 122,50 yrds from Ballona Creek,Los Angeles,dere_drenaj,0,0.03773584905660377,106,orta
+962,DPH 002B,50 yrds west of Malibu Pier,Los Angeles,acik_plaj,0,0.0970873786407767,103,yuksek
+963,Erckenbrack Park,"Erckenbrack Park, at beach",San Mateo,kapali_koy,0,0.2962962962962963,54,yuksek
+965,Wharf-East,East side of municipal wharf,Santa Cruz,acik_plaj,0,0.02857142857142857,35,orta
+966,Cowell,Mid point along coast between rocks and wharf,Santa Cruz,acik_plaj,0,0.052083333333333336,48,orta
+967,Cowell-BC,225 feet west of wharf,Santa Cruz,dere_drenaj,0,0.16216216216216217,37,yuksek
+968,Cowell-CW,75 feet west of wharf,Santa Cruz,acik_plaj,0,0.10810810810810811,37,yuksek
+969,Main,450 feet east of wharf,Santa Cruz,acik_plaj,0,0.16326530612244897,49,yuksek
+970,Main-B,150 feet east of wharf,Santa Cruz,acik_plaj,0,0.16216216216216217,37,yuksek
+971,Main-C,215 feet east of wharf,Santa Cruz,acik_plaj,0,0.10810810810810811,37,yuksek
+974,ELPORTALZ,El Portal Beach,Orange,acik_plaj,0,0.017857142857142856,56,dusuk
+975,SLINDALZ,South Linda Lane - Zero Point,Orange,dere_drenaj,0,0.04285714285714286,70,orta
+977,MDRH-1,Playground,Los Angeles,kapali_koy,0,0.3779527559055118,508,yuksek
+978,MDRH-3,Kayak Area,Los Angeles,kapali_koy,0,0.45,140,yuksek
+979,SMB-3-6,Rose Avenue Storm Drain,Los Angeles,dere_drenaj,0,0.033707865168539325,89,orta
+993,SMB-1-13,Sweet Water Canyon SD,Los Angeles,dere_drenaj,0,0.04819277108433735,83,orta
+1003,SMB-1-3,Open Beach,Los Angeles,acik_plaj,0,0.0,39,dusuk
+1005,SMB-1-14,Los Flores Creek,Los Angeles,dere_drenaj,0,0.013513513513513514,74,dusuk
+1006,SMB-1-16,Pena Creek,Los Angeles,dere_drenaj,1,0.047058823529411764,85,orta
+1007,SMB-1-17,Santa Monica Canyon SD,Los Angeles,belirsiz,1,0.0,36,dusuk
+1012,SMB-2-11,North Westchester SD,Los Angeles,acik_plaj,0,0.033707865168539325,89,orta
+1013,SMB-2-1,Castle Rock SD,Los Angeles,dere_drenaj,1,0.17391304347826086,92,yuksek
+1032,Marlin Park,"Marlin Park, at beach",San Mateo,kapali_koy,0,0.16981132075471697,53,yuksek
+1033,"Gull Park, Foster City","Gull Park, at beach",San Mateo,kapali_koy,0,0.1509433962264151,53,yuksek
+1036,IB-069,Silver Strand - Lifeguard Tower,San Diego,acik_plaj,0,0.0,22,veri yetersiz
+1037,IB-068,Silver Strand - Guard Shack,San Diego,acik_plaj,0,0.007692307692307693,130,dusuk
+1038,IB-079,Avenida Lunar,San Diego,acik_plaj,0,0.006172839506172839,162,dusuk
+1101,BAY#230_SL,Crane Cove Park,San Francisco,kapali_koy,0,0.034482758620689655,29,veri yetersiz
+1103,PL-082,Cable St (D8-B),San Diego,acik_plaj,0,0.08888888888888889,45,yuksek
+1120,Linda Mar Beach #7,Linda Mar Beach #7 (S. pump station),San Mateo,acik_plaj,0,0.037037037037037035,27,veri yetersiz
