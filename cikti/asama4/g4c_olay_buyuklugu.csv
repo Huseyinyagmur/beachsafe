@@ -1,0 +1,25 @@
+tip,miktar,ilk,istasyon_olay,medyan_mm
+acik_plaj,"2,5-10 mm",diger,9157,5.099999904632568
+acik_plaj,"2,5-10 mm",ilk yagis,613,4.800000190734863
+acik_plaj,10-25 mm,diger,5988,15.299999952316284
+acik_plaj,10-25 mm,ilk yagis,303,16.0
+acik_plaj,>=25 mm,diger,5826,45.1999990940094
+acik_plaj,>=25 mm,ilk yagis,252,39.099998474121094
+butun tipler,"2,5-10 mm",diger,20181,5.099999904632568
+butun tipler,"2,5-10 mm",ilk yagis,1328,4.800000190734863
+butun tipler,10-25 mm,diger,13157,15.199999809265137
+butun tipler,10-25 mm,ilk yagis,607,16.499999523162842
+butun tipler,>=25 mm,diger,13468,46.69999980926514
+butun tipler,>=25 mm,ilk yagis,487,38.59999942779541
+dere_drenaj,"2,5-10 mm",diger,5971,5.099999904632568
+dere_drenaj,"2,5-10 mm",ilk yagis,356,4.599999904632568
+dere_drenaj,10-25 mm,diger,4293,15.199999809265137
+dere_drenaj,10-25 mm,ilk yagis,189,15.499999761581421
+dere_drenaj,>=25 mm,diger,4820,48.64999997615814
+dere_drenaj,>=25 mm,ilk yagis,166,38.59999942779541
+kapali_koy,"2,5-10 mm",diger,5053,4.800000190734863
+kapali_koy,"2,5-10 mm",ilk yagis,359,5.3999998569488525
+kapali_koy,10-25 mm,diger,2876,14.999999523162842
+kapali_koy,10-25 mm,ilk yagis,115,18.299999952316284
+kapali_koy,>=25 mm,diger,2822,47.59999942779541
+kapali_koy,>=25 mm,ilk yagis,69,37.59999990463257

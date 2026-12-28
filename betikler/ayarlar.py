@@ -169,4 +169,9 @@ KURU_GRUPLARI = 5             # kuru seviyeye gore esit buyuklukte istasyon grup
 # ------------------------------------------------------------ Ham veriyle grup dogrulamasi (Asama 4c, 29-31)
 BOOT_GRUP = 1000              # 29: istasyon kumeli bootstrap tekrari [proje]
 TOHUM_GRUP = 2026             # 29: rastgele sayi tohumu [proje]
+# Ham fazla riskte kuru seviye her olcumun KENDI istasyonunun kis kuru oranidir (Asama 2'deki istasyon ici
+# karsilastirmayla tutarli). Yagis sonrasi olcumler kirli istasyonlarda yogunlasirsa tipin ortak kuru orani fazla
+# riski sisirir; istasyon ici fark bu yanliligi onler. Tipin ortak kuru orani duyarlilik analizidir [kullanici karari]
+KURU_YONTEMI = "istasyon"
+KURU_YONTEMI_DUYARLILIK = "tip"
 KIRLILIK_SINIRLARI = [0.02, 0.07]  # kis kuru referansi: < 0,02 dusuk, 0,02-0,07 orta, > 0,07 yuksek [kullanici karari]

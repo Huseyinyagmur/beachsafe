@@ -2,15 +2,19 @@
 Okur : veri/model_veri.parquet (21), veri/tahmin_lojistik.parquet (23), veri/tahmin_egim.parquet (26),
        veri/toparlanma_olasilik.parquet (27)
 Yazar: veri/grup_toparlanma.parquet (grup toparlanma gunleri, butun veri ve bootstrap; 30 okur),
-       cikti/asama4/g4c_ham_fark.csv, cikti/asama4/g4c_yakinlik.csv (30 okur), cikti/asama4/g4c_dogrulama.md,
-       sekiller/g24_ham_model.png
+       cikti/asama4/g4c_ham_fark.csv, cikti/asama4/g4c_yakinlik.csv, cikti/asama4/g4c_olay_buyuklugu.csv (30 okur),
+       cikti/asama4/g4c_dogrulama.md, sekiller/g24_ham_model.png
 Kullanim: python betikler/29_ham_grup_dogrulama.py   (once 26 ve 27)
 
 Grup: istasyon tipi x yagis miktari sinifi x sezonun ilk yagisi mi. Yalniz Kasim-Mart satirlari kullanilir,
 cunku toparlanma senaryolari (25-28) kis icin kuruldu.
-  Ham fazla risk   : gun k'daki asim orani - ayni tipin kis kuru gun asim orani. Model kullanilmaz.
-  Model fazla riski: ayni satirlarda sezon disarida tahminlerin ortalamasi - ayni tipin kuru satirlarindaki
-                     tahmin ortalamasi. Boylece ham deger ile modeller ayni satirlarda karsilastirilir.
+  Ham fazla risk   : gun k'daki asim orani - kuru seviye. Model kullanilmaz.
+  Model fazla riski: ayni satirlarda sezon disarida tahminlerin ortalamasi - ayni kuru seviye, tahminlerle.
+                     Boylece ham deger ile modeller ayni satirlarda karsilastirilir.
+  Kuru seviye (kuru_yontemi):
+    istasyon (ana, KURU_YONTEMI): her olcumden kendi istasyonunun kis kuru orani cikarilir. Kis kuru gunu
+                                   MIN_KURU'dan az olan istasyon bu yonteme girmez.
+    tip (duyarlilik)            : tipin butun kis kuru gunlerinin ortak orani cikarilir.
 Guven araligi: istasyonlar tip icinde yerine koyarak yeniden orneklenir (istasyon kumeli bootstrap). Modellerin
 araligi yalniz istasyon orneklemini kapsar, modelin yeniden kurulmasini kapsamaz.
 Toparlanma gunu: grup egrisinin esigin altina ilk indigi gun (ortak.toparlanma_gunu); 11 = 10 gunde donmedi.
@@ -20,7 +24,8 @@ egri birkac olcume dayandigi icin modeller ham veriyle sinanmaz.
 import numpy as np
 import pandas as pd
 
-from ayarlar import BOOT_GRUP, DELTA, KURAL_GUN, MIN_KURU, SENARYOLAR, TOHUM_GRUP
+from ayarlar import (BOOT_GRUP, DELTA, KURAL_GUN, KURU_YONTEMI, KURU_YONTEMI_DUYARLILIK, MIN_KURU, SENARYOLAR,
+                     TOHUM_GRUP)
 from grafik import RENK, YAZI2, plt
 from ortak import (GRUP_TIPLERI, GUN_SAYISI, MIKTAR_ADLARI, esik_listesi, metin_yaz, miktar_sinifi,
                    oran_toparlanma_gunu, parquet_yaz, sinanabilir_gruplar, sorgu, tablo_md, toparlanma_gunu, yol)
@@ -29,6 +34,7 @@ KAYNAKLAR = {"ham": "asim", "Asama 4": "asama4", "istasyon x yagis": "egim"}  # 
 MODELLER = ["Asama 4", "istasyon x yagis"]
 ILK_ADLARI = ["diger", "ilk yagis"]  # ilk_yagis = 0 ve 1
 GEC_GUN = KURAL_GUN + 1              # 72 saat sonrasi: 4-10. gun
+KURU_YONTEMLERI = [KURU_YONTEMI, KURU_YONTEMI_DUYARLILIK]
 
 
 def veriyi_oku():
@@ -77,6 +83,8 @@ def istasyon_toplamlari(satirlar):
         np.add.at(yagis_toplami, konum, deger[yagisli])
         toplamlar["yagis"][ad] = yagis_toplami
         toplamlar["kuru"][ad] = np.bincount(sira[kuru], weights=deger[kuru], minlength=len(istasyonlar))
+    # Istasyonun kendi kuru oranina yalniz yeterli kuru gunu varsa guvenilir; digerleri istasyon yontemine girmez.
+    toplamlar["yeterli"] = toplamlar["kuru_sayi"] >= MIN_KURU
     return toplamlar
 
 
@@ -90,60 +98,78 @@ def bootstrap_agirliklari(istasyon_sayisi, rastgele):
     return agirlik
 
 
-def grup_oranlari(toplamlar, agirlik):
-    """Her kaynak icin yagis sonrasi oran (tekrar, miktar, ilk, gun) ve kuru oran (tekrar,)."""
+def grup_oranlari(toplamlar, agirlik, kuru_yontemi):
+    """Her kaynak icin yagis sonrasi oran ve kuru seviye, ikisi de (tekrar, miktar, ilk, gun) boyutunda.
+
+    tip     : kuru seviye, tipin butun kuru gunlerinin orani; her hucrede ayni.
+    istasyon: kuru seviye, hucredeki olcumlerin kendi istasyonlarinin kuru oranlarinin olcum agirlikli
+              ortalamasi. Fark, olcum basina (asim - kendi istasyonunun kuru orani) ortalamasina esittir."""
+    if kuru_yontemi == "istasyon":
+        secili = toplamlar["yeterli"].astype(float)
+    else:
+        secili = np.ones(len(toplamlar["istasyon"]))
+    agirlik = agirlik * secili
     sayi = np.tensordot(agirlik, toplamlar["sayi"], axes=1)
-    kuru_sayi = agirlik @ toplamlar["kuru_sayi"]
     oranlar = {}
     for ad in KAYNAKLAR:
         # Bir yeniden ornekleme bir hucreye hic satir dusurmezse oran bos (NaN) kalir; sayisi ekrana yazilir.
         with np.errstate(invalid="ignore", divide="ignore"):
             yagisli = np.tensordot(agirlik, toplamlar["yagis"][ad], axes=1) / sayi
-        kuru = (agirlik @ toplamlar["kuru"][ad]) / kuru_sayi
+            if kuru_yontemi == "istasyon":
+                istasyon_kuru = toplamlar["kuru"][ad] / toplamlar["kuru_sayi"]
+                istasyon_kuru = np.where(toplamlar["yeterli"], istasyon_kuru, 0.0)
+                beklenen = toplamlar["sayi"] * istasyon_kuru[:, None, None, None]
+                kuru = np.tensordot(agirlik, beklenen, axes=1) / sayi
+            else:
+                tip_kuru = (agirlik @ toplamlar["kuru"][ad]) / (agirlik @ toplamlar["kuru_sayi"])
+                kuru = np.broadcast_to(tip_kuru[:, None, None, None], yagisli.shape)
         oranlar[ad] = (yagisli, kuru)
-    return oranlar, sayi
+    istasyon_sayisi = ((toplamlar["sayi"] > 0) & (secili[:, None, None, None] > 0)).sum(axis=0)
+    return oranlar, sayi, istasyon_sayisi
 
 
 def toparlanma_gunleri(yagisli, kuru):
     """Her esik icin grup egrisinin toparlanma gunu: {esik adi: (miktar, ilk, tekrar)}."""
-    # Tekrar eksenini sondan bir onceye almak, kuru oranin (tekrar,) ortak fonksiyonlarla yayilmasini saglar.
-    egri = np.moveaxis(yagisli, 0, 2)
     gunler = {}
     for esik_adi, olcu, esik in esik_listesi():
         if olcu == "mutlak":
-            gunler[esik_adi] = toparlanma_gunu(egri - kuru[:, None], esik)
+            gun = toparlanma_gunu(yagisli - kuru, esik)
         else:
-            gunler[esik_adi] = oran_toparlanma_gunu(egri, kuru, esik)
+            # Istasyon yonteminde kuru seviye gunden gune degisir; oran onceden alinip kuru seviye 1 verilir.
+            with np.errstate(invalid="ignore", divide="ignore"):
+                oran = (yagisli / kuru).reshape(-1, GUN_SAYISI)
+            gun = oran_toparlanma_gunu(oran, np.ones(len(oran)), esik).reshape(yagisli.shape[:-1])
+        # (tekrar, miktar, ilk) -> (miktar, ilk, tekrar): uzun tablo bu sirayla acilir.
+        gunler[esik_adi] = np.moveaxis(gun, 0, 2)
     return gunler
 
 
-def uzun_tablo(gunler, kaynak, tip):
-    """Toparlanma gunlerini kaynak, tip, miktar, ilk, esik, tekrar satirlarina acar."""
+def uzun_tablo(gunler, kaynak, tip, kuru_yontemi):
+    """Toparlanma gunlerini kuru yontemi, kaynak, tip, miktar, ilk, esik, tekrar satirlarina acar."""
     parcalar = []
     for esik_adi, dizi in gunler.items():
         miktar_sirasi, ilk_sirasi, tekrar = np.indices(dizi.shape)
         parcalar.append(pd.DataFrame({
-            "kaynak": kaynak, "tip": tip,
+            "kuru_yontemi": kuru_yontemi, "kaynak": kaynak, "tip": tip,
             "miktar": np.array(MIKTAR_ADLARI)[miktar_sirasi.ravel()],
             "ilk": np.array(ILK_ADLARI)[ilk_sirasi.ravel()],
             "esik": esik_adi, "tekrar": tekrar.ravel(), "toparlanma_gunu": dizi.ravel()}))
     return pd.concat(parcalar, ignore_index=True)
 
 
-def egri_tablosu(oranlar, sayi, toplamlar, tip):
+def egri_tablosu(oranlar, sayi, istasyon_sayisi, tip, kuru_yontemi):
     """Gun bazinda fazla risk: butun veri degeri ve %95 bootstrap araligi, her kaynak icin."""
-    istasyon_sayisi = (toplamlar["sayi"] > 0).sum(axis=0)
     parcalar = []
     for ad, (yagisli, kuru) in oranlar.items():
-        fark = yagisli - kuru[:, None, None, None]
+        fark = yagisli - kuru
         alt, ust = np.nanpercentile(fark[1:], [2.5, 97.5], axis=0)
         miktar_sirasi, ilk_sirasi, gun = np.indices(fark.shape[1:])
         parcalar.append(pd.DataFrame({
-            "kaynak": ad, "tip": tip,
+            "kuru_yontemi": kuru_yontemi, "kaynak": ad, "tip": tip,
             "miktar": np.array(MIKTAR_ADLARI)[miktar_sirasi.ravel()],
             "ilk": np.array(ILK_ADLARI)[ilk_sirasi.ravel()],
             "gun": gun.ravel(), "olcum": sayi[0].ravel().astype(int), "istasyon": istasyon_sayisi.ravel(),
-            "oran": yagisli[0].ravel(), "kuru_oran": kuru[0], "fazla_risk": fark[0].ravel(),
+            "oran": yagisli[0].ravel(), "kuru_oran": kuru[0].ravel(), "fazla_risk": fark[0].ravel(),
             "ga_alt": alt.ravel(), "ga_ust": ust.ravel()}))
     return pd.concat(parcalar, ignore_index=True)
 
@@ -151,38 +177,29 @@ def egri_tablosu(oranlar, sayi, toplamlar, tip):
 def tip_hesabi(satirlar, tip, rastgele):
     """Bir tip icin bootstrap'li grup egrileri ve toparlanma gunleri."""
     toplamlar = istasyon_toplamlari(satirlar[satirlar["tip"] == tip])
+    # Iki yontem ayni yeniden orneklemeyi kullanir; boylece aralarindaki fark ornekleme farki degildir.
     agirlik = bootstrap_agirliklari(len(toplamlar["istasyon"]), rastgele)
-    oranlar, sayi = grup_oranlari(toplamlar, agirlik)
-    bos_hucre = int(np.isnan(oranlar["ham"][0][1:]).sum())
-    print(f"   {tip}: {len(toplamlar['istasyon'])} istasyon, satirsiz kalan bootstrap hucresi {bos_hucre}")
-    gunler = pd.concat([uzun_tablo(toparlanma_gunleri(*oranlar[ad]), ad, tip) for ad in KAYNAKLAR],
-                       ignore_index=True)
-    return egri_tablosu(oranlar, sayi, toplamlar, tip), gunler
+    print(f"   {tip}: {len(toplamlar['istasyon'])} istasyon, kendi kuru orani yeterli "
+          f"{int(toplamlar['yeterli'].sum())}")
+    egri_parcalari, gun_parcalari = [], []
+    for kuru_yontemi in KURU_YONTEMLERI:
+        oranlar, sayi, istasyon_sayisi = grup_oranlari(toplamlar, agirlik, kuru_yontemi)
+        bos_hucre = int(np.isnan(oranlar["ham"][0][1:]).sum())
+        print(f"      {kuru_yontemi}: satirsiz kalan bootstrap hucresi {bos_hucre}")
+        egri_parcalari.append(egri_tablosu(oranlar, sayi, istasyon_sayisi, tip, kuru_yontemi))
+        for ad in KAYNAKLAR:
+            gun_parcalari.append(uzun_tablo(toparlanma_gunleri(*oranlar[ad]), ad, tip, kuru_yontemi))
+    return pd.concat(egri_parcalari, ignore_index=True), pd.concat(gun_parcalari, ignore_index=True)
 
 
-def eslesmeli_ham_fark(satirlar):
-    """Bilesim sinamasi: her olcumden kendi istasyonunun kis kuru oranini cikarir, grup ortalamasini alir.
-
-    Tipin ortak kuru orani, yagistan sonra daha cok olculen istasyonlar kirliyse fazla riski sisirebilir.
-    Yalniz en az MIN_KURU kuru gunu olan istasyonlar kullanilir."""
-    kuru = satirlar[satirlar["olay_sonrasi"] == 0]
-    kuru_ozet = kuru.groupby("istasyon")["asim"].agg(["mean", "size"])
-    kuru_oran = kuru_ozet.loc[kuru_ozet["size"] >= MIN_KURU, "mean"]
-    yagisli = satirlar[(satirlar["olay_sonrasi"] == 1) & satirlar["ilk_yagis"].notna()].copy()
-    yagisli["istasyon_kuru"] = yagisli["istasyon"].map(kuru_oran)
-    yagisli = yagisli[yagisli["istasyon_kuru"].notna()]
-    yagisli["fark"] = yagisli["asim"] - yagisli["istasyon_kuru"]
-    yagisli["ilk"] = np.array(ILK_ADLARI)[yagisli["ilk_yagis"].astype(int)]
-    yagisli["miktar"] = yagisli["miktar"].astype(str)
-    ozet = yagisli.groupby(["tip", "miktar", "ilk", "gun"])["fark"].mean()
-    egri = ozet.unstack("gun").reindex(columns=range(GUN_SAYISI))
-    gunler = toparlanma_gunu(egri.to_numpy(), DELTA)
-    return pd.Series(gunler, index=egri.index, name="ham (istasyon eslesmeli)")
+def yontem(tablo, kuru_yontemi):
+    """Tablonun bir kuru yontemine ait satirlari."""
+    return tablo[tablo["kuru_yontemi"] == kuru_yontemi]
 
 
 def nokta_ve_aralik(gunler):
     """Her grup ve esik icin butun veri toparlanma gunu, %95 araligi ve 72 saati asan tekrar payi."""
-    anahtar = ["kaynak", "tip", "miktar", "ilk", "esik"]
+    anahtar = ["kuru_yontemi", "kaynak", "tip", "miktar", "ilk", "esik"]
     butun = gunler[gunler["tekrar"] == 0].set_index(anahtar)["toparlanma_gunu"].rename("gun")
     tekrarlar = gunler[gunler["tekrar"] > 0].copy()
     tekrarlar["sonra"] = tekrarlar["toparlanma_gunu"] > KURAL_GUN
@@ -202,17 +219,24 @@ def gun_metni(satir):
     return f"{yaz(satir['gun'])} [{yaz(satir['alt'])}-{yaz(satir['ust'])}]"
 
 
-def toparlanma_karsilastirmasi(ozet, eslesmeli, sinanabilir):
-    """Ana esikte (fark < DELTA) her grup icin ham, eslesmeli ham ve iki modelin toparlanma gunu."""
-    ana = ozet[ozet["esik"] == f"fark < {DELTA:g}"].copy()
+def karsilastirma_metinleri(ozet, kuru_yontemi, sinanabilir):
+    """Ana esikte bir kuru yonteminin grup x kaynak toparlanma gunu metinleri."""
+    ana = yontem(ozet, kuru_yontemi)
+    ana = ana[ana["esik"] == f"fark < {DELTA:g}"].copy()
     ana["metin"] = ana.apply(gun_metni, axis=1)
     tablo = ana.pivot_table(index=["tip", "miktar", "ilk"], columns="kaynak", values="metin", aggfunc="first")
     tablo = tablo[list(KAYNAKLAR)]
-    tablo["ham (istasyon eslesmeli)"] = eslesmeli.reindex(tablo.index).map(
-        lambda gun: "donmedi" if gun >= GUN_SAYISI else str(int(gun)))
     # Sinanamayan grupta ham deger birkac olcume dayanir; sayi olarak yazilirsa sonuc gibi okunur.
     yetersiz = ~sinanabilir.reindex(tablo.index)
-    tablo.loc[yetersiz, ["ham", "ham (istasyon eslesmeli)"]] = "sinanamaz"
+    tablo.loc[yetersiz, "ham"] = "sinanamaz"
+    return tablo
+
+
+def toparlanma_karsilastirmasi(ozet, sinanabilirler):
+    """Ana yontemle ham ve iki modelin toparlanma gunu; yaninda tip kuru oraniyla ham deger (duyarlilik)."""
+    tablo = karsilastirma_metinleri(ozet, KURU_YONTEMI, sinanabilirler[KURU_YONTEMI])
+    duyarlilik = karsilastirma_metinleri(ozet, KURU_YONTEMI_DUYARLILIK, sinanabilirler[KURU_YONTEMI_DUYARLILIK])
+    tablo[f"ham ({KURU_YONTEMI_DUYARLILIK} kuru orani)"] = duyarlilik["ham"]
     return siralanmis(tablo.reset_index())
 
 
@@ -262,7 +286,9 @@ def yakinlik_ozeti(yakinlik):
 
 
 def genel_yakinlik(yakinlik, egriler, yakinlik_genis):
-    """Butun gruplarin olcum sayisiyla agirlikli ortalama uzakligi ve daha yakin oldugu grup sayisi."""
+    """Butun gruplarin olcum sayisiyla agirlikli ortalama uzakligi ve daha yakin oldugu grup sayisi.
+
+    egriler ve yakinlik tek bir kuru yontemine aittir."""
     olcum = egriler[(egriler["kaynak"] == "ham")].groupby(["tip", "miktar", "ilk"], observed=True)["olcum"].sum()
     birlesik = yakinlik.join(olcum.rename("olcum"), on=["tip", "miktar", "ilk"])
     satirlar = []
@@ -289,10 +315,12 @@ def senaryo_medyanlari():
 
 
 def olay_buyuklukleri(satirlar):
-    """Her tip ve miktar sinifinda olay sayisi ve olay toplam yagisinin medyani (senaryolarla kiyas icin)."""
+    """Her tip ve miktar sinifinda istasyon-olay sayisi ve olay toplam yagisinin medyani; 'butun tipler' dahil."""
     olaylar = satirlar[(satirlar["olay_sonrasi"] == 1) & satirlar["ilk_yagis"].notna()].drop_duplicates("olay_id")
     olaylar = olaylar.assign(ilk=np.array(ILK_ADLARI)[olaylar["ilk_yagis"].astype(int)],
                              miktar=olaylar["miktar"].astype(str))
+    # Butun tipler satiri, sutun basligindaki "medyan" degerinin kaynagidir (30).
+    olaylar = pd.concat([olaylar, olaylar.assign(tip="butun tipler")], ignore_index=True)
     ozet = olaylar.groupby(["tip", "miktar", "ilk"]).agg(istasyon_olay=("olay_id", "size"),
                                                           medyan_mm=("toplam_mm", "median"))
     return siralanmis(ozet.reset_index())
@@ -309,7 +337,7 @@ def gun_tablosu(egriler, tip, miktar):
 
 
 def sekil_ciz(egriler):
-    """>=25 mm: ham fazla risk (%95 aralikla) ve iki modelin tahmini; satir ilk yagis, sutun tip."""
+    """>=25 mm, ana kuru yontemi: ham fazla risk (%95 aralikla) ve iki model; satir ilk yagis, sutun tip."""
     miktar = MIKTAR_ADLARI[-1]
     fig, eksenler = plt.subplots(len(ILK_ADLARI), len(GRUP_TIPLERI), figsize=(11, 6.4), sharex=True, sharey=True)
     for satir, ilk in enumerate(ILK_ADLARI):
@@ -329,8 +357,8 @@ def sekil_ciz(egriler):
                 eksen.set_xlabel("yagistan sonraki gun")
         eksenler[satir, 0].set_ylabel("fazla risk")
     eksenler[0, 0].legend(fontsize=8)
-    fig.suptitle(f"{miktar} sonrasi, kis: ham fazla risk ve modeller (noktali: DELTA, kesikli: 72 saat)",
-                 fontsize=11)
+    fig.suptitle(f"{miktar} sonrasi, kis, kuru seviye: {KURU_YONTEMI}. Ham fazla risk ve modeller "
+                 "(noktali: DELTA, kesikli: 72 saat)", fontsize=11)
     fig.savefig(yol("sekiller", "g24_ham_model.png"), bbox_inches="tight")
     plt.close(fig)
 
@@ -351,44 +379,58 @@ def main():
         gun_parcalari.append(gunler)
     egriler = pd.concat(egri_parcalari, ignore_index=True)
     gunler = pd.concat(gun_parcalari, ignore_index=True)
-    parquet_yaz(gunler, "grup_toparlanma.parquet", "kaynak, tip, miktar, ilk, esik, tekrar")
+    parquet_yaz(gunler, "grup_toparlanma.parquet", "kuru_yontemi, kaynak, tip, miktar, ilk, esik, tekrar")
     egriler.to_csv(yol("cikti", "asama4", "g4c_ham_fark.csv"), index=False)
+    olaylar = olay_buyuklukleri(satirlar)
+    olaylar.to_csv(yol("cikti", "asama4", "g4c_olay_buyuklugu.csv"), index=False)
 
     print("3/5 Toparlanma gunleri ve yakinlik...")
     ozet = nokta_ve_aralik(gunler)
-    eslesmeli = eslesmeli_ham_fark(satirlar)
-    sinanabilir = sinanabilir_gruplar(egriler)
-    print(f"   sinanabilir grup {int(sinanabilir.sum())} / {len(sinanabilir)}")
-    karsilastirma = toparlanma_karsilastirmasi(ozet, eslesmeli, sinanabilir)
-    yakinlik = yakinlik_tablosu(egriler, sinanabilir)
-    yakinlik_genis = yakinlik_ozeti(yakinlik)
-    genel = genel_yakinlik(yakinlik, egriler, yakinlik_genis)
+    sinanabilirler, genel_parcalari, genis_tablolar = {}, [], {}
+    for kuru_yontemi in KURU_YONTEMLERI:
+        yontem_egrileri = yontem(egriler, kuru_yontemi)
+        sinanabilir = sinanabilir_gruplar(yontem_egrileri)
+        print(f"   {kuru_yontemi}: sinanabilir grup {int(sinanabilir.sum())} / {len(sinanabilir)}")
+        yakinlik = yakinlik_tablosu(yontem_egrileri, sinanabilir)
+        genis_tablolar[kuru_yontemi] = yakinlik_ozeti(yakinlik)
+        genel = genel_yakinlik(yakinlik, yontem_egrileri, genis_tablolar[kuru_yontemi])
+        genel_parcalari.append(genel.assign(kuru_yontemi=kuru_yontemi))
+        sinanabilirler[kuru_yontemi] = sinanabilir
+    genel = pd.concat(genel_parcalari, ignore_index=True)
+    genel = genel[["kuru_yontemi"] + [sutun for sutun in genel.columns if sutun != "kuru_yontemi"]]
     print(tablo_md(genel, 4))
     genel.to_csv(yol("cikti", "asama4", "g4c_yakinlik.csv"), index=False)
+    karsilastirma = toparlanma_karsilastirmasi(ozet, sinanabilirler)
 
     print("4/5 Senaryo medyanlari ve sekil...")
     medyanlar = senaryo_medyanlari()
-    sekil_ciz(egriler)
+    ana_egriler = yontem(egriler, KURU_YONTEMI)
+    sekil_ciz(ana_egriler)
 
     print("5/5 Rapor yaziliyor...")
-    kuru = egriler[egriler["gun"] == 0].drop_duplicates(["kaynak", "tip"])
+    tip_egrileri = yontem(egriler, "tip")
+    kuru = tip_egrileri[tip_egrileri["gun"] == 0].drop_duplicates(["kaynak", "tip"])
     kuru = kuru.pivot_table(index="tip", columns="kaynak", values="kuru_oran")[list(KAYNAKLAR)].reset_index()
-    olcum = egriler[egriler["kaynak"] == "ham"].groupby(["tip", "miktar", "ilk"], observed=True).agg(
-        olcum=("olcum", "sum"), en_az_gunluk_olcum=("olcum", "min"), en_cok_istasyon=("istasyon", "max"))
-    metin = (f"Kis (Kasim-Mart) satirlari. Esik: fazla risk < {DELTA:g}. Gun metni: butun veri degeri "
+    olcum = ana_egriler[ana_egriler["kaynak"] == "ham"].groupby(["tip", "miktar", "ilk"], observed=True).agg(
+        olcum=("olcum", "sum"), en_az_gunluk_olcum=("olcum", "min"), en_az_istasyon=("istasyon", "min"))
+    metin = (f"Kis (Kasim-Mart) satirlari. Esik: fazla risk < {DELTA:g}. Ana kuru seviye: {KURU_YONTEMI} "
+             f"(her olcumun kendi istasyonunun kis kuru orani; kuru gunu < {MIN_KURU} olan istasyon disarida); "
+             f"duyarlilik: {KURU_YONTEMI_DUYARLILIK} (tipin ortak kuru orani). Gun metni: butun veri degeri "
              f"[%95 bootstrap araligi], {BOOT_GRUP} istasyon kumeli tekrar. 'donmedi' = 10 gunde esigin altina "
-             "inmedi.\n\n### Grup buyuklukleri (ham)\n\n" + tablo_md(siralanmis(olcum.reset_index())) +
-             "\n### Olay sayisi ve medyan olay buyuklugu\n\n" + tablo_md(olay_buyuklukleri(satirlar), 1) +
-             "\n### Kuru gun asim orani, tip basina\n\n" + tablo_md(kuru, 4) +
-             "\n### Toparlanma gunu, ham ve modeller\n\n" + tablo_md(karsilastirma) +
-             "\n### Modelin ham fazla riske uzakligi (olcum agirlikli ortalama mutlak fark)\n\n" +
-             tablo_md(yakinlik_genis, 4) +
-             "\n### Sinanabilir gruplarin hepsi\n\n" + tablo_md(genel, 4) +
-             "\n### Senaryo medyanlari (27, istasyonlar uzerinden medyan, fark < " + f"{DELTA:g})\n\n" +
-             tablo_md(medyanlar, 1))
+             f"inmedi.\n\n### Grup buyuklukleri (ham, {KURU_YONTEMI} yontemi)\n\n" +
+             tablo_md(siralanmis(olcum.reset_index())) +
+             "\n### Olay sayisi ve medyan olay buyuklugu\n\n" + tablo_md(olaylar, 1) +
+             "\n### Kuru gun asim orani, tip basina (tip yontemi)\n\n" + tablo_md(kuru, 4) +
+             "\n### Toparlanma gunu, ham ve modeller\n\n" + tablo_md(karsilastirma))
+    for kuru_yontemi in KURU_YONTEMLERI:
+        metin += (f"\n### Modelin ham fazla riske uzakligi, kuru seviye: {kuru_yontemi} "
+                  "(olcum agirlikli ortalama mutlak fark)\n\n" + tablo_md(genis_tablolar[kuru_yontemi], 4))
+    metin += ("\n### Sinanabilir gruplarin hepsi\n\n" + tablo_md(genel, 4) +
+              "\n### Senaryo medyanlari (27, istasyonlar uzerinden medyan, fark < " + f"{DELTA:g})\n\n" +
+              tablo_md(medyanlar, 1))
     for tip in GRUP_TIPLERI:
-        metin += (f"\n### {tip}, {MIKTAR_ADLARI[-1]}: gun gun fazla risk\n\n" +
-                  tablo_md(gun_tablosu(egriler, tip, MIKTAR_ADLARI[-1]), 3))
+        metin += (f"\n### {tip}, {MIKTAR_ADLARI[-1]}: gun gun fazla risk ({KURU_YONTEMI} yontemi)\n\n" +
+                  tablo_md(gun_tablosu(ana_egriler, tip, MIKTAR_ADLARI[-1]), 3))
     metin_yaz(yol("cikti", "asama4", "g4c_dogrulama.md"), metin)
     print(tablo_md(karsilastirma))
 

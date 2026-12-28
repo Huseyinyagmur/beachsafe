@@ -1,27 +1,27 @@
-Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Gun metni: butun veri degeri [%95 bootstrap araligi], 1000 istasyon kumeli tekrar. 'donmedi' = 10 gunde esigin altina inmedi.
+Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Ana kuru seviye: istasyon (her olcumun kendi istasyonunun kis kuru orani; kuru gunu < 30 olan istasyon disarida); duyarlilik: tip (tipin ortak kuru orani). Gun metni: butun veri degeri [%95 bootstrap araligi], 1000 istasyon kumeli tekrar. 'donmedi' = 10 gunde esigin altina inmedi.
 
-### Grup buyuklukleri (ham)
+### Grup buyuklukleri (ham, istasyon yontemi)
 
-| tip | miktar | ilk | olcum | en_az_gunluk_olcum | en_cok_istasyon |
+| tip | miktar | ilk | olcum | en_az_gunluk_olcum | en_az_istasyon |
 |---|---|---|---|---|---|
-| acik_plaj | 2,5-10 mm | diger | 16557 | 804 | 247 |
-| acik_plaj | 2,5-10 mm | ilk yagis | 1131 | 39 | 136 |
-| acik_plaj | 10-25 mm | diger | 10026 | 540 | 235 |
-| acik_plaj | 10-25 mm | ilk yagis | 558 | 20 | 82 |
-| acik_plaj | >=25 mm | diger | 9411 | 468 | 231 |
-| acik_plaj | >=25 mm | ilk yagis | 387 | 11 | 55 |
-| dere_drenaj | 2,5-10 mm | diger | 10061 | 582 | 210 |
-| dere_drenaj | 2,5-10 mm | ilk yagis | 654 | 41 | 60 |
-| dere_drenaj | 10-25 mm | diger | 6676 | 390 | 197 |
-| dere_drenaj | 10-25 mm | ilk yagis | 323 | 16 | 55 |
-| dere_drenaj | >=25 mm | diger | 7960 | 372 | 200 |
-| dere_drenaj | >=25 mm | ilk yagis | 324 | 4 | 43 |
-| kapali_koy | 2,5-10 mm | diger | 7349 | 429 | 140 |
-| kapali_koy | 2,5-10 mm | ilk yagis | 599 | 15 | 75 |
-| kapali_koy | 10-25 mm | diger | 4284 | 197 | 132 |
-| kapali_koy | 10-25 mm | ilk yagis | 166 | 0 | 41 |
-| kapali_koy | >=25 mm | diger | 4149 | 203 | 135 |
-| kapali_koy | >=25 mm | ilk yagis | 138 | 2 | 24 |
+| acik_plaj | 2,5-10 mm | diger | 16324 | 793 | 187 |
+| acik_plaj | 2,5-10 mm | ilk yagis | 1120 | 39 | 37 |
+| acik_plaj | 10-25 mm | diger | 9860 | 526 | 167 |
+| acik_plaj | 10-25 mm | ilk yagis | 553 | 20 | 20 |
+| acik_plaj | >=25 mm | diger | 9177 | 458 | 180 |
+| acik_plaj | >=25 mm | ilk yagis | 372 | 11 | 11 |
+| dere_drenaj | 2,5-10 mm | diger | 9838 | 575 | 169 |
+| dere_drenaj | 2,5-10 mm | ilk yagis | 650 | 41 | 35 |
+| dere_drenaj | 10-25 mm | diger | 6525 | 385 | 127 |
+| dere_drenaj | 10-25 mm | ilk yagis | 318 | 16 | 16 |
+| dere_drenaj | >=25 mm | diger | 7663 | 357 | 151 |
+| dere_drenaj | >=25 mm | ilk yagis | 318 | 4 | 4 |
+| kapali_koy | 2,5-10 mm | diger | 7210 | 424 | 114 |
+| kapali_koy | 2,5-10 mm | ilk yagis | 596 | 15 | 10 |
+| kapali_koy | 10-25 mm | diger | 4195 | 191 | 92 |
+| kapali_koy | 10-25 mm | ilk yagis | 166 | 0 | 0 |
+| kapali_koy | >=25 mm | diger | 4036 | 195 | 85 |
+| kapali_koy | >=25 mm | ilk yagis | 125 | 2 | 2 |
 
 ### Olay sayisi ve medyan olay buyuklugu
 
@@ -33,6 +33,12 @@ Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Gun metni: butun veri deger
 | acik_plaj | 10-25 mm | ilk yagis | 303 | 16.0 |
 | acik_plaj | >=25 mm | diger | 5826 | 45.2 |
 | acik_plaj | >=25 mm | ilk yagis | 252 | 39.1 |
+| butun tipler | 2,5-10 mm | diger | 20181 | 5.1 |
+| butun tipler | 2,5-10 mm | ilk yagis | 1328 | 4.8 |
+| butun tipler | 10-25 mm | diger | 13157 | 15.2 |
+| butun tipler | 10-25 mm | ilk yagis | 607 | 16.5 |
+| butun tipler | >=25 mm | diger | 13468 | 46.7 |
+| butun tipler | >=25 mm | ilk yagis | 487 | 38.6 |
 | dere_drenaj | 2,5-10 mm | diger | 5971 | 5.1 |
 | dere_drenaj | 2,5-10 mm | ilk yagis | 356 | 4.6 |
 | dere_drenaj | 10-25 mm | diger | 4293 | 15.2 |
@@ -46,7 +52,7 @@ Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Gun metni: butun veri deger
 | kapali_koy | >=25 mm | diger | 2822 | 47.6 |
 | kapali_koy | >=25 mm | ilk yagis | 69 | 37.6 |
 
-### Kuru gun asim orani, tip basina
+### Kuru gun asim orani, tip basina (tip yontemi)
 
 | tip | ham | Asama 4 | istasyon x yagis |
 |---|---|---|---|
@@ -56,28 +62,48 @@ Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Gun metni: butun veri deger
 
 ### Toparlanma gunu, ham ve modeller
 
-| tip | miktar | ilk | ham | Asama 4 | istasyon x yagis | ham (istasyon eslesmeli) |
+| tip | miktar | ilk | ham | Asama 4 | istasyon x yagis | ham (tip kuru orani) |
 |---|---|---|---|---|---|---|
-| acik_plaj | 2,5-10 mm | diger | 2 [2-3] | 2 [2-3] | 2 [2-3] | 3 |
-| acik_plaj | 2,5-10 mm | ilk yagis | 2 [2-4] | 4 [2-5] | 4 [2-5] | 2 |
-| acik_plaj | 10-25 mm | diger | 3 [3-3] | 5 [3-6] | 5 [3-9] | 3 |
-| acik_plaj | 10-25 mm | ilk yagis | 2 [1-3] | 4 [3-5] | 4 [3-5] | 3 |
-| acik_plaj | >=25 mm | diger | 6 [6-donmedi] | donmedi [7-donmedi] | donmedi [7-donmedi] | 6 |
-| acik_plaj | >=25 mm | ilk yagis | 4 [2-9] | 7 [6-10] | 7 [6-donmedi] | 4 |
-| dere_drenaj | 2,5-10 mm | diger | 4 [4-8] | 4 [4-9] | 9 [4-donmedi] | 7 |
-| dere_drenaj | 2,5-10 mm | ilk yagis | 4 [2-5] | 4 [4-6] | 4 [4-6] | 4 |
-| dere_drenaj | 10-25 mm | diger | 7 [3-8] | 8 [4-8] | 8 [4-donmedi] | 7 |
-| dere_drenaj | 10-25 mm | ilk yagis | 6 [2-7] | 7 [4-7] | 5 [4-7] | 6 |
-| dere_drenaj | >=25 mm | diger | donmedi [7-donmedi] | donmedi [donmedi-donmedi] | donmedi [donmedi-donmedi] | donmedi |
-| dere_drenaj | >=25 mm | ilk yagis | sinanamaz | 7 [5-7] | 7 [5-donmedi] | sinanamaz |
-| kapali_koy | 2,5-10 mm | diger | 3 [3-4] | 3 [3-4] | 3 [3-4] | 4 |
-| kapali_koy | 2,5-10 mm | ilk yagis | 4 [4-7] | 8 [4-donmedi] | 8 [4-donmedi] | 4 |
-| kapali_koy | 10-25 mm | diger | 4 [3-6] | 4 [4-5] | 4 [4-5] | 4 |
-| kapali_koy | 10-25 mm | ilk yagis | sinanamaz | 5 [3-8] | 3 [3-8] | sinanamaz |
-| kapali_koy | >=25 mm | diger | 5 [4-5] | donmedi [5-donmedi] | 6 [5-donmedi] | 4 |
-| kapali_koy | >=25 mm | ilk yagis | sinanamaz | donmedi [4-donmedi] | donmedi [5-donmedi] | sinanamaz |
+| acik_plaj | 2,5-10 mm | diger | 3 [2-3] | 3 [2-3] | 3 [2-3] | 2 [2-3] |
+| acik_plaj | 2,5-10 mm | ilk yagis | 2 [2-4] | 3 [3-3] | 3 [2-5] | 2 [2-4] |
+| acik_plaj | 10-25 mm | diger | 3 [3-3] | 4 [3-5] | 4 [3-6] | 3 [3-3] |
+| acik_plaj | 10-25 mm | ilk yagis | 3 [1-3] | 5 [3-7] | 5 [3-7] | 2 [1-3] |
+| acik_plaj | >=25 mm | diger | 6 [4-donmedi] | donmedi [8-donmedi] | donmedi [6-donmedi] | 6 [6-donmedi] |
+| acik_plaj | >=25 mm | ilk yagis | 4 [2-9] | 7 [5-donmedi] | donmedi [6-donmedi] | 4 [2-9] |
+| dere_drenaj | 2,5-10 mm | diger | 7 [3-7] | 7 [4-8] | 8 [3-donmedi] | 4 [4-8] |
+| dere_drenaj | 2,5-10 mm | ilk yagis | 4 [2-5] | 9 [3-donmedi] | 9 [7-donmedi] | 4 [2-5] |
+| dere_drenaj | 10-25 mm | diger | 7 [3-8] | 8 [8-donmedi] | 8 [7-donmedi] | 7 [3-8] |
+| dere_drenaj | 10-25 mm | ilk yagis | 6 [2-8] | 7 [7-9] | 9 [7-9] | 6 [2-7] |
+| dere_drenaj | >=25 mm | diger | donmedi [8-donmedi] | donmedi [donmedi-donmedi] | donmedi [donmedi-donmedi] | donmedi [7-donmedi] |
+| dere_drenaj | >=25 mm | ilk yagis | sinanamaz | donmedi [8-donmedi] | donmedi [5-donmedi] | sinanamaz |
+| kapali_koy | 2,5-10 mm | diger | 4 [3-4] | 4 [3-4] | 4 [3-4] | 3 [3-4] |
+| kapali_koy | 2,5-10 mm | ilk yagis | 4 [4-5] | 5 [4-8] | 4 [3-6] | 4 [4-7] |
+| kapali_koy | 10-25 mm | diger | 4 [3-6] | 4 [4-4] | 4 [4-5] | 4 [3-6] |
+| kapali_koy | 10-25 mm | ilk yagis | sinanamaz | 5 [4-6] | 3 [3-5] | sinanamaz |
+| kapali_koy | >=25 mm | diger | 4 [4-5] | 6 [5-donmedi] | 6 [5-donmedi] | 5 [4-5] |
+| kapali_koy | >=25 mm | ilk yagis | sinanamaz | donmedi [6-donmedi] | donmedi [5-donmedi] | sinanamaz |
 
-### Modelin ham fazla riske uzakligi (olcum agirlikli ortalama mutlak fark)
+### Modelin ham fazla riske uzakligi, kuru seviye: istasyon (olcum agirlikli ortalama mutlak fark)
+
+| tip | miktar | ilk | aralikta_gun: Asama 4 | aralikta_gun: istasyon x yagis | uzaklik_0_10: Asama 4 | uzaklik_0_10: istasyon x yagis | uzaklik_4_10: Asama 4 | uzaklik_4_10: istasyon x yagis | daha yakin (0-10) |
+|---|---|---|---|---|---|---|---|---|---|
+| acik_plaj | 2,5-10 mm | diger | 11 | 11 | 0.0042 | 0.0040 | 0.0055 | 0.0051 | istasyon x yagis |
+| acik_plaj | 2,5-10 mm | ilk yagis | 8 | 8 | 0.0300 | 0.0286 | 0.0347 | 0.0352 | istasyon x yagis |
+| acik_plaj | 10-25 mm | diger | 6 | 6 | 0.0143 | 0.0152 | 0.0128 | 0.0134 | Asama 4 |
+| acik_plaj | 10-25 mm | ilk yagis | 5 | 5 | 0.0629 | 0.0647 | 0.0365 | 0.0358 | Asama 4 |
+| acik_plaj | >=25 mm | diger | 9 | 9 | 0.0148 | 0.0145 | 0.0093 | 0.0095 | istasyon x yagis |
+| acik_plaj | >=25 mm | ilk yagis | 5 | 5 | 0.0999 | 0.0966 | 0.1235 | 0.1256 | istasyon x yagis |
+| dere_drenaj | 2,5-10 mm | diger | 10 | 9 | 0.0101 | 0.0112 | 0.0100 | 0.0128 | Asama 4 |
+| dere_drenaj | 2,5-10 mm | ilk yagis | 9 | 9 | 0.0470 | 0.0554 | 0.0520 | 0.0577 | Asama 4 |
+| dere_drenaj | 10-25 mm | diger | 9 | 9 | 0.0145 | 0.0173 | 0.0194 | 0.0205 | Asama 4 |
+| dere_drenaj | 10-25 mm | ilk yagis | 10 | 9 | 0.0565 | 0.0689 | 0.0651 | 0.0748 | Asama 4 |
+| dere_drenaj | >=25 mm | diger | 11 | 11 | 0.0138 | 0.0117 | 0.0158 | 0.0144 | istasyon x yagis |
+| kapali_koy | 2,5-10 mm | diger | 11 | 11 | 0.0131 | 0.0145 | 0.0066 | 0.0057 | Asama 4 |
+| kapali_koy | 2,5-10 mm | ilk yagis | 8 | 8 | 0.0916 | 0.0897 | 0.0541 | 0.0525 | istasyon x yagis |
+| kapali_koy | 10-25 mm | diger | 10 | 8 | 0.0239 | 0.0284 | 0.0268 | 0.0279 | Asama 4 |
+| kapali_koy | >=25 mm | diger | 9 | 9 | 0.0352 | 0.0317 | 0.0290 | 0.0279 | istasyon x yagis |
+
+### Modelin ham fazla riske uzakligi, kuru seviye: tip (olcum agirlikli ortalama mutlak fark)
 
 | tip | miktar | ilk | aralikta_gun: Asama 4 | aralikta_gun: istasyon x yagis | uzaklik_0_10: Asama 4 | uzaklik_0_10: istasyon x yagis | uzaklik_4_10: Asama 4 | uzaklik_4_10: istasyon x yagis | daha yakin (0-10) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -99,10 +125,12 @@ Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Gun metni: butun veri deger
 
 ### Sinanabilir gruplarin hepsi
 
-| model | uzaklik_0_10 | uzaklik_4_10 | aralikta_gun | toplam_gun | daha_yakin_grup |
-|---|---|---|---|---|---|
-| Asama 4 | 0.0151 | 0.0144 | 133 | 165 | 9 |
-| istasyon x yagis | 0.0158 | 0.0145 | 132 | 165 | 6 |
+| kuru_yontemi | model | uzaklik_0_10 | uzaklik_4_10 | aralikta_gun | toplam_gun | daha_yakin_grup |
+|---|---|---|---|---|---|---|
+| istasyon | Asama 4 | 0.0152 | 0.0142 | 131 | 165 | 8 |
+| istasyon | istasyon x yagis | 0.0156 | 0.0146 | 127 | 165 | 7 |
+| tip | Asama 4 | 0.0151 | 0.0144 | 133 | 165 | 9 |
+| tip | istasyon x yagis | 0.0158 | 0.0145 | 132 | 165 | 6 |
 
 ### Senaryo medyanlari (27, istasyonlar uzerinden medyan, fark < 0.02)
 
@@ -121,83 +149,83 @@ Kis (Kasim-Mart) satirlari. Esik: fazla risk < 0.02. Gun metni: butun veri deger
 | kapali_koy | 30 mm | 4.0 | 4.0 |
 | kapali_koy | 30 mm, ilk yagis | 6.0 | 5.0 |
 
-### acik_plaj, >=25 mm: gun gun fazla risk
+### acik_plaj, >=25 mm: gun gun fazla risk (istasyon yontemi)
 
 | ilk | gun | olcum | istasyon | ham | ga_alt | ga_ust | Asama 4 | istasyon x yagis |
 |---|---|---|---|---|---|---|---|---|
-| diger | 0 | 1209 | 224 | 0.438 | 0.398 | 0.476 | 0.438 | 0.446 |
-| diger | 1 | 1425 | 214 | 0.297 | 0.254 | 0.336 | 0.271 | 0.278 |
-| diger | 2 | 1117 | 211 | 0.162 | 0.128 | 0.195 | 0.115 | 0.118 |
-| diger | 3 | 956 | 210 | 0.067 | 0.038 | 0.098 | 0.069 | 0.071 |
-| diger | 4 | 849 | 231 | 0.041 | 0.021 | 0.062 | 0.041 | 0.043 |
-| diger | 5 | 746 | 205 | 0.051 | 0.028 | 0.076 | 0.044 | 0.043 |
-| diger | 6 | 622 | 208 | 0.015 | -0.013 | 0.046 | 0.037 | 0.036 |
-| diger | 7 | 791 | 228 | 0.033 | 0.009 | 0.055 | 0.029 | 0.030 |
-| diger | 8 | 713 | 209 | 0.021 | 0.003 | 0.039 | 0.026 | 0.027 |
-| diger | 9 | 515 | 207 | 0.047 | 0.021 | 0.070 | 0.021 | 0.022 |
-| diger | 10 | 468 | 187 | 0.020 | -0.004 | 0.046 | 0.030 | 0.031 |
-| ilk yagis | 0 | 51 | 51 | 0.424 | 0.296 | 0.558 | 0.391 | 0.399 |
-| ilk yagis | 1 | 36 | 36 | 0.453 | 0.297 | 0.612 | 0.556 | 0.543 |
-| ilk yagis | 2 | 54 | 45 | 0.083 | 0.000 | 0.175 | 0.198 | 0.184 |
-| ilk yagis | 3 | 64 | 55 | 0.094 | 0.009 | 0.200 | 0.125 | 0.126 |
-| ilk yagis | 4 | 34 | 34 | -0.017 | -0.055 | 0.048 | 0.074 | 0.100 |
-| ilk yagis | 5 | 11 | 11 | 0.408 | 0.104 | 0.700 | 0.098 | 0.131 |
-| ilk yagis | 6 | 24 | 19 | 0.120 | -0.012 | 0.312 | 0.027 | 0.038 |
-| ilk yagis | 7 | 52 | 52 | 0.165 | 0.062 | 0.290 | 0.013 | 0.014 |
-| ilk yagis | 8 | 19 | 19 | 0.059 | -0.046 | 0.217 | 0.091 | 0.096 |
-| ilk yagis | 9 | 27 | 27 | -0.009 | -0.054 | 0.080 | 0.097 | 0.099 |
-| ilk yagis | 10 | 15 | 15 | -0.047 | -0.057 | -0.037 | 0.012 | 0.027 |
+| diger | 0 | 1172 | 212 | 0.436 | 0.394 | 0.473 | 0.438 | 0.445 |
+| diger | 1 | 1374 | 201 | 0.295 | 0.251 | 0.331 | 0.268 | 0.275 |
+| diger | 2 | 1088 | 197 | 0.162 | 0.130 | 0.193 | 0.114 | 0.117 |
+| diger | 3 | 938 | 197 | 0.064 | 0.037 | 0.092 | 0.064 | 0.066 |
+| diger | 4 | 830 | 216 | 0.036 | 0.018 | 0.056 | 0.038 | 0.040 |
+| diger | 5 | 736 | 196 | 0.037 | 0.014 | 0.062 | 0.033 | 0.033 |
+| diger | 6 | 609 | 197 | 0.010 | -0.018 | 0.042 | 0.032 | 0.030 |
+| diger | 7 | 767 | 210 | 0.032 | 0.009 | 0.055 | 0.030 | 0.031 |
+| diger | 8 | 703 | 202 | 0.021 | 0.004 | 0.039 | 0.026 | 0.027 |
+| diger | 9 | 502 | 197 | 0.047 | 0.023 | 0.069 | 0.021 | 0.021 |
+| diger | 10 | 458 | 180 | 0.013 | -0.010 | 0.038 | 0.025 | 0.026 |
+| ilk yagis | 0 | 49 | 49 | 0.438 | 0.304 | 0.576 | 0.379 | 0.391 |
+| ilk yagis | 1 | 34 | 34 | 0.420 | 0.256 | 0.578 | 0.531 | 0.516 |
+| ilk yagis | 2 | 49 | 42 | 0.077 | -0.010 | 0.171 | 0.189 | 0.176 |
+| ilk yagis | 3 | 61 | 52 | 0.057 | -0.026 | 0.156 | 0.105 | 0.107 |
+| ilk yagis | 4 | 33 | 33 | -0.017 | -0.062 | 0.051 | 0.071 | 0.101 |
+| ilk yagis | 5 | 11 | 11 | 0.378 | 0.098 | 0.650 | 0.048 | 0.090 |
+| ilk yagis | 6 | 24 | 19 | 0.127 | 0.001 | 0.308 | 0.023 | 0.039 |
+| ilk yagis | 7 | 52 | 52 | 0.174 | 0.074 | 0.298 | 0.020 | 0.021 |
+| ilk yagis | 8 | 19 | 19 | 0.035 | -0.075 | 0.187 | 0.067 | 0.071 |
+| ilk yagis | 9 | 25 | 25 | -0.070 | -0.142 | 0.031 | 0.067 | 0.067 |
+| ilk yagis | 10 | 15 | 15 | -0.048 | -0.080 | -0.025 | 0.019 | 0.035 |
 
-### dere_drenaj, >=25 mm: gun gun fazla risk
-
-| ilk | gun | olcum | istasyon | ham | ga_alt | ga_ust | Asama 4 | istasyon x yagis |
-|---|---|---|---|---|---|---|---|---|
-| diger | 0 | 1070 | 180 | 0.516 | 0.454 | 0.571 | 0.527 | 0.526 |
-| diger | 1 | 1251 | 194 | 0.372 | 0.316 | 0.425 | 0.390 | 0.387 |
-| diger | 2 | 814 | 170 | 0.239 | 0.187 | 0.289 | 0.229 | 0.233 |
-| diger | 3 | 777 | 199 | 0.123 | 0.086 | 0.160 | 0.129 | 0.134 |
-| diger | 4 | 698 | 179 | 0.093 | 0.058 | 0.131 | 0.062 | 0.067 |
-| diger | 5 | 720 | 190 | 0.066 | 0.035 | 0.093 | 0.068 | 0.069 |
-| diger | 6 | 514 | 182 | 0.065 | 0.028 | 0.100 | 0.055 | 0.056 |
-| diger | 7 | 689 | 200 | 0.057 | 0.018 | 0.093 | 0.043 | 0.046 |
-| diger | 8 | 578 | 188 | 0.036 | 0.002 | 0.069 | 0.046 | 0.051 |
-| diger | 9 | 477 | 165 | 0.079 | 0.036 | 0.122 | 0.043 | 0.047 |
-| diger | 10 | 372 | 165 | 0.079 | 0.033 | 0.130 | 0.067 | 0.071 |
-| ilk yagis | 0 | 45 | 43 | 0.591 | 0.451 | 0.729 | 0.480 | 0.513 |
-| ilk yagis | 1 | 49 | 43 | 0.431 | 0.276 | 0.565 | 0.570 | 0.551 |
-| ilk yagis | 2 | 35 | 29 | 0.137 | -0.008 | 0.282 | 0.307 | 0.276 |
-| ilk yagis | 3 | 36 | 32 | 0.102 | -0.018 | 0.232 | 0.274 | 0.264 |
-| ilk yagis | 4 | 22 | 19 | 0.016 | -0.115 | 0.162 | 0.170 | 0.186 |
-| ilk yagis | 5 | 7 | 5 | -0.120 | -0.141 | -0.101 | 0.168 | 0.217 |
-| ilk yagis | 6 | 4 | 4 | 0.380 | -0.127 | 0.884 | 0.093 | 0.105 |
-| ilk yagis | 7 | 43 | 43 | 0.066 | -0.048 | 0.195 | -0.012 | -0.010 |
-| ilk yagis | 8 | 27 | 24 | 0.102 | -0.042 | 0.244 | 0.081 | 0.079 |
-| ilk yagis | 9 | 38 | 36 | 0.117 | -0.015 | 0.261 | 0.127 | 0.129 |
-| ilk yagis | 10 | 18 | 17 | -0.009 | -0.125 | 0.135 | 0.090 | 0.090 |
-
-### kapali_koy, >=25 mm: gun gun fazla risk
+### dere_drenaj, >=25 mm: gun gun fazla risk (istasyon yontemi)
 
 | ilk | gun | olcum | istasyon | ham | ga_alt | ga_ust | Asama 4 | istasyon x yagis |
 |---|---|---|---|---|---|---|---|---|
-| diger | 0 | 556 | 124 | 0.656 | 0.590 | 0.721 | 0.612 | 0.625 |
-| diger | 1 | 598 | 127 | 0.422 | 0.354 | 0.493 | 0.466 | 0.463 |
-| diger | 2 | 444 | 135 | 0.345 | 0.276 | 0.413 | 0.281 | 0.293 |
-| diger | 3 | 406 | 121 | 0.138 | 0.092 | 0.183 | 0.124 | 0.116 |
-| diger | 4 | 361 | 122 | 0.028 | -0.014 | 0.072 | 0.043 | 0.048 |
-| diger | 5 | 486 | 126 | -0.009 | -0.034 | 0.018 | 0.023 | 0.022 |
-| diger | 6 | 278 | 108 | -0.004 | -0.040 | 0.032 | 0.020 | 0.020 |
-| diger | 7 | 371 | 117 | -0.033 | -0.068 | -0.000 | 0.023 | 0.023 |
-| diger | 8 | 238 | 112 | 0.022 | -0.019 | 0.064 | 0.032 | 0.032 |
-| diger | 9 | 203 | 92 | 0.050 | -0.000 | 0.102 | 0.035 | 0.040 |
-| diger | 10 | 208 | 100 | 0.031 | -0.017 | 0.079 | 0.042 | 0.039 |
-| ilk yagis | 0 | 23 | 23 | 0.501 | 0.296 | 0.704 | 0.604 | 0.576 |
-| ilk yagis | 1 | 24 | 24 | 0.809 | 0.672 | 0.903 | 0.553 | 0.617 |
-| ilk yagis | 2 | 2 | 2 | 0.892 | 0.864 | 0.915 | 0.741 | 0.621 |
-| ilk yagis | 3 | 24 | 24 | -0.066 | -0.112 | 0.012 | 0.167 | 0.116 |
-| ilk yagis | 4 | 3 | 3 | 0.559 | -0.102 | 0.910 | 0.230 | 0.251 |
-| ilk yagis | 5 | 2 | 2 | -0.108 | -0.136 | -0.084 | 0.106 | 0.093 |
-| ilk yagis | 6 | 6 | 6 | 0.225 | -0.117 | 0.656 | 0.067 | 0.051 |
-| ilk yagis | 7 | 16 | 16 | 0.142 | -0.044 | 0.392 | 0.093 | 0.091 |
-| ilk yagis | 8 | 11 | 11 | 0.256 | -0.092 | 0.569 | 0.077 | 0.069 |
-| ilk yagis | 9 | 22 | 22 | 0.028 | -0.093 | 0.187 | 0.050 | 0.040 |
-| ilk yagis | 10 | 5 | 5 | -0.108 | -0.136 | -0.084 | 0.182 | 0.170 |
+| diger | 0 | 1015 | 160 | 0.537 | 0.479 | 0.592 | 0.553 | 0.547 |
+| diger | 1 | 1179 | 171 | 0.398 | 0.346 | 0.449 | 0.411 | 0.406 |
+| diger | 2 | 778 | 151 | 0.251 | 0.203 | 0.300 | 0.243 | 0.246 |
+| diger | 3 | 755 | 182 | 0.121 | 0.085 | 0.158 | 0.129 | 0.133 |
+| diger | 4 | 679 | 165 | 0.118 | 0.085 | 0.155 | 0.086 | 0.091 |
+| diger | 5 | 699 | 177 | 0.070 | 0.041 | 0.095 | 0.075 | 0.075 |
+| diger | 6 | 501 | 172 | 0.075 | 0.043 | 0.109 | 0.067 | 0.067 |
+| diger | 7 | 670 | 186 | 0.062 | 0.027 | 0.097 | 0.049 | 0.052 |
+| diger | 8 | 562 | 176 | 0.034 | 0.003 | 0.067 | 0.040 | 0.044 |
+| diger | 9 | 468 | 158 | 0.087 | 0.045 | 0.129 | 0.052 | 0.055 |
+| diger | 10 | 357 | 151 | 0.083 | 0.039 | 0.132 | 0.071 | 0.076 |
+| ilk yagis | 0 | 44 | 42 | 0.610 | 0.481 | 0.747 | 0.509 | 0.545 |
+| ilk yagis | 1 | 47 | 41 | 0.446 | 0.297 | 0.580 | 0.601 | 0.579 |
+| ilk yagis | 2 | 35 | 29 | 0.126 | -0.003 | 0.248 | 0.296 | 0.260 |
+| ilk yagis | 3 | 35 | 31 | -0.036 | -0.148 | 0.073 | 0.161 | 0.148 |
+| ilk yagis | 4 | 21 | 18 | -0.041 | -0.117 | 0.033 | 0.143 | 0.163 |
+| ilk yagis | 5 | 7 | 5 | -0.206 | -0.341 | -0.028 | 0.124 | 0.184 |
+| ilk yagis | 6 | 4 | 4 | 0.364 | -0.062 | 0.824 | 0.079 | 0.099 |
+| ilk yagis | 7 | 43 | 43 | 0.117 | 0.007 | 0.247 | 0.043 | 0.046 |
+| ilk yagis | 8 | 27 | 24 | 0.084 | -0.053 | 0.230 | 0.062 | 0.057 |
+| ilk yagis | 9 | 37 | 35 | 0.013 | -0.095 | 0.133 | 0.039 | 0.040 |
+| ilk yagis | 10 | 18 | 17 | -0.016 | -0.136 | 0.123 | 0.083 | 0.082 |
+
+### kapali_koy, >=25 mm: gun gun fazla risk (istasyon yontemi)
+
+| ilk | gun | olcum | istasyon | ham | ga_alt | ga_ust | Asama 4 | istasyon x yagis |
+|---|---|---|---|---|---|---|---|---|
+| diger | 0 | 541 | 115 | 0.642 | 0.581 | 0.708 | 0.607 | 0.614 |
+| diger | 1 | 580 | 118 | 0.413 | 0.348 | 0.489 | 0.469 | 0.460 |
+| diger | 2 | 424 | 120 | 0.351 | 0.281 | 0.422 | 0.283 | 0.294 |
+| diger | 3 | 395 | 112 | 0.122 | 0.076 | 0.170 | 0.126 | 0.114 |
+| diger | 4 | 357 | 118 | 0.019 | -0.022 | 0.063 | 0.041 | 0.042 |
+| diger | 5 | 478 | 118 | -0.009 | -0.037 | 0.019 | 0.024 | 0.023 |
+| diger | 6 | 264 | 97 | -0.017 | -0.057 | 0.019 | 0.016 | 0.013 |
+| diger | 7 | 367 | 113 | -0.026 | -0.061 | 0.004 | 0.033 | 0.031 |
+| diger | 8 | 233 | 107 | 0.019 | -0.020 | 0.062 | 0.029 | 0.029 |
+| diger | 9 | 195 | 85 | 0.041 | -0.010 | 0.092 | 0.032 | 0.034 |
+| diger | 10 | 202 | 95 | 0.025 | -0.030 | 0.074 | 0.038 | 0.035 |
+| ilk yagis | 0 | 17 | 17 | 0.292 | 0.076 | 0.523 | 0.573 | 0.522 |
+| ilk yagis | 1 | 24 | 24 | 0.819 | 0.686 | 0.916 | 0.561 | 0.629 |
+| ilk yagis | 2 | 2 | 2 | 0.749 | 0.625 | 0.873 | 0.598 | 0.456 |
+| ilk yagis | 3 | 24 | 24 | -0.067 | -0.119 | 0.005 | 0.169 | 0.110 |
+| ilk yagis | 4 | 3 | 3 | 0.474 | -0.127 | 0.926 | 0.153 | 0.161 |
+| ilk yagis | 5 | 2 | 2 | -0.109 | -0.143 | -0.074 | 0.129 | 0.110 |
+| ilk yagis | 6 | 4 | 4 | 0.161 | -0.128 | 0.896 | 0.061 | 0.069 |
+| ilk yagis | 7 | 12 | 12 | 0.109 | -0.125 | 0.386 | 0.080 | 0.083 |
+| ilk yagis | 8 | 10 | 10 | 0.267 | -0.105 | 0.615 | 0.044 | 0.040 |
+| ilk yagis | 9 | 22 | 22 | 0.044 | -0.074 | 0.191 | 0.061 | 0.054 |
+| ilk yagis | 10 | 5 | 5 | -0.155 | -0.295 | -0.069 | 0.136 | 0.115 |
