@@ -114,6 +114,19 @@ Yüzdeler, her tipin istasyonlarının kümelere dağılımı.
 
 Tip, kirlilik davranışını açıklayan önemli bir etken, ama tek başına yetmiyor. Aynı tipte hem temiz hem kirli istasyonlar var.
 
+### İki ana bulgu
+
+**1. İstasyonlar yağmurdan hemen sonraki kirlenme düzeyinde tutarlı biçimde ayrışıyor, toparlanma hızında ayrışmıyor.**
+- Erken fazla riskin (0–2. gün) iki yarı arasındaki Spearman korelasyonu 0,80. Verinin bir yarısında yağmurdan sonra çok kirlenen istasyon, öbür yarısında da çok kirleniyor.
+- Geç fazla riskte (3–6. gün) bu korelasyon 0,21. Bir istasyonun ne kadar sürede toparlandığını veri istasyon düzeyinde güvenilir biçimde ölçemiyor. 4b'deki istasyona özel geç toparlanma etkisi de zayıf tekrarlanıyordu (0,30).
+- Bu yüzden harita uygulamasında bekleme süresi istasyonun kendisinden değil, tipinin grup sonucundan geliyor.
+
+**2. Kümeler istasyon tiplerine bağımsız bir destek veriyor.**
+- İstasyon tipleri OSM verisinden otomatik önerildi, şüpheli satırlar uydu görüntüsü ve yapay zekâ destekli inceleme ile düzeltildi. Bağımsız elle doğrulama yapılmadı (Aşama 3).
+- Kümeler ise tip bilgisini, koordinatı ya da istasyon adını hiç kullanmadan, yalnızca ölçümlerden kuruldu.
+- Buna rağmen kümeler tipleri kısmen kendiliğinden ayırıyor (Cramér's V = 0,33, p < 0,0001). Ölçümlerle konumdan bağımsız kurulan iki sınıflama aynı yönde örtüşüyor.
+- Bu bir doğrulama değil, destek. Örtüşme orta düzeyde; tek tek istasyonların tipinin doğru olduğunu göstermiyor.
+
 ### Coğrafi dağılım
 
 ![Küme haritası](../sekiller/g26_kume_harita.png)
