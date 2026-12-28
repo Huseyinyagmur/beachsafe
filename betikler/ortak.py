@@ -20,7 +20,7 @@ Icerik:
                                 istasyon_cezasi_sec
   toparlanma                  : toparlanma_gunu, oran_toparlanma_gunu, istasyon_bilgisi,
                                 kuru_gun_medyanlari, senaryo_satirlari, fazla_riskler, esik_listesi,
-                                miktar_sinifi
+                                miktar_sinifi, sinanabilir_gruplar
 """
 import os
 
@@ -34,8 +34,9 @@ from sklearn.preprocessing import SplineTransformer
 
 from ayarlar import (BOOT_EGRI, BOOT_IYILESME, CEZA_IZGARASI, DELTA, DELTA_DUYARLILIK, ERKEN_GUN, GUN_DUGUMLERI,
                      IC_KAT, ILCE_REFERANS, ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI, KURAL_GUN, KURU_ESIK_MM,
-                     KURU_PENCERE, LAB_GECIKME_GUN, MIKTAR_SINIRLARI, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY,
-                     NEWTON_EN_BUYUK_ADIM, NEWTON_EN_COK, NEWTON_HASSASIYET, NOWCAST_DUYARLILIK, NOWCAST_FARK,
+                     KURU_PENCERE, LAB_GECIKME_GUN, MIKTAR_SINIRLARI, MIN_IST_GUN, MIN_KATMAN_ISTASYON,
+                     MIN_KURU, MIN_N, MIN_OLAY, NEWTON_EN_BUYUK_ADIM, NEWTON_EN_COK, NEWTON_HASSASIYET,
+                     NOWCAST_DUYARLILIK, NOWCAST_FARK,
                      OLASILIK_KIRPMA, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, ORAN_ESIK, ORAN_ESIK_DUYARLILIK,
                      PENCERE_GUN, REFERANS_KURU_GUN, REFERANS_OLCUM_GUN, REFERANS_YAGIS_MM, REFERANS_YIL,
                      SABIT_CEZA, SENARYOLAR, SU_YILI_ILK_AY, TAHMIN_YILI, TAKIP_GUN, TIP_ONCELIGI, TIP_REFERANS,
@@ -826,3 +827,12 @@ def esik_listesi():
 def miktar_sinifi(toplam_mm):
     """Olayin toplam yagisina gore sinifi; MIKTAR_SINIRLARI alt sinirdir (2,5 <= mm < 10 ...)."""
     return pd.cut(toplam_mm, MIKTAR_SINIRLARI + [np.inf], right=False, labels=MIKTAR_ADLARI)
+
+
+def sinanabilir_gruplar(egriler):
+    """Tip x miktar x ilk yagis gruplarindan, her gunde en az MIN_KATMAN_ISTASYON istasyonu olanlar (True).
+
+    egriler: 29'un gun bazinda grup tablosu (kaynak, tip, miktar, ilk, gun, istasyon sutunlari)."""
+    ham = egriler[egriler["kaynak"] == "ham"]
+    en_az_istasyon = ham.groupby(["tip", "miktar", "ilk"])["istasyon"].min()
+    return en_az_istasyon >= MIN_KATMAN_ISTASYON

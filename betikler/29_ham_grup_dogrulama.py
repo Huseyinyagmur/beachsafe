@@ -2,7 +2,8 @@
 Okur : veri/model_veri.parquet (21), veri/tahmin_lojistik.parquet (23), veri/tahmin_egim.parquet (26),
        veri/toparlanma_olasilik.parquet (27)
 Yazar: veri/grup_toparlanma.parquet (grup toparlanma gunleri, butun veri ve bootstrap; 30 okur),
-       cikti/asama4/g4c_ham_fark.csv, cikti/asama4/g4c_dogrulama.md, sekiller/g24_ham_model.png
+       cikti/asama4/g4c_ham_fark.csv, cikti/asama4/g4c_yakinlik.csv (30 okur), cikti/asama4/g4c_dogrulama.md,
+       sekiller/g24_ham_model.png
 Kullanim: python betikler/29_ham_grup_dogrulama.py   (once 26 ve 27)
 
 Grup: istasyon tipi x yagis miktari sinifi x sezonun ilk yagisi mi. Yalniz Kasim-Mart satirlari kullanilir,
@@ -19,10 +20,10 @@ egri birkac olcume dayandigi icin modeller ham veriyle sinanmaz.
 import numpy as np
 import pandas as pd
 
-from ayarlar import BOOT_GRUP, DELTA, KURAL_GUN, MIN_KATMAN_ISTASYON, MIN_KURU, SENARYOLAR, TOHUM_GRUP
+from ayarlar import BOOT_GRUP, DELTA, KURAL_GUN, MIN_KURU, SENARYOLAR, TOHUM_GRUP
 from grafik import RENK, YAZI2, plt
 from ortak import (GRUP_TIPLERI, GUN_SAYISI, MIKTAR_ADLARI, esik_listesi, metin_yaz, miktar_sinifi,
-                   oran_toparlanma_gunu, parquet_yaz, sorgu, tablo_md, toparlanma_gunu, yol)
+                   oran_toparlanma_gunu, parquet_yaz, sinanabilir_gruplar, sorgu, tablo_md, toparlanma_gunu, yol)
 
 KAYNAKLAR = {"ham": "asim", "Asama 4": "asama4", "istasyon x yagis": "egim"}  # gorunen ad: veri sutunu
 MODELLER = ["Asama 4", "istasyon x yagis"]
@@ -177,13 +178,6 @@ def eslesmeli_ham_fark(satirlar):
     egri = ozet.unstack("gun").reindex(columns=range(GUN_SAYISI))
     gunler = toparlanma_gunu(egri.to_numpy(), DELTA)
     return pd.Series(gunler, index=egri.index, name="ham (istasyon eslesmeli)")
-
-
-def sinanabilir_gruplar(egriler):
-    """Her gunde en az MIN_KATMAN_ISTASYON istasyonu olan gruplar (True) ve olmayanlar (False)."""
-    ham = egriler[egriler["kaynak"] == "ham"]
-    en_az_istasyon = ham.groupby(["tip", "miktar", "ilk"])["istasyon"].min()
-    return en_az_istasyon >= MIN_KATMAN_ISTASYON
 
 
 def nokta_ve_aralik(gunler):
@@ -370,6 +364,7 @@ def main():
     yakinlik_genis = yakinlik_ozeti(yakinlik)
     genel = genel_yakinlik(yakinlik, egriler, yakinlik_genis)
     print(tablo_md(genel, 4))
+    genel.to_csv(yol("cikti", "asama4", "g4c_yakinlik.csv"), index=False)
 
     print("4/5 Senaryo medyanlari ve sekil...")
     medyanlar = senaryo_medyanlari()
