@@ -19,7 +19,8 @@ Icerik:
   lojistik regresyon          : tasarim_matrisi, ceza_vektoru, lojistik_olasilik, lojistik_kur,
                                 istasyon_cezasi_sec
   toparlanma                  : toparlanma_gunu, oran_toparlanma_gunu, istasyon_bilgisi,
-                                kuru_gun_medyanlari, senaryo_satirlari, fazla_riskler
+                                kuru_gun_medyanlari, senaryo_satirlari, fazla_riskler, esik_listesi,
+                                miktar_sinifi
 """
 import os
 
@@ -31,20 +32,22 @@ from scipy.special import expit
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score, roc_curve
 from sklearn.preprocessing import SplineTransformer
 
-from ayarlar import (BOOT_EGRI, BOOT_IYILESME, CEZA_IZGARASI, ERKEN_GUN, GUN_DUGUMLERI, IC_KAT, ILCE_REFERANS,
-                     ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI, KURAL_GUN, KURU_ESIK_MM, KURU_PENCERE,
-                     LAB_GECIKME_GUN, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY, NEWTON_EN_BUYUK_ADIM,
-                     NEWTON_EN_COK, NEWTON_HASSASIYET, NOWCAST_DUYARLILIK, NOWCAST_FARK, OLASILIK_KIRPMA,
-                     ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, PENCERE_GUN, REFERANS_KURU_GUN, REFERANS_OLCUM_GUN,
-                     REFERANS_YAGIS_MM, REFERANS_YIL, SABIT_CEZA, SENARYOLAR, SU_YILI_ILK_AY, TAHMIN_YILI,
-                     TAKIP_GUN, TIP_ONCELIGI, TIP_REFERANS, TOHUM_EGRI, TOHUM_IYILESME, YAGIS_ESIK_MM,
-                     YAZ_AYLARI, Z_95)
+from ayarlar import (BOOT_EGRI, BOOT_IYILESME, CEZA_IZGARASI, DELTA, DELTA_DUYARLILIK, ERKEN_GUN, GUN_DUGUMLERI,
+                     IC_KAT, ILCE_REFERANS, ILK_YAGIS_KURU_GUN, KALIBRASYON_SINIRLARI, KURAL_GUN, KURU_ESIK_MM,
+                     KURU_PENCERE, LAB_GECIKME_GUN, MIKTAR_SINIRLARI, MIN_IST_GUN, MIN_KURU, MIN_N, MIN_OLAY,
+                     NEWTON_EN_BUYUK_ADIM, NEWTON_EN_COK, NEWTON_HASSASIYET, NOWCAST_DUYARLILIK, NOWCAST_FARK,
+                     OLASILIK_KIRPMA, ONCEKI_KURU_GUN, ONCEKI_OLCUM_GUN, ORAN_ESIK, ORAN_ESIK_DUYARLILIK,
+                     PENCERE_GUN, REFERANS_KURU_GUN, REFERANS_OLCUM_GUN, REFERANS_YAGIS_MM, REFERANS_YIL,
+                     SABIT_CEZA, SENARYOLAR, SU_YILI_ILK_AY, TAHMIN_YILI, TAKIP_GUN, TIP_ONCELIGI, TIP_REFERANS,
+                     TOHUM_EGRI, TOHUM_IYILESME, YAGIS_ESIK_MM, YAZ_AYLARI, Z_95)
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KONTROL_LISTESI = os.path.join(KOK, "cikti", "istasyon_tipi_kontrol.csv")
 ISTASYON_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy", "belirsiz"]
 GUN_SAYISI = PENCERE_GUN + 1        # 0. gun dahil
 DONMEDI = GUN_SAYISI                # pencere icinde kuru duzeye donmeyen istasyonun kodu
+GRUP_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy"]  # 4 istasyonluk "belirsiz" tip grup sonucu vermez
+MIKTAR_ADLARI = ["2,5-10 mm", "10-25 mm", ">=25 mm"]       # MIKTAR_SINIRLARI siniflari (20 ile ayni adlar)
 SINIF_SIRASI = ["72 saatten once", "72 saatte", "72 saatten sonra", "GA genis (karar verilemez)",
                 "belirsiz (yetersiz ornek)"]
 
@@ -811,3 +814,15 @@ def fazla_riskler(matris, katsayi, istasyon_sayisi):
     kuru = olasilik[:istasyon_sayisi]
     yagisli = olasilik[istasyon_sayisi:].reshape(len(SENARYOLAR), istasyon_sayisi, GUN_SAYISI)
     return kuru, yagisli - kuru[None, :, None]
+
+
+def esik_listesi():
+    """(sutun adi, olcu, esik) uclusu; ana ayar ortada. Ana olcu mutlak farktir, goreli olcu duyarlilik icindir."""
+    esikler = [(f"fark < {delta:g}", "mutlak", delta) for delta in sorted(DELTA_DUYARLILIK + [DELTA])]
+    esikler += [(f"oran <= {oran:g}", "goreli", oran) for oran in sorted(ORAN_ESIK_DUYARLILIK + [ORAN_ESIK])]
+    return esikler
+
+
+def miktar_sinifi(toplam_mm):
+    """Olayin toplam yagisina gore sinifi; MIKTAR_SINIRLARI alt sinirdir (2,5 <= mm < 10 ...)."""
+    return pd.cut(toplam_mm, MIKTAR_SINIRLARI + [np.inf], right=False, labels=MIKTAR_ADLARI)

@@ -8,19 +8,12 @@ sonra tip x senaryo grubunun medyani alinir. 11 = 10 gunde donmedi.
 import numpy as np
 import pandas as pd
 
-from ayarlar import DELTA, DELTA_DUYARLILIK, KURAL_GUN, ORAN_ESIK, ORAN_ESIK_DUYARLILIK, SENARYOLAR
+from ayarlar import DELTA, KURAL_GUN, SENARYOLAR
 from grafik import RENK, YAZI2, plt
-from ortak import GUN_SAYISI, metin_yaz, oran_toparlanma_gunu, sorgu, tablo_md, toparlanma_gunu, yol
+from ortak import (GRUP_TIPLERI, GUN_SAYISI, esik_listesi, metin_yaz, oran_toparlanma_gunu, sorgu, tablo_md,
+                   toparlanma_gunu, yol)
 
-TIPLER = ["acik_plaj", "dere_drenaj", "kapali_koy"]  # 4 istasyonluk "belirsiz" tip grup sonucu vermez
 SENARYO_ADLARI = [ad for ad, _, _ in SENARYOLAR]
-
-
-def esik_listesi():
-    """(sutun adi, olcu, esik) uclusu; ana ayar ortada."""
-    esikler = [(f"fark < {delta:g}", "mutlak", delta) for delta in sorted(DELTA_DUYARLILIK + [DELTA])]
-    esikler += [(f"oran <= {oran:g}", "goreli", oran) for oran in sorted(ORAN_ESIK_DUYARLILIK + [ORAN_ESIK])]
-    return esikler
 
 
 def toparlanma_gunleri(olasiliklar):
@@ -40,7 +33,7 @@ def toparlanma_gunleri(olasiliklar):
 def medyan_tablosu(gunler):
     """Tip x senaryo: her esikte medyan gun, en kucuk-en buyuk arasi ve 72 saate gore sinifin degisip degismedigi."""
     esik_adlari = [ad for ad, _, _ in esik_listesi()]
-    secili = gunler[gunler["tip"].isin(TIPLER)]
+    secili = gunler[gunler["tip"].isin(GRUP_TIPLERI)]
     tablo = secili.groupby(["tip", "senaryo"])[esik_adlari].median()
     tablo["istasyon"] = secili.groupby(["tip", "senaryo"]).size()
     tablo["en_kucuk"], tablo["en_buyuk"] = tablo[esik_adlari].min(axis=1), tablo[esik_adlari].max(axis=1)
@@ -64,8 +57,8 @@ def sira_tablosu(medyanlar):
 def sekil_ciz(medyanlar):
     """Her tip x senaryo icin alti esikteki medyan gun."""
     esikler = esik_listesi()
-    fig, eksenler = plt.subplots(1, len(TIPLER), figsize=(11, 3.8), sharey=True)
-    for eksen, tip in zip(eksenler, TIPLER):
+    fig, eksenler = plt.subplots(1, len(GRUP_TIPLERI), figsize=(11, 3.8), sharey=True)
+    for eksen, tip in zip(eksenler, GRUP_TIPLERI):
         grup = medyanlar[medyanlar["tip"] == tip]
         for sira, (ad, olcu, _) in enumerate(esikler):
             isaret = "o" if olcu == "mutlak" else "s"
