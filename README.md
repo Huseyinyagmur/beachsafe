@@ -16,11 +16,11 @@ Veri Madenciliği dönem projesi.
 | Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
 | Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
 | İstasyon tipleri: OpenStreetMap önerisi, yapay zekâ destekli uydu kontrolü (bağımsız elle doğrulama yok) | ✓ | [cikti/asama3/g3_son_tip.md](cikti/asama3/g3_son_tip.md) |
-| Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi, istasyona özel yağış etkisi ve eşik duyarlılığı | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
+| Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi, istasyona özel yağış etkisi, eşik duyarlılığı, ham veriyle grup doğrulaması ve ana sonuç tablosu | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
 | Harita ve kümeleme | planlandı | |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
-Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. Aşama 4'teki modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük. İstasyon bazındaki toparlanma süreleri yağış miktarına, seçilen eşiğe ve ölçüye bağlı. Bu yüzden ana sonuç tip × yağış düzeyinde veriliyor; gerekçesi raporun 4b bölümünde.
+Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. Aşama 4'teki modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük. Ana sonuç tip × yağış düzeyinde ve ham ölçümlerle doğrulanmış olarak veriliyor (raporun 4c bölümü). 2,5–25 mm yağıştan sonra açık plajlarda 72 saat yetiyor. ≥25 mm yağıştan sonra üç tipte de yetmiyor. Dere ve drenaj ağızlarında küçük yağıştan sonra bile yetmiyor. İstasyon için yalnızca tip ve kirlilik seviyesi veriliyor, çünkü istasyona özel toparlanma süresi veride zayıf tekrarlanıyor.
 
 ## Veri
 
@@ -94,6 +94,9 @@ python betikler/25_toparlanma.py
 python betikler/26_istasyon_egimi.py
 python betikler/27_toparlanma_olcusu.py
 python betikler/28_esik_duyarlilik.py
+python betikler/29_ham_grup_dogrulama.py
+python betikler/30_ana_sonuc.py
+python betikler/31_istasyon_kirlilik.py
 ```
 
 Sızıntı kurallarının ve metriklerin testleri: `python -m pytest testler`
@@ -136,6 +139,9 @@ python betikler/16_oneri_dogrulugu.py
 | `26_istasyon_egimi.py` | Lojistik modele istasyon × yağış etkileri, ayrı L2 cezası ve sezon dışarıda karşılaştırma (yaklaşık 13 dakika) |
 | `27_toparlanma_olcusu.py` | Toparlanma gününün mutlak ve göreli ölçüsü, kirlilik seviyesiyle ilişkisi |
 | `28_esik_duyarlilik.py` | Tip × yağış senaryosu medyan toparlanma gününün eşiğe duyarlılığı |
+| `29_ham_grup_dogrulama.py` | Tip × yağış grubunda ham fazla risk, istasyon kümeli bootstrap ve iki modelle karşılaştırma |
+| `30_ana_sonuc.py` | Ana sonuç tablosu: tip × senaryo toparlanma günü, aralığı ve 72 saat sınıfı |
+| `31_istasyon_kirlilik.py` | İstasyon tablosu: tip ve kış kuru referansına göre kirlilik seviyesi |
 | `ortak.py` | 04–25'in paylaştığı hesaplar; tek başına çalıştırılmaz |
 
 Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosyasında. Grafik stili `betikler/grafik.py` içinde.

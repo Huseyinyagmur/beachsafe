@@ -549,3 +549,125 @@ Biraz. Yağış sonrası Brier 0,0931'den 0,0899'a iniyor ve yeni model 29 sezon
 İstasyon düzeyindeki sonuç ek tablo olarak kalabilir. Bu tablo istasyonun kirlilik seviyesini (kuru aşım olasılığı) ve yağıştan sonraki ilk günlerdeki fazla riski verir. "Bu istasyon X günde toparlanır" diye okunmamalı.
 
 Açık ve kararsız kalan grupların (açık plaj ve dere/drenaj, 15–30 mm) sonucu, hangi toparlanma ölçüsünün seçildiğine bağlı. Bu, istatistiksel değil yorumsal bir seçim: mutlak ölçü "fazladan kaç aşım", göreli ölçü "kuru günlere göre kaç kat" sorusunu yanıtlıyor. Raporda ikisi birlikte verilmeli.
+
+## 4c. Grup sonuçlarının ham veriyle doğrulanması ve son karar
+
+Betikler: `29_ham_grup_dogrulama.py`, `30_ana_sonuc.py`, `31_istasyon_kirlilik.py`. Çıktılar: `cikti/asama4/g4c_dogrulama.md`, `g4c_ham_fark.csv`, `g4c_yakinlik.csv`, `g4c_ana_sonuc.md`, `g4c_istasyon.md`, `g4c_istasyon.csv`.
+
+### 1. Ölçü kararı
+
+**Ana ölçü mutlak fark: P(gün k) − P(kuru) < 0,02.** Gerekçe kullanıcı kararıdır ve `ayarlar.py`'de de yazılı:
+- Halk sağlığı kararı mutlak riske dayanır. EPA 2012 ölçütleri, 1000 yüzücü başına hastalık sayısıyla tanımlanır.
+- Göreli ölçü, temiz plajlarda pratikte önemsiz farkları "toparlanmamış" sayar.
+
+Göreli ölçü (oran ≤ 1,25) yalnızca duyarlılık analizi olarak kalıyor. 4b'deki "ikisini birlikte ver" önerisinin yerini bu karar alıyor.
+
+### 2. Ham veriyle grup doğrulaması
+
+**Hesap.**
+- Yalnızca Kasım–Mart satırları kullanıldı (185.334 satır, 80.757'si yağış sonrası); senaryolar da kış için kurulmuştu.
+- Gruplar: tip × olay toplam yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı.
+- **Ham fazla risk:** gruptaki gün k aşım oranından aynı tipin kış kuru gün aşım oranı çıkarıldı. Model kullanılmadı.
+- **Model fazla riski:** aynı satırlardaki sezon dışarıda tahminlerin ortalamasından aynı tipin kuru satırlarındaki tahmin ortalaması çıkarıldı.
+- Güven aralığı: tip içinde istasyonlar yeniden örneklendi (1000 tekrar). Modellerin aralığı yalnız istasyon örneklemini kapsıyor, modelin yeniden kurulmasını kapsamıyor.
+
+**Sınanabilir gruplar.** 18 grubun 15'inde 0–10. günlerin her birinde en az 10 istasyonun ölçümü var. Üç grupta yok:
+- dere/drenaj, ≥25 mm, ilk yağış (6. günde 4 istasyon);
+- kapalı koy, 10–25 mm, ilk yağış (7. günde hiç ölçüm yok);
+- kapalı koy, ≥25 mm, ilk yağış (2 istasyon).
+
+Bu üç grupta ham değer birkaç ölçüme dayandığı için modeller ham veriyle sınanmadı.
+
+**Olay büyüklüğü.** ≥25 mm sınıfında medyan olay 45–49 mm, ilk yağışlarda 37,6–39,1 mm. Yani bu sınıf 30 mm senaryosundan daha büyük yağışları kapsıyor. 2,5–10 mm sınıfının medyanı 4,6–5,4 mm, 10–25 mm sınıfınınki 15,0–18,3 mm; bu ikisi 5 ve 15 mm senaryolarına yakın.
+
+**Hangi model ham veriye daha yakın?** Neredeyse aynı uzaklıktalar. Sınanabilir 15 grup üzerinden:
+
+| Model | Ham fazla riske ortalama uzaklık, 0–10. gün | 4–10. gün | Ham %95 aralığına düşen gün | Daha yakın olduğu grup |
+|---|---|---|---|---|
+| Aşama 4 | 0,0151 | 0,0144 | 133 / 165 | 9 |
+| İstasyon × yağış (4b) | 0,0158 | 0,0145 | 132 / 165 | 6 |
+
+Aşama 4 modeli çok az farkla daha yakın. Ham veri iki model arasında grup düzeyinde ayrım yapamıyor.
+
+![Ham fazla risk ve modeller](../sekiller/g24_ham_model.png)
+
+**Dere/drenaj, ≥25 mm: 6 gün mü, 3 gün mü?** Ham veri ikisini de desteklemiyor; grup ortalamasında fazla risk 10 gün içinde 0,02'nin altına inmiyor.
+
+| Gün | Ham fazla risk [%95] | Aşama 4 | İstasyon × yağış |
+|---|---|---|---|
+| 3 | 0,123 [0,086–0,160] | 0,129 | 0,134 |
+| 4 | 0,093 [0,058–0,131] | 0,062 | 0,067 |
+| 7 | 0,057 [0,018–0,093] | 0,043 | 0,046 |
+| 10 | 0,079 [0,033–0,130] | 0,067 | 0,071 |
+
+Ham toparlanma günü "dönmedi" [7–dönmedi]. İki model de aynı satırlarda aynı sonucu veriyor.
+
+4b'deki 6 ve 3 gün, istasyonlar üzerinden alınan medyandı (Aşama 4 modeli 6, 4b modeli 3). Grup ortalaması iki modelde aynı olduğuna göre, fark istasyonların dağılımından geliyor. Yorumum şu: 4b modeli istasyonları birbirinden ayırıyor; bu, ortalamayı değiştirmeden medyan istasyonu öne çekiyor. Bu açıklamayı ayrıca sınamadım. İstasyon dağılımı ham veriyle doğrulanamıyor (4b'de geç toparlanma için Spearman 0,30). Bu yüzden istasyon medyanı ana sonuç olamaz.
+
+**Ham veri ile modeller nerede ayrılıyor?** Aynı satırlarda bazı gruplarda modeller toparlanmayı ham veriden geç buluyor. Örneğin açık plaj 10–25 mm'de ham veri 3 gün, iki model 5 gün; kapalı koy ≥25 mm'de ham veri 5 gün, modeller 6 gün ve "dönmedi". **Bu gruplarda ham veriyi esas aldım.**
+
+**Bileşim sınaması.** Tipin ortak kuru oranı yerine her ölçümden kendi istasyonunun kuru oranı çıkarılınca, sınanabilir 15 grubun 10'unda toparlanma günü aynı kalıyor. Beşinde değişiyor:
+
+| Grup | Tipin kuru oranıyla | İstasyonun kendi kuru oranıyla |
+|---|---|---|
+| Açık plaj, 2,5–10 mm | 2 | 3 |
+| Açık plaj, 10–25 mm, ilk yağış | 2 | 3 |
+| Dere/drenaj, 2,5–10 mm | 4 | 7 |
+| Kapalı koy, 2,5–10 mm | 3 | 4 |
+| Kapalı koy, ≥25 mm | 5 | 4 |
+
+Yalnızca kapalı koy 2,5–10 mm'de gün 72 saat sınırını aşıyor. Bu hücre ana tabloda zaten "belirsiz".
+
+### 3. Ana sonuç tablosu
+
+Hücre: grup eğrisinin toparlanma günü [%95 istasyon bootstrap aralığı] ve 72 saat sınıfı. Kaynak ham veri. * işaretli hücrelerde grup ham veriyle sınanamadı; değer ham veriye en yakın modelin (Aşama 4) aynı satırlardaki tahmini. Ham veri bu değeri doğrulayamadığı için hücre "belirsiz" sayıldı.
+
+| Tip | 2,5–10 mm (5 mm) | 10–25 mm (15 mm) | ≥25 mm (30 mm; medyan olay 45–49 mm) | ≥25 mm, sezonun ilk yağışı |
+|---|---|---|---|---|
+| Açık plaj | 2 [2–3], **yetiyor** | 3 [3–3], **yetiyor** | 6 [6–dönmedi], **yetmiyor** | 4 [2–9], belirsiz |
+| Dere/drenaj | 4 [4–8], **yetmiyor** | 7 [3–8], belirsiz | dönmedi [7–dönmedi], **yetmiyor** | 7 [5–7]*, belirsiz |
+| Kapalı koy | 3 [3–4], belirsiz | 4 [3–6], belirsiz | 5 [4–5], **yetmiyor** | dönmedi [4–dönmedi]*, belirsiz |
+
+**Sınıf kuralı.**
+- **"Yetiyor":** fark < 0,01, < 0,02 ve < 0,05 eşiklerinin üçünde de toparlanma günü en çok 3. Ayrıca ana eşikte bootstrap tekrarlarının en az %90'ı da aynı sonucu veriyor.
+- **"Yetmiyor":** aynı iki koşul, 3. günden sonra yönünde.
+- **"Belirsiz":** diğer hücreler. Bu hücrelerde sonuç eşiğe ya da istasyon örneklemine göre değişiyor.
+
+Göreli ölçü sınıfı değiştirmiyor; ayrıntı tablosunda ayrı sütunda (`g4c_ana_sonuc.md`).
+
+**Belirsiz hücrelerin nedeni:**
+- **Kapalı koy, 2,5–10 mm:** fark < 0,01'de 4 gün, diğer iki eşikte 3 gün.
+- **Kapalı koy, 10–25 mm:** eşiğe göre 3–6 gün. Ana eşikte tekrarların %79'u 3. günü aşıyor.
+- **Dere/drenaj, 10–25 mm:** fark < 0,05'te 3 gün, öbür iki eşikte 7 gün.
+- **İlk yağış sütunu:** açık plajda aralık 2–9 gün kadar geniş; diğer iki tipte ham veri yetersiz.
+
+**4. bölümle fark.** 4. bölümdeki senaryo tabloları model tabanlı ve istasyon medyanı üzerinden. Bu tablo ise ölçülmüş satırlarda grup ortalamasını veriyor. Ana sonuç olarak bu tablo kullanılmalı.
+
+### 4. İstasyon düzeyi
+
+İstasyon tablosu ek olarak `cikti/asama4/g4c_istasyon.csv` dosyasında. Bu tablo istasyon için yalnızca tipini ve kirlilik seviyesini veriyor. Kirlilik seviyesi, kış kuru hava aşım oranına göre: düşük < %2, orta %2–7, yüksek > %7. Kış kuru günü 30'dan az olan istasyon "veri yetersiz" sayıldı. Bu oran bütün yılları kullanan betimsel kuru referanstan geliyor; hiçbir modele girmiyor.
+
+| Tip | Düşük | Orta | Yüksek | Veri yetersiz | Toplam | Kuru oran medyanı |
+|---|---|---|---|---|---|---|
+| Açık plaj | 111 | 85 | 50 | 36 | 282 | 0,025 |
+| Dere/drenaj | 42 | 74 | 86 | 36 | 238 | 0,056 |
+| Kapalı koy | 15 | 28 | 88 | 41 | 172 | 0,088 |
+| Belirsiz | 2 | 1 | 0 | 1 | 4 | 0,000 |
+| Toplam | 170 | 188 | 224 | 114 | 696 | |
+
+Aşama 4'teki istasyon bazında toparlanma tablosu (`g4_toparlanma.csv`) ek olarak duruyor. Ondan "istasyon X günde toparlanır" diye sonuç çıkarılmamalı.
+
+**Sınırlılık.** İstasyona özel geç toparlanma etkisi (4–10. gün), tek ve çift sezonlarla ayrı kurulan modellerde zayıf tekrarlanıyor (Spearman 0,30). İstasyonun kirlilik seviyesi ise iyi tekrarlanıyor (0,86). Veri, bir istasyonun ne kadar kirli olduğunu söyleyebiliyor; yağmurdan sonra ne kadar sürede toparlandığını istasyon başına güvenilir biçimde söyleyemiyor.
+
+## Projenin ana bulguları
+
+1. **Model, tek tip 72 saat kuralından daha iyi tahmin ediyor.** Lojistik model ve LightGBM 29 sezonun hepsinde kuraldan düşük hata verdi. Aynı yanlış alarm oranında, yağmurdan sonraki aşımların kural %67'sini, lojistik model %88'ini yakalıyor.
+2. **Küçük yağıştan sonra açık plajlarda 72 saat yetiyor.** 2,5–25 mm yağıştan sonra açık plajlarda aşım olasılığı 2–3 günde kuru hava düzeyine iniyor.
+3. **Büyük yağıştan sonra üç tipte de 72 saat yetmiyor.** ≥25 mm yağıştan sonra (medyan olay 45–49 mm), açık plajda fazla risk 6. günde, kapalı koyda 5. günde kuru düzeye iniyor. Dere ve drenaj ağızlarında 10 gün içinde inmiyor.
+4. **Dere ve drenaj ağızları en yavaş toparlanan tip.** Bu noktalarda küçük yağıştan sonra bile fazla risk ancak 4. günde kuru düzeye iniyor. Kapalı koylarda küçük ve orta yağıştaki sonuç seçilen eşiğe bağlı.
+5. **Sonuçlar grup düzeyinde güvenilir, istasyon düzeyinde değil.** Ham ölçümler ve iki model tip × yağış düzeyinde uyuşuyor. Bir istasyonun kendi toparlanma süresi ise veride zayıf tekrarlanıyor. Bu yüzden istasyon için yalnızca tipi ve kirlilik seviyesi veriliyor: 170 istasyon düşük, 188 orta, 224 yüksek kirlilikte; 114 istasyonun verisi yetersiz.
+6. **Sınırlar.**
+   - Sezonun ilk yağışı için veri az; bu sütunun üç hücresi de belirsiz.
+   - Art arda yağışlı dönemler incelenmedi.
+   - İstasyon tipleri yapay zekâ desteğiyle belirlendi ve bağımsız olarak doğrulanmadı.
+   - Sonuçlar aşım olasılığıdır; bir plaj için güvenli veya güvensiz kararı değildir ve resmî uyarıların yerine geçmez.
