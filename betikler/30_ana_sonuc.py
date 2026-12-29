@@ -1,7 +1,7 @@
 """Adim 30 (Asama 4c, Gorev 3): Ana sonuc tablosu, istasyon tipi x yagis senaryosu.
 Okur : veri/grup_toparlanma.parquet, cikti/asama4/g4c_ham_fark.csv, cikti/asama4/g4c_yakinlik.csv,
        cikti/asama4/g4c_olay_buyuklugu.csv (29)
-Yazar: cikti/asama4/g4c_ana_sonuc.md
+Yazar: cikti/asama4/g4c_ana_sonuc.md, cikti/asama4/g4c_ana_sonuc.csv (harita uygulamasi bu CSV'yi okur)
 Kullanim: python betikler/30_ana_sonuc.py   (once 29)
 
 Her senaryo, 29'daki ham yagis miktari sinifina eslenir (5 mm -> 2,5-10 mm, 30 mm -> >=25 mm ...). Yalniz kis
@@ -127,6 +127,9 @@ def ayrinti_tablosu(gunler, sinanabilir, yedek_model):
                 satir[f"72 saat sonrasi payi ({esik_adi})"] = ozet[esik_adi]["sonra_payi"]
             ana = ozet[ANA_ESIK]
             satir["ana_metin"] = f"{gun_yaz(ana['gun'])} [{gun_yaz(ana['alt'])}-{gun_yaz(ana['ust'])}]"
+            satir["ana_gun"] = ana["gun"]
+            satir["ana_alt"] = ana["alt"]
+            satir["ana_ust"] = ana["ust"]
             satir["sinif"] = sinif_ver(ozet, ham_mi)
             satir["kati_sinif"] = kati_sinif_ver(ozet, ham_mi)
             satirlar.append(satir)
@@ -144,6 +147,16 @@ def hucre_metni(ayrinti):
     """'gun [aralik], sinif'; model kaynakli hucreye * konur."""
     isaret = np.where(ayrinti["kaynak"] == "ham", "", "*")
     return ayrinti["ana_metin"] + isaret + ", " + ayrinti["sinif"]
+
+
+def uygulama_tablosu(ayrinti, adlar):
+    """Harita uygulamasinin okudugu makinece okunur ana sonuc: her tip x senaryo icin gun, aralik, sinif."""
+    gruplar = pd.DataFrame(senaryo_gruplari(), columns=["senaryo", "miktar", "ilk"])
+    tablo = ayrinti.merge(gruplar, on="senaryo", validate="many_to_one")
+    tablo["baslik"] = tablo["senaryo"].map(adlar)
+    sutunlar = ["tip", "senaryo", "baslik", "miktar", "ilk", "kaynak", "ana_gun", "ana_alt", "ana_ust",
+                "ana_metin", "sinif"]
+    return tablo[sutunlar].sort_values(["tip", "senaryo"]).reset_index(drop=True)
 
 
 def degisen_hucreler(ana, duyarlilik, adlar):
@@ -196,9 +209,12 @@ def main():
              "\n### Kuru seviye yontemine gore degisen hucreler\n\n" + tablo_md(degisen) +
              "\n### Senaryo ile ham grup eslesmesi\n\n" + tablo_md(eslesme))
     for kuru_yontemi, ayrinti in ayrintilar.items():
+        gizli = ["ana_metin", "ana_gun", "ana_alt", "ana_ust"]
         metin += (f"\n### Ayrinti, kuru seviye: {kuru_yontemi}. Esik esik toparlanma gunu ve 72 saati asan "
-                  "bootstrap tekrari payi\n\n" + tablo_md(ayrinti.drop(columns=["ana_metin"]), 3))
+                  "bootstrap tekrari payi\n\n" + tablo_md(ayrinti.drop(columns=gizli), 3))
     metin_yaz(yol("cikti", "asama4", "g4c_ana_sonuc.md"), metin)
+    uygulama_tablosu(ana, adlar).to_csv(yol("cikti", "asama4", "g4c_ana_sonuc.csv"), index=False)
+    print("   yazildi: cikti/asama4/g4c_ana_sonuc.csv")
 
 
 if __name__ == "__main__":

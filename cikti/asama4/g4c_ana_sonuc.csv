@@ -1,0 +1,13 @@
+tip,senaryo,baslik,miktar,ilk,kaynak,ana_gun,ana_alt,ana_ust,ana_metin,sinif
+acik_plaj,15 mm,10-25 mm (medyan ~15 mm),10-25 mm,diger,ham,3,3,3,3 [3-3],yetiyor
+acik_plaj,30 mm,"buyuk yagis (>=25 mm, medyan ~47 mm)",>=25 mm,diger,ham,6,4,11,6 [4-donmedi],yetmiyor
+acik_plaj,"30 mm, ilk yagis","buyuk yagis, sezonun ilk yagisi (>=25 mm, medyan ~39 mm)",>=25 mm,ilk yagis,ham,4,2,9,4 [2-9],belirsiz
+acik_plaj,5 mm,"2,5-10 mm (medyan ~5 mm)","2,5-10 mm",diger,ham,3,2,3,3 [2-3],yetiyor
+dere_drenaj,15 mm,10-25 mm (medyan ~15 mm),10-25 mm,diger,ham,7,3,8,7 [3-8],belirsiz
+dere_drenaj,30 mm,"buyuk yagis (>=25 mm, medyan ~47 mm)",>=25 mm,diger,ham,11,8,11,donmedi [8-donmedi],yetmiyor
+dere_drenaj,"30 mm, ilk yagis","buyuk yagis, sezonun ilk yagisi (>=25 mm, medyan ~39 mm)",>=25 mm,ilk yagis,Asama 4,11,8,11,donmedi [8-donmedi],belirsiz
+dere_drenaj,5 mm,"2,5-10 mm (medyan ~5 mm)","2,5-10 mm",diger,ham,7,3,7,7 [3-7],belirsiz
+kapali_koy,15 mm,10-25 mm (medyan ~15 mm),10-25 mm,diger,ham,4,3,6,4 [3-6],belirsiz
+kapali_koy,30 mm,"buyuk yagis (>=25 mm, medyan ~47 mm)",>=25 mm,diger,ham,4,4,5,4 [4-5],yetmiyor
+kapali_koy,"30 mm, ilk yagis","buyuk yagis, sezonun ilk yagisi (>=25 mm, medyan ~39 mm)",>=25 mm,ilk yagis,Asama 4,11,6,11,donmedi [6-donmedi],belirsiz
+kapali_koy,5 mm,"2,5-10 mm (medyan ~5 mm)","2,5-10 mm",diger,ham,4,3,4,4 [3-4],belirsiz
