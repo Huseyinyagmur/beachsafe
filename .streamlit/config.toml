@@ -1,0 +1,9 @@
+# Harita uygulamasi (uygulama/harita.py) icin; proje kokunden calistirilinca okunur.
+[theme]
+base = "light"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
