@@ -682,15 +682,24 @@ Sınıfı değişen hücre dere/drenaj 2,5–10 mm. Bu hücrede 3. gündeki fazl
 
 ### 4. İstasyon düzeyi
 
-İstasyon tablosu ek olarak `cikti/asama4/g4c_istasyon.csv` dosyasında. Bu tablo istasyon için yalnızca tipini ve kirlilik seviyesini veriyor. Kirlilik seviyesi, kış kuru hava aşım oranına göre: düşük < %2, orta %2–7, yüksek > %7. Kış kuru günü 30'dan az olan istasyon "veri yetersiz" sayıldı. Bu oran bütün yılları kullanan betimsel kuru referanstan geliyor; hiçbir modele girmiyor.
+İstasyon tablosu ek olarak `cikti/asama4/g4c_istasyon.csv` dosyasında. Bu tablo istasyon için yalnızca tipini ve kirlilik seviyesini veriyor. Kirlilik seviyesi, kış kuru hava aşım oranına göre: düşük < %2, orta %2–7, yüksek > %7. Kış kuru günü 30'dan az olan istasyon "veri yetersiz" sayıldı.
+
+Oran, 2. bölümdeki ana yöntemle aynı: istasyonun kendi kış kuru oranı, yani model verisinde yağış penceresi dışındaki kuru günlerin aşım oranı (`ortak.istasyon_kuru_oranlari`). Bütün yılları kullanıyor, betimsel; hiçbir modele girmiyor. Aşama 6'da tanımı bu yöntemle birleştirdim (aşağıda).
 
 | Tip | Düşük | Orta | Yüksek | Veri yetersiz | Toplam | Kuru oran medyanı |
 |---|---|---|---|---|---|---|
-| Açık plaj | 111 | 85 | 50 | 36 | 282 | 0,025 |
-| Dere/drenaj | 42 | 74 | 86 | 36 | 238 | 0,056 |
-| Kapalı koy | 15 | 28 | 88 | 41 | 172 | 0,088 |
+| Açık plaj | 108 | 84 | 44 | 46 | 282 | 0,023 |
+| Dere/drenaj | 40 | 74 | 83 | 41 | 238 | 0,058 |
+| Kapalı koy | 15 | 32 | 83 | 42 | 172 | 0,085 |
 | Belirsiz | 2 | 1 | 0 | 1 | 4 | 0,000 |
-| Toplam | 170 | 188 | 224 | 114 | 696 | |
+| Toplam | 165 | 191 | 210 | 130 | 696 | |
+
+**Aşama 6 düzeltmesi: tek kuru oran tanımı.** Bu tablonun ilk sürümü oranı `04_olay_referans.py`'nin `kuru_referans` tablosundan alıyordu. O tablo olay sonrası 7–10. günlerde kuru sayılan günleri de içeriyor; ana yöntem ise yalnızca yağış penceresi dışındaki kuru günleri kullanıyor. İki tanımın da oranı olan 566 istasyonda:
+- 45 istasyonun seviyesi değişti.
+- Oran farkının medyanı 0,0000; 257 istasyonda yeni oran daha düşük.
+- Yeni tanımda kuru gün medyanı 141, eski tanımda 170. Bu yüzden "veri yetersiz" 114'ten 130'a çıktı.
+
+Eski sayılar 170 düşük, 188 orta, 224 yüksek, 114 veri yetersizdi. Karşılaştırma tablosu `g4c_istasyon.md` dosyasında. `kuru_referans` tablosu Aşama 2'deki gün eğrilerinde (05), kontrol listesinin önceliğinde (10) ve 4b'deki ölçü karşılaştırmasında (27) kullanılmaya devam ediyor; bu betimsel sonuçları değiştirmedim.
 
 Aşama 4'teki istasyon bazında toparlanma tablosu (`g4_toparlanma.csv`) ek olarak duruyor. Ondan "istasyon X günde toparlanır" diye sonuç çıkarılmamalı.
 

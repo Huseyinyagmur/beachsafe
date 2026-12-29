@@ -240,16 +240,26 @@ Açılır kutuda iki sınıflama yan yana görünüyor:
 
 | Kirlilik ↓ / Küme → | Temiz | Yağmurla kirlenen | Sürekli kirli | Kümelenmedi |
 |---|---|---|---|---|
-| Düşük | 141 | 5 | 0 | 24 |
-| Orta | 122 | 41 | 0 | 25 |
-| Yüksek | 38 | 131 | 22 | 33 |
-| Veri yetersiz | 0 | 0 | 0 | 114 |
+| Düşük | 143 | 6 | 0 | 16 |
+| Orta | 124 | 43 | 0 | 24 |
+| Yüksek | 34 | 128 | 22 | 26 |
+| Veri yetersiz | 0 | 0 | 0 | 130 |
 
-Çoğunlukla uyuşuyorlar, ama 38 istasyon "yüksek" kirlilikte ve "temiz" kümede. Bunun iki nedeni var:
-- **Farklı özellikler:** küme üç özelliğe dayanıyor (kış ve yaz kuru oranı, erken fazla risk); kirlilik seviyesi yalnızca kış kuru oranına.
-- **Farklı kuru oran tanımı:** kirlilik seviyesi (31) `04_olay_referans.py`'nin ürettiği `kuru_referans` tablosundan geliyor. Kümenin kış kuru oranı (32) ise model verisinin kuru satırlarından hesaplanıyor. Örneğin Rincon Beach'te ilki 0,072, ikincisi 0,053.
+Tablo `k1_kumeleme.md` dosyasında. Çoğunlukla uyuşuyorlar. Uyuşmayan iki uç durum var:
+- 34 istasyon "yüksek" kirlilikte ama "temiz" kümede.
+- 6 istasyon "düşük" kirlilikte ama yağmurla kirlenen kümede.
 
-İki tanımı birleştirmedim. Bu, istasyon düzeyindeki sınıfların sınırda kararsız olduğunun bir başka göstergesi.
+**Aşama 6 düzeltmesi.** İlk sürümde kirlilik seviyesi `04_olay_referans.py`'nin `kuru_referans` tablosundan geliyordu ve 38 istasyon yüksek kirlilik–temiz küme durumundaydı. Artık kirlilik seviyesi (31) ve kümenin kış kuru oranı (32) aynı fonksiyondan (`ortak.istasyon_kuru_oranlari`) geliyor; iki değer bütün istasyonlarda birebir aynı. Kümeleme zaten bu tanımı kullanıyordu: ortak fonksiyona geçince 32'nin kümeleri, siluet ve ARI değerleri ve Cramér's V değişmedi.
+
+**Uyuşmazlık neden kalıyor.** Küme üç özelliğe dayanıyor (kış ve yaz kuru oranı, erken fazla risk), kirlilik seviyesi yalnızca kış oranına. Yüksek kirlilikli istasyonların özellik medyanları:
+
+| Küme | Kış kuru oranı | Yaz kuru oranı | Erken fazla risk |
+|---|---|---|---|
+| Temiz, yağmura az tepki veren (34) | 0,099 | 0,046 | 0,075 |
+| Yağmurla kirlenen (128) | 0,135 | 0,082 | 0,306 |
+| Sürekli kirli (22) | 0,559 | 0,591 | 0,189 |
+
+Temiz kümede kalan 34 istasyonun kış oranı %7 sınırının biraz üstünde. Yaz oranları ve yağış sonrası fazla riskleri ise düşük. Kümeleme bu iki özelliğe bakarak onları temiz istasyonların yanına koyuyor. Uyuşmazlık bir hata değil; iki sınıflama farklı soruları yanıtlıyor.
 
 ### Teknik notlar
 
