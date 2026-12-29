@@ -1,6 +1,6 @@
 # BeachSafe – Aşama 5: Kümeleme ve harita
 
-Sayılar `cikti/asama5/` altındaki betik çıktılarından geliyor. Bu sürümde yalnızca Görev 1 (kümeleme) var; harita uygulaması (Görev 2) onaydan sonra eklenecek.
+Sayılar `cikti/asama4/` ve `cikti/asama5/` altındaki betik çıktılarından geliyor. Görev 1 kümeleme, Görev 2 harita uygulaması.
 
 ## 1. Kümeleme
 
@@ -164,3 +164,102 @@ Bu dağılımları yalnızca betimledim; bölge etkisini ayrıca sınamadım.
 - **Kümelenen istasyonlar:** 196 istasyon kümelenemedi. Kuzeyde neden kış kuru günlerinin azlığı, güneyde yağış sonrası ölçümlerin azlığı.
 - **"Hızlı / yavaş toparlanan" adı verilemiyor:** kümeler toparlanma hızını içermiyor, çünkü geç fazla risk tekrarlanamıyor.
 - **İki yarı uyumu orta düzeyde (ARI 0,58):** kümeler kesin sınırlı gruplar değil, istasyonların kabaca davranış biçimleri olarak okunmalı.
+
+## 2. Harita uygulaması
+
+Dosyalar: `uygulama/harita.py` (arayüz), `uygulama/uygulama_veri.py` (veri katmanı), testleri `testler/test_uygulama.py`. Çalıştırma: proje kökünden `streamlit run uygulama/harita.py`.
+
+**Bu bir karar destek prototipidir, resmi plaj uyarılarının yerine geçmez.** Bu not haritanın üstünde her seçimde görünüyor.
+
+### Ne okuyor
+
+Uygulama ham veriyi ve `veri/` klasörünü okumuyor. Yalnızca repodaki üç küçük tabloyu kullanıyor:
+
+| Dosya | Üreten betik | İçerik |
+|---|---|---|
+| `cikti/asama4/g4c_ana_sonuc.csv` | 30 | Ana sonuç tablosu: tip × senaryo için toparlanma günü, %95 aralığı, sınıf, kaynak |
+| `cikti/asama4/g4c_istasyon.csv` | 31 | İstasyon adı, tipi, kış kuru oranı, kirlilik seviyesi |
+| `cikti/asama5/k1_ozellikler.csv` | 32 | Koordinat ve küme adı |
+
+`g4c_ana_sonuc.csv`, 30'a eklenen yeni bir çıktı. 30'un md çıktısı bu değişiklikten sonra birebir aynı kaldı.
+
+### Seçimler ve görünümler
+
+- **Yağış sınıfı:** küçük (2,5–10 mm), orta (10–25 mm), büyük (≥25 mm).
+- **Sezonun ilk yağışı:** ana sonuç tablosu bu senaryoyu yalnızca büyük yağış için veriyor. Bu yüzden kutu küçük ve orta yağışta kapalı, yanında nedeni yazıyor.
+- **İstasyon ara:** seçilen istasyon ortalanıyor ve açılır kutusu açık geliyor.
+- **Önerilen bekleme görünümü:** renk, istasyonun tipine ait ana tablo hücresinin sınıfı. Yeşil "72 saat yetiyor", kırmızı "72 saat yetmiyor", gri "belirsiz". Tipi belirlenemeyen 4 istasyon için grup sonucu yok; bunlar da gri.
+- **Kirlilik ve küme görünümü:** renk kış kuru referansına göre kirlilik seviyesi. Düşük mavi, orta turuncu, yüksek mor, veri yetersiz gri. Kirlilik sıralı bir ölçü olduğu için yeşil-kırmızı kullanmadım; iki görünümün renkleri karışmasın diye.
+
+Açılır kutuda istasyonun adı, tipi, kirlilik seviyesi (kış kuru oranıyla), küme adı, seçilen senaryo ve önerilen bekleme var. Belirsizlik notunun ilk maddesi her istasyonda aynı:
+
+> Bekleme süresi bu istasyonun tipine (X) ait grup sonucudur; tek tek istasyonların toparlanma süresi veride güvenilir biçimde ölçülemedi.
+
+Duruma göre şu notlar da ekleniyor:
+- Hücre ham veriyle sınanamadıysa değerin modelden geldiği yazıyor.
+- Sınıf belirsizse, sonucun eşiğe ya da istasyon örneklemine göre değiştiği yazıyor.
+- Koordinatı şüpheli 11 istasyonda haritadaki yerin yaklaşık olabileceği yazıyor.
+
+### Bekleme metni
+
+- **Yetiyor / yetmiyor:** "X gün (%95 aralık a–b)" ve sınıf. 10 günlük izlemede kuru düzeye dönmeyen grup için sayı yerine "10 günlük izlemede kuru düzeye dönmedi" yazıyor.
+- **Belirsiz:** yalnızca "veri bu durum için kesin bir süre göstermiyor". Bu hücrelerde gün sayısı gösterilmiyor; test de metinde rakam olmadığını denetliyor.
+
+Senaryolara göre istasyon sayıları:
+
+| Senaryo | 72 saat yetiyor | 72 saat yetmiyor | Belirsiz | Tipi belirlenemedi |
+|---|---|---|---|---|
+| Küçük yağış | 282 | 0 | 410 | 4 |
+| Orta yağış | 282 | 0 | 410 | 4 |
+| Büyük yağış | 0 | 692 | 0 | 4 |
+| Büyük yağış, sezonun ilk yağışı | 0 | 0 | 692 | 4 |
+
+Sayılar doğrudan ana tablodan geliyor. 282 açık plaj, 238 dere/drenaj ve 172 kapalı koy istasyonu var.
+
+### Ekran görüntüleri
+
+Önerilen bekleme, küçük yağış:
+
+![Önerilen bekleme, küçük yağış](../sekiller/g27_uygulama_bekleme.png)
+
+Kirlilik ve küme:
+
+![Kirlilik ve küme](../sekiller/g28_uygulama_kirlilik.png)
+
+Önerilen bekleme, büyük yağış:
+
+![Büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
+
+Açılır kutu: Malibu Lagoon State Beach, büyük yağış:
+
+![Açılır kutu](../sekiller/g30_uygulama_acilir_kutu.png)
+
+### Kirlilik seviyesi ile küme her zaman uyuşmuyor
+
+Açılır kutuda iki sınıflama yan yana görünüyor:
+
+| Kirlilik ↓ / Küme → | Temiz | Yağmurla kirlenen | Sürekli kirli | Kümelenmedi |
+|---|---|---|---|---|
+| Düşük | 141 | 5 | 0 | 24 |
+| Orta | 122 | 41 | 0 | 25 |
+| Yüksek | 38 | 131 | 22 | 33 |
+| Veri yetersiz | 0 | 0 | 0 | 114 |
+
+Çoğunlukla uyuşuyorlar, ama 38 istasyon "yüksek" kirlilikte ve "temiz" kümede. Bunun iki nedeni var:
+- **Farklı özellikler:** küme üç özelliğe dayanıyor (kış ve yaz kuru oranı, erken fazla risk); kirlilik seviyesi yalnızca kış kuru oranına.
+- **Farklı kuru oran tanımı:** kirlilik seviyesi (31) `04_olay_referans.py`'nin ürettiği `kuru_referans` tablosundan geliyor. Kümenin kış kuru oranı (32) ise model verisinin kuru satırlarından hesaplanıyor. Örneğin Rincon Beach'te ilki 0,072, ikincisi 0,053.
+
+İki tanımı birleştirmedim. Bu, istasyon düzeyindeki sınıfların sınırda kararsız olduğunun bir başka göstergesi.
+
+### Teknik notlar
+
+- **streamlit-folium kullanılmadı.** İlk sürüm `streamlit_folium.st_folium` kullanıyordu, ama Streamlit 1.69 ile harita çerçevesi 0 piksel yükseklikte kaldı ve harita çizilmedi. Nedenini ayrıca araştırmadım. Uygulama haritadan geri veri almadığı için Folium'un ürettiği HTML'i Streamlit'in `components.html` bileşeniyle gösteriyorum.
+- **Altlık:** OpenStreetMap karoları; atıf satırı ("© OpenStreetMap contributors") haritanın sağ altında görünüyor. Karolar internetten yükleniyor, bu yüzden uygulama çevrimdışı altlıksız açılır.
+- **Ayar dosyası:** `.streamlit/config.toml` açık temayı ve sade araç çubuğunu seçiyor; proje kökünden çalıştırınca okunuyor.
+
+### Sınırlılıklar
+
+- **Bekleme süresi istasyona özel değil.** Her istasyon kendi tipinin grup sonucunu gösteriyor. Aynı tipteki temiz ve kirli istasyonlar aynı rengi alıyor.
+- **Yalnızca kış yağışları.** Ana sonuç tablosu Kasım–Mart satırlarından kuruldu; yaz yağışları için uygulama sonuç vermiyor.
+- **Yalnızca dört senaryo.** Ana tabloda küçük ve orta yağış için sezonun ilk yağışı ayrı verilmiyor.
+- **Prototip.** Arayüzü bir kullanıcı grubuyla sınamadım.

@@ -1,5 +1,6 @@
 # Python 3.13.3 ile kullanildi
 duckdb==2.0.1
+folium==1.0.0
 joblib==1.5.3
 lightgbm==4.7.0
 matplotlib==3.10.3
@@ -12,3 +13,4 @@ requests==2.34.2
 scikit-learn==1.8.0
 scipy==1.16.3
 shapely==2.2.0
+streamlit==1.69.0
