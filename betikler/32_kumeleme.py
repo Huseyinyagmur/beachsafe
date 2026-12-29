@@ -1,5 +1,6 @@
 """Adim 32 (Asama 5, Gorev 1): Istasyonlarin kumelenmesi.
-Okur : veri/model_veri.parquet (21), cikti/istasyon_tipi_kontrol.csv (koordinatlar)
+Okur : veri/model_veri.parquet (21), cikti/istasyon_tipi_kontrol.csv (koordinatlar),
+       cikti/asama4/g4c_istasyon.csv (31; kirlilik seviyesi ile kume karsilastirmasi)
 Yazar: cikti/asama5/k1_ozellikler.csv, cikti/asama5/k1_kumeleme.md, sekiller/g25_kume_siluet.png,
        sekiller/g26_kume_harita.png
 Kullanim: python betikler/32_kumeleme.py
@@ -18,6 +19,8 @@ Kullanim: python betikler/32_kumeleme.py
 4. Kararlilik: kumeleme tek ve cift yarilarla ayri kurulur, iki yarida da ozelligi olan istasyonlarda Adjusted
    Rand Index (ARI).
 5. Kumeler ile istasyon tipleri: capraz tablo, ki-kare testi, Cramer's V. Harita.
+6. Kumeler ile 31'deki kirlilik seviyesi: capraz tablo. Ikisi ayni kis kuru oranini kullanir (ortak tanim), ama
+   kume uc ozellige, kirlilik seviyesi yalniz kis oranina dayanir; bu yuzden tam uyusmalari beklenmez.
 """
 import numpy as np
 import pandas as pd
@@ -27,9 +30,9 @@ from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.preprocessing import StandardScaler
 
 from ayarlar import (BUYUK_YAGIS_GUNLER, ERKEN_GUNLER, GEC_GUNLER, KMEANS_BASLANGIC, KUME_ADLARI, KUME_SAYILARI,
-                     KUME_SAYISI, MIKTAR_SINIRLARI, MIN_KURU, MIN_OZELLIK_OLCUM, TEKRAR_ESIGI, TOHUM_KUME)
+                     KUME_SAYISI, MIKTAR_SINIRLARI, MIN_OZELLIK_OLCUM, TEKRAR_ESIGI, TOHUM_KUME)
 from grafik import RENK, YAZI2, plt
-from ortak import GRUP_TIPLERI, kontrol_listesi_oku, metin_yaz, sorgu, tablo_md, yol
+from ortak import GRUP_TIPLERI, istasyon_kuru_oranlari, kontrol_listesi_oku, metin_yaz, sorgu, tablo_md, yol
 
 OZELLIKLER = ["kis_kuru", "yaz_kuru", "erken_fazla", "gec_fazla", "buyuk_yagis"]
 ORAN_OZELLIKLERI = ["kis_kuru", "yaz_kuru"]  # 0-1 arasi oranlar; karekok alinir
@@ -48,11 +51,8 @@ def veriyi_oku():
 
 
 def kuru_oranlari(satirlar):
-    """Istasyon x mevsim kuru gun asim orani; MIN_KURU'dan az kuru gunde bos."""
-    kuru = satirlar[satirlar["olay_sonrasi"] == 0]
-    ozet = kuru.groupby(["istasyon", "mevsim"])["asim"].agg(["mean", "size"])
-    ozet.loc[ozet["size"] < MIN_KURU, "mean"] = np.nan
-    return ozet["mean"].unstack("mevsim")
+    """Istasyon x mevsim kuru gun asim orani (ortak tanim); MIN_KURU'dan az kuru gunde bos."""
+    return istasyon_kuru_oranlari(satirlar)["oran"]
 
 
 def ortalama_fazla(yagisli, secim, ad):
@@ -188,6 +188,26 @@ def sutun_yuzdeleri(capraz):
     return (capraz.div(capraz.sum(axis=0), axis=1) * 100).round(1)
 
 
+def kirlilik_capraz_tablosu(istasyonlar):
+    """Kirlilik seviyesi (31) x kume, istasyon sayisi; uyusmayan iki uc durum ayrica sayilir."""
+    kirlilik = pd.read_csv(yol("cikti", "asama4", "g4c_istasyon.csv"))[["istasyon", "kirlilik"]]
+    birlesik = istasyonlar[["istasyon", "kume_adi"]].merge(kirlilik, on="istasyon", validate="one_to_one")
+    seviyeler = ["dusuk", "orta", "yuksek", "veri yetersiz"]
+    capraz = pd.crosstab(birlesik["kirlilik"], birlesik["kume_adi"]).reindex(
+        index=seviyeler, columns=KUME_ADLARI + [VERI_YOK], fill_value=0)
+    yuksek_temiz = int(capraz.loc["yuksek", KUME_ADLARI[0]])
+    dusuk_kirli = int(capraz.loc["dusuk", KUME_ADLARI[1:]].sum())
+    uyumsuz = pd.DataFrame({"durum": ["yuksek kirlilik, temiz kume",
+                                      "dusuk kirlilik, yagmurla kirlenen ya da surekli kirli kume"],
+                            "istasyon": [yuksek_temiz, dusuk_kirli]})
+    # Uyusmazligin nedenini gormek icin: yuksek kirlilikli istasyonlarin ozellik medyanlari, kumeye gore.
+    yuksek = istasyonlar.merge(kirlilik, on="istasyon")
+    yuksek = yuksek[(yuksek["kirlilik"] == "yuksek") & yuksek["kume_adi"].isin(KUME_ADLARI)]
+    medyanlar = yuksek.groupby("kume_adi")[["kis_kuru", "yaz_kuru", "erken_fazla"]].median()
+    medyanlar = medyanlar.reindex(KUME_ADLARI).reset_index()
+    return capraz, uyumsuz, medyanlar
+
+
 # ---------------------------------------------------------------- tablolar ve sekiller
 def istasyon_tablosu(ozellikler, kumelenen, etiket, ward_etiket, yari_etiketleri, tipler):
     """Butun istasyonlar: tip, konum, ozellikler, kume (kumelenemeyen 'veri yetersiz').
@@ -320,6 +340,10 @@ def main():
     print(tablo_md(capraz.reset_index()))
     print(test)
     istasyonlar.to_csv(yol("cikti", "asama5", "k1_ozellikler.csv"), index=False)
+    kirlilik_capraz, uyumsuz, yuksek_medyanlari = kirlilik_capraz_tablosu(istasyonlar)
+    print(tablo_md(kirlilik_capraz.reset_index()))
+    print(tablo_md(uyumsuz))
+    print(tablo_md(yuksek_medyanlari))
 
     print("6/6 Harita ve rapor...")
     harita_sekli(istasyonlar)
@@ -340,7 +364,11 @@ def main():
              tablo_md(sutun_yuzdeleri(capraz).reset_index(), 1) +
              "\n### Ki-kare testi ve Cramer's V\n\n" + tablo_md(pd.DataFrame([test]), 4) +
              "\n### Kume x ilce (istasyon sayisi)\n\n" + tablo_md(ilce_dagilimi(istasyonlar)) +
-             "\n### Kumelenmeyen istasyonlar: eksik ozellik\n\n" + tablo_md(kumelenmeme_nedeni(istasyonlar, secilen)))
+             "\n### Kumelenmeyen istasyonlar: eksik ozellik\n\n" + tablo_md(kumelenmeme_nedeni(istasyonlar, secilen)) +
+             "\n### Kirlilik seviyesi (31) x kume (istasyon sayisi)\n\n" + tablo_md(kirlilik_capraz.reset_index()) +
+             "\n### Uyusmayan uc durumlar\n\n" + tablo_md(uyumsuz) +
+             "\n### Yuksek kirlilikli istasyonlar: kumeye gore ozellik medyanlari\n\n" +
+             tablo_md(yuksek_medyanlari, 3))
     metin_yaz(yol("cikti", "asama5", "k1_kumeleme.md"), metin)
 
 

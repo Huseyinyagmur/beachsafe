@@ -780,6 +780,19 @@ def toparlanma_gunu(fazla_risk, delta):
     return np.where(dustu.any(axis=-1), dustu.argmax(axis=-1), DONMEDI)
 
 
+# ---------------------------------------------------------------- istasyon kuru orani (29, 31, 32)
+def istasyon_kuru_oranlari(satirlar, en_az_gun=MIN_KURU):
+    """Projenin tek istasyon kuru orani tanimi (4c ana yontemi): model verisinin olay_sonrasi = 0 satirlarinda
+    istasyon x mevsim asim orani ve kuru gun sayisi. Sutunlar ("oran" | "gun", mevsim)."""
+    # olay_sonrasi = 0 satirlari yagis penceresi disindaki kuru gunlerdir; 04'un kuru_referans tablosu ise
+    # pencerenin 7-10. gunlerindeki kuru gunleri de sayar, bu yuzden ondan farkli cikar.
+    kuru = satirlar[satirlar["olay_sonrasi"] == 0]
+    ozet = kuru.groupby(["istasyon", "mevsim"])["asim"].agg(oran="mean", gun="size")
+    # Az kuru gunden hesaplanan oran gurultulu olur; bos birakilir.
+    ozet.loc[ozet["gun"] < en_az_gun, "oran"] = np.nan
+    return ozet.unstack("mevsim")
+
+
 # ---------------------------------------------------------------- toparlanma senaryolari (25, 27, 28)
 def istasyon_bilgisi(model):
     """Her istasyonun tipi, ilcesi, veri miktari ve koordinat isareti."""

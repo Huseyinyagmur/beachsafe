@@ -11,7 +11,8 @@ from scipy.sparse import csr_matrix
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "betikler"))
-from ortak import (DONMEDI, ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, kat_verisi,  # noqa: E402
+from ortak import (DONMEDI, ayni_ozgullukte_duyarlilik, firtina_sezonu, ilk_yagis_durumu, istasyon_kuru_oranlari,  # noqa: E402
+                   kat_verisi,
                    kuru_referans_oncesi, lojistik_kur, metrikleri_birlestir, oran_toparlanma_gunu, onceki_olcum_ekle, sezon_metrikleri, su_yili,
                    takip_supheli_mi, tasarim_matrisi, toparlanma_gunu, ceza_vektoru)
 
@@ -167,3 +168,17 @@ def test_oran_ile_toparlanma():
     olasilik = np.array([[0.05, 0.02, 0.012, 0.011], [0.30, 0.20, 0.15, 0.12]])
     # 1. satir: 0.012/0.01 = 1.2 <= 1.25 ilk 2. gunde; 2. satir 1.2 ilk 3. gunde
     assert oran_toparlanma_gunu(olasilik, kuru, 1.25).tolist() == [2, 3]
+
+
+def test_istasyon_kuru_oranlari_yalniz_pencere_disi_kuru_satirlari_sayar():
+    # olay_sonrasi = 1 satirlari (yagis penceresi) kuru oranina girmez; az kuru gunlu istasyon bos kalir.
+    satirlar = pd.DataFrame({"istasyon": [1, 1, 1, 1, 2],
+                             "mevsim": ["kis", "kis", "kis", "yaz", "kis"],
+                             "olay_sonrasi": [0, 0, 1, 0, 0],
+                             "asim": [1, 0, 1, 0, 1]})
+    oranlar = istasyon_kuru_oranlari(satirlar, en_az_gun=2)
+    assert oranlar.loc[1, ("oran", "kis")] == 0.5
+    assert oranlar.loc[1, ("gun", "kis")] == 2
+    assert np.isnan(oranlar.loc[1, ("oran", "yaz")])
+    assert oranlar.loc[1, ("gun", "yaz")] == 1
+    assert np.isnan(oranlar.loc[2, ("oran", "kis")])

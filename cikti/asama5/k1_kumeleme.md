@@ -115,3 +115,27 @@ Kumelemeye giren ozellikler: kis_kuru, yaz_kuru, erken_fazla. Kumelenen istasyon
 |---|---|---|---|---|---|
 | guney (enlem < 36) | 548 | 129 | 65 | 3 | 125 |
 | kuzey (enlem >= 36) | 148 | 67 | 65 | 3 | 33 |
+
+### Kirlilik seviyesi (31) x kume (istasyon sayisi)
+
+| kirlilik | temiz, yagmura az tepki veren | yagmurla kirlenen | surekli kirli | kumelenmedi (veri yetersiz) |
+|---|---|---|---|---|
+| dusuk | 143 | 6 | 0 | 16 |
+| orta | 124 | 43 | 0 | 24 |
+| yuksek | 34 | 128 | 22 | 26 |
+| veri yetersiz | 0 | 0 | 0 | 130 |
+
+### Uyusmayan uc durumlar
+
+| durum | istasyon |
+|---|---|
+| yuksek kirlilik, temiz kume | 34 |
+| dusuk kirlilik, yagmurla kirlenen ya da surekli kirli kume | 6 |
+
+### Yuksek kirlilikli istasyonlar: kumeye gore ozellik medyanlari
+
+| kume_adi | kis_kuru | yaz_kuru | erken_fazla |
+|---|---|---|---|
+| temiz, yagmura az tepki veren | 0.099 | 0.046 | 0.075 |
+| yagmurla kirlenen | 0.135 | 0.082 | 0.306 |
+| surekli kirli | 0.559 | 0.591 | 0.189 |
