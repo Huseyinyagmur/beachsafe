@@ -711,7 +711,7 @@ Aşama 4'teki istasyon bazında toparlanma tablosu (`g4_toparlanma.csv`) ek olar
 2. **Açık plajlarda küçük ve orta yağmurdan sonra 72 saat yetiyor.** 2,5–25 mm yağıştan sonra açık plajlarda aşım olasılığı 3. günde kuru hava düzeyine iniyor. Bu sonuç iki kuru seviye yönteminde ve üç eşikte de aynı.
 3. **Büyük yağmurdan sonra üç tipte de 72 saat yetmiyor.** ≥25 mm yağıştan sonra (medyan olay ~47 mm), açık plajda fazla risk 6. günde, kapalı koyda 4. günde kuru düzeye iniyor. Dere ve drenaj ağızlarında 10 gün içinde inmiyor.
 4. **Dere ve drenaj ağızları en yavaş toparlanan tip.** Küçük yağmurdan (2,5–10 mm) sonra bile, ana eşikte (0,02) fazla risk ancak 7. günde kuru düzeye iniyor; 3. günde fazlalık hâlâ 0,041 [0,016–0,068]. Eşik 0,05 alınırsa 3. günde iniyor; bu yüzden hücre "belirsiz". Kapalı koylarda küçük ve orta yağmurdaki sonuç da seçilen eşiğe bağlı.
-5. **Sonuçlar grup düzeyinde güvenilir, istasyon düzeyinde değil.** Ham ölçümler ve iki model tip × yağış düzeyinde uyuşuyor. Bir istasyonun kendi toparlanma süresi ise veride zayıf tekrarlanıyor. Bu yüzden istasyon için yalnızca tipi ve kirlilik seviyesi veriliyor: 170 istasyon düşük, 188 orta, 224 yüksek kirlilikte; 114 istasyonun verisi yetersiz.
+5. **Sonuçlar grup düzeyinde güvenilir, istasyon düzeyinde değil.** Ham ölçümler ve iki model tip × yağış düzeyinde uyuşuyor. Bir istasyonun kendi toparlanma süresi ise veride zayıf tekrarlanıyor. Bu yüzden istasyon için yalnızca tipi ve kirlilik seviyesi veriliyor: 165 istasyon düşük, 191 orta, 210 yüksek kirlilikte; 130 istasyonun verisi yetersiz (Aşama 6 tanımıyla).
 6. **Sınırlar.**
    - Sonuçlar yalnızca kış (Kasım–Mart) yağışları için.
    - Sezonun ilk yağışı için veri az; bu sütunun üç hücresi de belirsiz.
