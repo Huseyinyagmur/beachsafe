@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from uygulama_veri import (BASLIK_RENKLERI, BELIRSIZ_METNI, ayrinti_metni, DUSUK_KIRLILIK_NOTU, TIP_ADLARI,  # noqa: E402
                            TIP_NOTU, baslik_rengi, bekleme_metni, gecmis_notu, genel_oneri, grup_satiri,
                            istasyon_tablosu, kirli_plaj_uyarisi, kirlilik_metni, kirlilik_rengi, oneri_basligi,
-                           ozet_tablosu, sinif_rengi, sonuc_basligi, yuzde_eki)
+                           ozet_hucresi, ozet_tablosu, sonuc_basligi, yuzde_eki, gun_rengi,
+                           nokta_rengi, nokta_simgesi, GRI)
 
 
 def grup_tablosu():
@@ -53,10 +54,8 @@ def test_bekleme_metni_grup_yoksa_belirtir():
     assert "grup sonucu yok" in bekleme_metni(None)
 
 
-def test_renkler_sinif_ve_kirlilige_gore():
-    assert sinif_rengi("yetiyor") != sinif_rengi("yetmiyor")
-    assert sinif_rengi(None) == sinif_rengi("belirsiz")
-    assert kirlilik_rengi("veri yetersiz") == sinif_rengi("belirsiz")
+def test_gri_grup_yok_ve_veri_yetersiz_icin_ortak():
+    assert kirlilik_rengi("veri yetersiz") == nokta_rengi(None) == GRI
 
 
 def test_tip_notu_tipi_adiyla_yazar():
@@ -188,3 +187,37 @@ def test_ayrinti_metni_sinif_adini_yazmaz():
     metin = ayrinti_metni(satir)
     assert metin.startswith("Toparlanma günü: 3 gün (%95 aralık 2–3).")
     assert "yetiyor" not in metin
+
+
+def test_gun_rengi_siralı_skala():
+    assert gun_rengi(2) == gun_rengi(3)
+    renkler = [gun_rengi(gun) for gun in [3, 4, 5, 6, 7, 9, 10, 11]]
+    assert renkler[2] == renkler[3]            # 5 ve 6 gun ayni sinif
+    assert renkler[4] == renkler[5]            # 7 ve 9 gun ayni sinif
+    assert renkler[6] == renkler[7]            # 10+ ve donmedi ayni sinif
+    assert len(set(renkler)) == 5
+
+
+def test_nokta_rengi_grup_yoksa_gri_belirsizde_gun_rengi():
+    gruplar = grup_tablosu()
+    assert nokta_rengi(None) == GRI
+    belirsiz = grup_satiri(gruplar, "dere_drenaj", "2,5-10 mm", "diger")
+    assert nokta_rengi(belirsiz) == gun_rengi(7)
+
+
+def test_nokta_simgesi_belirsiz_bos_halka_yuksek_kalin_kenar():
+    dolu = nokta_simgesi("#009E73", belirsiz=False, yuksek=False)
+    bos = nokta_simgesi("#009E73", belirsiz=True, yuksek=False)
+    kalin = nokta_simgesi("#009E73", belirsiz=False, yuksek=True)
+    assert 'data-renk="#009E73"' in dolu
+    assert "background:#009E73" in dolu
+    assert "background:#fff" in bos and "#009E73" in bos
+    assert "border:1px" in dolu and "border:3px" in kalin
+
+
+def test_ozet_hucresi_isaret_ve_gun():
+    gruplar = grup_tablosu()
+    assert ozet_hucresi(grup_satiri(gruplar, "acik_plaj", "2,5-10 mm", "diger")) == "✓ 3 g"
+    assert ozet_hucresi(grup_satiri(gruplar, "acik_plaj", ">=25 mm", "ilk yagis")) == "✗ 6 g"
+    assert ozet_hucresi(grup_satiri(gruplar, "dere_drenaj", "2,5-10 mm", "diger")) == "? 7 g"
+    assert ozet_hucresi(grup_satiri(gruplar, "dere_drenaj", ">=25 mm", "ilk yagis")) == "? 10+ g"

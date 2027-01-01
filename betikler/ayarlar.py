@@ -190,3 +190,7 @@ KUME_SAYISI = 3               # secilen kume sayisi: siluet k=2'ye yakin, iki ya
                               # k=2 surekli kirli istasyonlari yagmurla kirlenenlerle birlestiriyor [proje, 32 ciktisi]
 KUME_ADLARI = ["temiz, yagmura az tepki veren", "yagmurla kirlenen", "surekli kirli"]
                               # kumeler kis kuru oraninin medyanina gore temizden kirliye siralanip adlandirilir [proje]
+
+# ---------------------------------------------------------------- harita uygulamasi
+GUN_RENK_SINIRLARI = [3, 4, 6, 9]  # bekleme gorunumunde renk siniflarinin ust sinirlari (gun): <=3, 4, 5-6, 7-9,
+                              # 10+ / donmedi [kullanici karari]

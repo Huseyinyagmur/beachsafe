@@ -11,7 +11,7 @@ import pandas as pd
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(KOK, "betikler"))
-from ayarlar import DELTA, DELTA_DUYARLILIK, KURAL_GUN, PENCERE_GUN  # noqa: E402
+from ayarlar import DELTA, DELTA_DUYARLILIK, GUN_RENK_SINIRLARI, KURAL_GUN, PENCERE_GUN  # noqa: E402
 
 # Ana sonuc tablosunda 10 gunde donmeyen grup PENCERE_GUN + 1 ile yazilir (ortak.DONMEDI).
 DONMEDI = PENCERE_GUN + 1
@@ -47,18 +47,28 @@ SONUC_BASLIKLARI = {"yetiyor": "72 saat YETİYOR", "yetmiyor": "72 saat YETMİYO
 YAGMUR_ETKISI_BASLIGI = f"Yağmurun etkisi {KURAL_GUN * 24} saatte geçiyor"
 NASIL_OKUNUR = (f"\"{KURAL_GUN * 24} saat yetiyor\", yağmurun eklediği riskin {KURAL_GUN} günde geçtiği anlamına "
                 "gelir; plajın güvenli olduğu anlamına gelmez. Bazı plajlar yağmur olmadan da sık sık kirlidir, bunu "
-                "kirlilik seviyesi gösterir.")
+                "kirlilik seviyesi gösterir.\n\nBekleme süresi plaj tipine göre değişir, çünkü tek tek plajların "
+                "toparlanma süresi veride güvenilir biçimde ölçülemedi. Bu yüzden bekleme görünümünde aynı tipteki "
+                "plajlar aynı rengi alır. Plaja özel bilgi kirlilik seviyesidir.")
 KIRLI_PLAJ_UYARISI = ("⚠️ Bu plajda yağmur olmasa bile ölçümlerin {yuzde} sınırı aşıyor. {saat} saat sonra yağmurun "
                       "etkisi geçse de su sık sık kirli olabilir.")
 # Turkce iyelik eki sayinin okunusuna gore degisir: %8'i (sekiz), %23'u (uc), %10'u (on).
 BIRLER_EKI = {"1": "i", "2": "si", "3": "ü", "4": "ü", "5": "i", "6": "sı", "7": "si", "8": "i", "9": "u"}
 ONLAR_EKI = {"0": "ı", "1": "u", "2": "si", "3": "u", "4": "ı", "5": "si", "6": "ı", "7": "i", "8": "i", "9": "ı"}
 
-# Gri hem "belirsiz" hem "veri yetersiz" icin: ikisi de "bilgi yok" demek.
+# Gri, gun sayisi olmayan (tipi belirlenemeyen) ve "veri yetersiz" istasyonlar icin: ikisi de "bilgi yok" demek.
 GRI = "#8c8c8c"
-SINIF_RENKLERI = {"yetiyor": "#1a9850", "yetmiyor": "#d73027", "belirsiz": GRI}
 # Kirlilik sirali bir olcu; yesil-kirmizi kullanilmaz ki bekleme gorunumuyle karismasin.
 KIRLILIK_RENKLERI = {"dusuk": "#74add1", "orta": "#f4a442", "yuksek": "#8e0152", "veri yetersiz": GRI}
+# Bekleme gorunumunde renk gun sayisindan gelir: sirali bir skala. Ilk dort renk Okabe-Ito paletinden (renk korlugune
+# uygun); son sinif icin koyu kirmizi, koyulugu sayesinde renk korlerince de ayirt edilir.
+GUN_RENKLERI = ["#009E73", "#F0E442", "#E69F00", "#D55E00", "#8B0000"]
+GUN_YAZI_RENKLERI = ["#fff", "#222", "#222", "#fff", "#fff"]  # ozet tablosunda okunur yazi rengi
+OZET_ISARETLERI = {"yetiyor": "✓", "yetmiyor": "✗", "belirsiz": "?"}
+YUKSEK_KENAR = "#1a1a1a"
+# Nokta boyu: kalin kenar ve bos halka birlikteyken ortada beyaz bosluk kalacak kadar buyuk.
+NOKTA_BOYU = 18
+
 # Acilir kutudaki sonuc basligi icin daha koyu tonlar: nokta renkleri beyaz zeminde yazi olarak zor okunur.
 BASLIK_RENKLERI = {"yetiyor": "#146c2e", "yetmiyor": "#b2182b", "belirsiz": "#4d4d4d"}
 
@@ -229,21 +239,83 @@ def ondalik(deger):
     return f"{deger:.2f}".replace(".", ",")
 
 
-def ozet_tablosu(gruplar):
-    """Kenar cubugu icin tip x yagis sinif tablosu; satir ve sutun adlari okunur."""
+def satir_sinifi(satir):
+    """Ana tablo satirinin sinifi; grup sonucu yoksa belirsiz."""
+    return "belirsiz" if satir is None else satir["sinif"]
+
+
+def ozet_hucre_bicimi(satir):
+    """Ozet tablosu hucresinin CSS'i: arka plan gun rengi, yazi okunur renkte."""
+    if satir is None:
+        return f"background-color:{GRI};color:#fff;text-align:center"
+    sinif = gun_sinifi(satir["ana_gun"])
+    return f"background-color:{GUN_RENKLERI[sinif]};color:{GUN_YAZI_RENKLERI[sinif]};text-align:center"
+
+
+def ozet_tablosu(gruplar, hucre=satir_sinifi):
+    """Kenar cubugu icin tip x yagis tablosu; her hucre 'hucre' fonksiyonunun ana tablo satirindan urettigi deger."""
     hucreler = {}
     for baslik, miktar, ilk in OZET_SUTUNLARI:
         sutun = {}
         for tip in OZET_TIPLERI:
-            satir = grup_satiri(gruplar, tip, miktar, ilk)
-            sutun[TIP_ADLARI[tip]] = "belirsiz" if satir is None else satir["sinif"]
+            sutun[TIP_ADLARI[tip]] = hucre(grup_satiri(gruplar, tip, miktar, ilk))
         hucreler[baslik] = sutun
     return pd.DataFrame(hucreler)
 
 
-def sinif_rengi(sinif):
-    """Bekleme gorunumunde nokta rengi; grup sonucu yoksa gri."""
-    return SINIF_RENKLERI.get(sinif, GRI)
+def gun_etiketleri():
+    """Renk siniflarinin adlari: "≤3 gün", "4 gün", "5–6 gün", "7–9 gün", "10+ gün / dönmedi"."""
+    etiketler = [f"≤{GUN_RENK_SINIRLARI[0]} gün"]
+    for onceki, ust in zip(GUN_RENK_SINIRLARI, GUN_RENK_SINIRLARI[1:]):
+        alt = onceki + 1
+        etiketler.append(f"{ust} gün" if alt == ust else f"{alt}–{ust} gün")
+    etiketler.append(f"{GUN_RENK_SINIRLARI[-1] + 1}+ gün / dönmedi")
+    return etiketler
+
+
+def gun_sinifi(gun):
+    """Gun sayisinin renk sinifi (0 = en kisa). "Donmedi" (PENCERE_GUN + 1) son sinifa duser."""
+    sinif = 0
+    for ust in GUN_RENK_SINIRLARI:
+        if gun > ust:
+            sinif += 1
+    return sinif
+
+
+def gun_rengi(gun):
+    """Gun sayisinin rengi."""
+    return GUN_RENKLERI[gun_sinifi(gun)]
+
+
+def nokta_rengi(satir):
+    """Bekleme gorunumunde nokta rengi: tipin ana tablodaki gun sayisi; grup sonucu yoksa gri."""
+    if satir is None:
+        return GRI
+    return gun_rengi(satir["ana_gun"])
+
+
+def nokta_simgesi(renk, belirsiz, yuksek):
+    """Haritadaki noktanin HTML'i. Kesin sonucta ici dolu, belirsizde ici bos halka; yuksek kirlilikte kalin koyu kenar.
+    data-renk, kume simgesinin noktanin rengini okuyabilmesi icindir."""
+    kenar = f"border:3px solid {YUKSEK_KENAR}" if yuksek else "border:1px solid #333"
+    if belirsiz:
+        # Halka gun renginde, ici beyaz: renk yine gun sinifini, bosluk sonucun kesin olmadigini gosterir.
+        dolgu = f"background:#fff;box-shadow:inset 0 0 0 3px {renk}"
+    else:
+        dolgu = f"background:{renk}"
+    return (f'<span data-renk="{renk}" style="display:inline-block;box-sizing:border-box;width:{NOKTA_BOYU}px;'
+            f'height:{NOKTA_BOYU}px;border-radius:50%;{kenar};{dolgu}"></span>')
+
+
+def ozet_hucresi(satir):
+    """Kenar cubugu tablosunun hucresi: sinif isareti ve gun ("✓ 3 g", "? 10+ g")."""
+    if satir is None:
+        return "–"
+    if satir["ana_gun"] >= DONMEDI:
+        gun = f"{PENCERE_GUN}+"
+    else:
+        gun = str(int(satir["ana_gun"]))
+    return f"{OZET_ISARETLERI[satir['sinif']]} {gun} g"
 
 
 def kirlilik_rengi(kirlilik):
