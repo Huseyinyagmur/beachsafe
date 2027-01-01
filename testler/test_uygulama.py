@@ -7,9 +7,10 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "uygulama"))
-from uygulama_veri import (BELIRSIZ_METNI, DUSUK_KIRLILIK_NOTU, TIP_ADLARI, TIP_NOTU,  # noqa: E402
-                           bekleme_metni, gecmis_notu, genel_oneri, grup_satiri, istasyon_tablosu, kirlilik_metni,
-                           kirlilik_rengi, ozet_tablosu, sinif_rengi, sonuc_basligi)
+from uygulama_veri import (BASLIK_RENKLERI, BELIRSIZ_METNI, ayrinti_metni, DUSUK_KIRLILIK_NOTU, TIP_ADLARI,  # noqa: E402
+                           TIP_NOTU, baslik_rengi, bekleme_metni, gecmis_notu, genel_oneri, grup_satiri,
+                           istasyon_tablosu, kirli_plaj_uyarisi, kirlilik_metni, kirlilik_rengi, oneri_basligi,
+                           ozet_tablosu, sinif_rengi, sonuc_basligi, yuzde_eki)
 
 
 def grup_tablosu():
@@ -88,10 +89,10 @@ def test_tip_adlari_okunur_yazilir():
 
 def test_sonuc_basligi_uc_durumu_ayirir():
     gruplar = grup_tablosu()
-    assert sonuc_basligi(grup_satiri(gruplar, "acik_plaj", "2,5-10 mm", "diger")) == "72 saat YETİYOR"
-    assert sonuc_basligi(grup_satiri(gruplar, "acik_plaj", ">=25 mm", "ilk yagis")) == "72 saat YETMİYOR"
-    assert sonuc_basligi(grup_satiri(gruplar, "dere_drenaj", "2,5-10 mm", "diger")) == "Kesin sonuç yok"
-    assert sonuc_basligi(None) == "Kesin sonuç yok"
+    assert sonuc_basligi(grup_satiri(gruplar, "acik_plaj", "2,5-10 mm", "diger"), "orta") == "72 saat YETİYOR"
+    assert sonuc_basligi(grup_satiri(gruplar, "acik_plaj", ">=25 mm", "ilk yagis"), "orta") == "72 saat YETMİYOR"
+    assert sonuc_basligi(grup_satiri(gruplar, "dere_drenaj", "2,5-10 mm", "diger"), "orta") == "Kesin sonuç yok"
+    assert sonuc_basligi(None, "orta") == "Kesin sonuç yok"
 
 
 def test_genel_oneri_donmeyen_grupta_pencereden_uzun_der():
@@ -107,8 +108,17 @@ def test_genel_oneri_yetiyor_ve_belirsiz():
     yetiyor = genel_oneri("acik_plaj", grup_satiri(gruplar, "acik_plaj", "2,5-10 mm", "diger"))
     assert yetiyor == "Açık plajlarda küçük yağmurdan sonra kirlilik genellikle 3 gün içinde kuru hava düzeyine iniyor."
     belirsiz = genel_oneri("dere_drenaj", grup_satiri(gruplar, "dere_drenaj", "2,5-10 mm", "diger"))
-    assert BELIRSIZ_METNI in belirsiz
-    assert not any(karakter.isdigit() for karakter in belirsiz.replace("72", ""))
+    assert belirsiz == ("Bu tip plajlarda küçük yağmur sonrası ne kadar beklenmesi gerektiği veriden kesin olarak "
+                        "çıkmıyor. Eğilim 3 günden uzun. Temkinli olmak için 72 saatten fazla bekleyin ve resmi "
+                        "uyarıları takip edin.")
+
+
+def test_genel_oneri_belirsizde_kisa_egilimde_ek_cumle_yok():
+    gruplar = grup_tablosu()
+    gruplar.loc[2, "ana_gun"] = 3
+    belirsiz = genel_oneri("dere_drenaj", grup_satiri(gruplar, "dere_drenaj", "2,5-10 mm", "diger"))
+    assert belirsiz == ("Bu tip plajlarda küçük yağmur sonrası ne kadar beklenmesi gerektiği veriden kesin olarak "
+                        "çıkmıyor.")
 
 
 def test_genel_oneri_gec_donen_grupta_gunu_verir():
@@ -129,5 +139,52 @@ def test_dusuk_kirlilik_notu_yalniz_yetmiyorda():
 def test_ozet_tablosu_tip_ve_yagis_sinifini_verir():
     ozet = ozet_tablosu(grup_tablosu())
     assert ozet.loc["Açık plaj", "Küçük"] == "yetiyor"
-    assert ozet.loc["Açık plaj", "Büyük, ilk"] == "yetmiyor"
+    assert ozet.loc["Açık plaj", "Büyük, sezonun ilk yağışı"] == "yetmiyor"
     assert ozet.loc["Dere veya drenaj ağzı", "Küçük"] == "belirsiz"
+
+
+def test_yuksek_kirlilikte_yetiyor_basligi_notr():
+    satir = grup_satiri(grup_tablosu(), "acik_plaj", "2,5-10 mm", "diger")
+    assert sonuc_basligi(satir, "yuksek") == "Yağmurun etkisi 72 saatte geçiyor"
+    assert baslik_rengi(satir, "yuksek") == BASLIK_RENKLERI["belirsiz"]
+    assert baslik_rengi(satir, "orta") == BASLIK_RENKLERI["yetiyor"]
+
+
+def test_yuksek_kirlilikte_yetmiyor_basligi_degismez():
+    satir = grup_satiri(grup_tablosu(), "acik_plaj", ">=25 mm", "ilk yagis")
+    assert sonuc_basligi(satir, "yuksek") == "72 saat YETMİYOR"
+
+
+def test_kirli_plaj_uyarisi_yalniz_yuksek_kirlilikte():
+    yuksek = pd.Series({"kirlilik": "yuksek", "kuru_oran": 0.232})
+    assert kirli_plaj_uyarisi(yuksek) == ("⚠️ Bu plajda yağmur olmasa bile ölçümlerin %23,2'si sınırı aşıyor. "
+                                          "72 saat sonra yağmurun etkisi geçse de su sık sık kirli olabilir.")
+    assert kirli_plaj_uyarisi(pd.Series({"kirlilik": "orta", "kuru_oran": 0.05})) is None
+
+
+def test_yuzde_eki_okunusa_gore():
+    assert yuzde_eki("%8") == "%8'i"
+    assert yuzde_eki("%23") == "%23'ü"
+    assert yuzde_eki("%10") == "%10'u"
+    assert yuzde_eki("%7,6") == "%7,6'sı"
+    assert yuzde_eki("%40") == "%40'ı"
+
+
+def test_bekleme_metni_araligin_uclari_aynıysa_tek_sayi():
+    gruplar = grup_tablosu()
+    gruplar.loc[0, "ana_alt"] = 3
+    satir = grup_satiri(gruplar, "acik_plaj", "2,5-10 mm", "diger")
+    assert bekleme_metni(satir) == "3 gün; 72 saat yetiyor"
+
+
+def test_oneri_basligi_ic_ice_parantez_kullanmaz():
+    assert oneri_basligi("acik_plaj", "10-25 mm", "diger") == "Açık plajlar · Orta yağmur (10–25 mm)"
+    assert oneri_basligi("dere_drenaj", ">=25 mm", "ilk yagis") == ("Dere veya drenaj ağızları · Sağanak veya fırtına "
+                                                                   "(büyük, ≥25 mm) · sezonun ilk yağışı")
+
+
+def test_ayrinti_metni_sinif_adini_yazmaz():
+    satir = grup_satiri(grup_tablosu(), "acik_plaj", "2,5-10 mm", "diger")
+    metin = ayrinti_metni(satir)
+    assert metin.startswith("Toparlanma günü: 3 gün (%95 aralık 2–3).")
+    assert "yetiyor" not in metin

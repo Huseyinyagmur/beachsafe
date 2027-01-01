@@ -16,21 +16,26 @@ from ayarlar import DELTA, DELTA_DUYARLILIK, KURAL_GUN, PENCERE_GUN  # noqa: E40
 # Ana sonuc tablosunda 10 gunde donmeyen grup PENCERE_GUN + 1 ile yazilir (ortak.DONMEDI).
 DONMEDI = PENCERE_GUN + 1
 
-YAGIS_SINIFLARI = {"küçük (2,5–10 mm)": "2,5-10 mm",
-                   "orta (10–25 mm)": "10-25 mm",
-                   "büyük (≥25 mm)": ">=25 mm"}
+# Secim adlari: once gundelik karsilik, parantez icinde sinif ve miktar.
+YAGIS_SINIFLARI = {"Hafif yağmur (küçük, 2,5–10 mm)": "2,5-10 mm",
+                   "Orta yağmur (10–25 mm)": "10-25 mm",
+                   "Sağanak veya fırtına (büyük, ≥25 mm)": ">=25 mm"}
+YAGIS_BASLIKLARI = {miktar: ad for ad, miktar in YAGIS_SINIFLARI.items()}
 BUYUK_YAGIS = ">=25 mm"  # ana sonuc tablosu sezonun ilk yagisini yalniz buyuk yagis icin veriyor
 
 TIP_ADLARI = {"acik_plaj": "Açık plaj", "dere_drenaj": "Dere veya drenaj ağzı", "kapali_koy": "Kapalı koy",
               "belirsiz": "Tipi belirlenemedi"}
+TIP_COGUL = {"acik_plaj": "Açık plajlar", "dere_drenaj": "Dere veya drenaj ağızları", "kapali_koy": "Kapalı koylar"}
 # Genel oneri cumlesinin ozne kismi: "Acik plajlarda kucuk yagmurdan sonra ..."
 TIP_YERLERI = {"acik_plaj": "Açık plajlarda", "dere_drenaj": "Dere veya drenaj ağızlarında",
                "kapali_koy": "Kapalı koylarda"}
 YAGIS_IFADELERI = {("2,5-10 mm", "diger"): "küçük yağmurdan", ("10-25 mm", "diger"): "orta yağmurdan",
                    (">=25 mm", "diger"): "büyük yağmurdan", (">=25 mm", "ilk yagis"): "sezonun ilk büyük yağmurundan"}
+YAGIS_SONRASI = {("2,5-10 mm", "diger"): "küçük yağmur", ("10-25 mm", "diger"): "orta yağmur",
+                 (">=25 mm", "diger"): "büyük yağmur", (">=25 mm", "ilk yagis"): "sezonun ilk büyük yağmuru"}
 # Kenar cubugundaki ozet tablonun sutunlari: (baslik, miktar, ilk).
 OZET_SUTUNLARI = [("Küçük", "2,5-10 mm", "diger"), ("Orta", "10-25 mm", "diger"),
-                  ("Büyük", ">=25 mm", "diger"), ("Büyük, ilk", ">=25 mm", "ilk yagis")]
+                  ("Büyük", ">=25 mm", "diger"), ("Büyük, sezonun ilk yağışı", ">=25 mm", "ilk yagis")]
 OZET_TIPLERI = ["acik_plaj", "dere_drenaj", "kapali_koy"]
 KIRLILIK_ADLARI = {"dusuk": "düşük", "orta": "orta", "yuksek": "yüksek", "veri yetersiz": "veri yetersiz"}
 KUME_ADLARI = {"temiz, yagmura az tepki veren": "temiz, yağmura az tepki veren",
@@ -38,6 +43,16 @@ KUME_ADLARI = {"temiz, yagmura az tepki veren": "temiz, yağmura az tepki veren"
                "kumelenmedi (veri yetersiz)": "kümelenmedi (veri yetersiz)"}
 SINIF_ADLARI = {"yetiyor": "72 saat yetiyor", "yetmiyor": "72 saat yetmiyor", "belirsiz": "belirsiz"}
 SONUC_BASLIKLARI = {"yetiyor": "72 saat YETİYOR", "yetmiyor": "72 saat YETMİYOR", "belirsiz": "Kesin sonuç yok"}
+# Kuru havada da sik kirli olan plajda "yetiyor" demek, plaj temiz izlenimi verirdi; baslik yagmurun etkisini anlatir.
+YAGMUR_ETKISI_BASLIGI = f"Yağmurun etkisi {KURAL_GUN * 24} saatte geçiyor"
+NASIL_OKUNUR = (f"\"{KURAL_GUN * 24} saat yetiyor\", yağmurun eklediği riskin {KURAL_GUN} günde geçtiği anlamına "
+                "gelir; plajın güvenli olduğu anlamına gelmez. Bazı plajlar yağmur olmadan da sık sık kirlidir, bunu "
+                "kirlilik seviyesi gösterir.")
+KIRLI_PLAJ_UYARISI = ("⚠️ Bu plajda yağmur olmasa bile ölçümlerin {yuzde} sınırı aşıyor. {saat} saat sonra yağmurun "
+                      "etkisi geçse de su sık sık kirli olabilir.")
+# Turkce iyelik eki sayinin okunusuna gore degisir: %8'i (sekiz), %23'u (uc), %10'u (on).
+BIRLER_EKI = {"1": "i", "2": "si", "3": "ü", "4": "ü", "5": "i", "6": "sı", "7": "si", "8": "i", "9": "u"}
+ONLAR_EKI = {"0": "ı", "1": "u", "2": "si", "3": "u", "4": "ı", "5": "si", "6": "ı", "7": "i", "8": "i", "9": "ı"}
 
 # Gri hem "belirsiz" hem "veri yetersiz" icin: ikisi de "bilgi yok" demek.
 GRI = "#8c8c8c"
@@ -99,35 +114,91 @@ def bekleme_metni(satir):
         return "istasyon tipi belirlenemedi; bu istasyon için grup sonucu yok"
     if satir["sinif"] == "belirsiz":
         return BELIRSIZ_METNI
-    aralik = f"%95 aralık {gun_metni(satir['ana_alt'])}–{gun_metni(satir['ana_ust'])}"
+    return f"{toparlanma_metni(satir)}; {SINIF_ADLARI[satir['sinif']]}"
+
+
+def toparlanma_metni(satir):
+    """Toparlanma gunu ve %95 araligi; sinif adi eklenmez."""
     if satir["ana_gun"] >= DONMEDI:
         nokta = f"{PENCERE_GUN} günlük izlemede kuru düzeye dönmedi"
     else:
         nokta = f"{int(satir['ana_gun'])} gün"
-    return f"{nokta} ({aralik}); {SINIF_ADLARI[satir['sinif']]}"
+    # Araligin iki ucu aynıysa "3 gün (%95 aralık 3–3)" yerine yalniz "3 gün" yazilir.
+    if satir["ana_alt"] != satir["ana_ust"]:
+        nokta += f" (%95 aralık {gun_metni(satir['ana_alt'])}–{gun_metni(satir['ana_ust'])})"
+    return nokta
 
 
-def sonuc_basligi(satir):
+def notr_baslik_mi(satir, kirlilik):
+    """Yuksek kirlilikli plajda "yetiyor" sonucu notr bir baslikla verilir."""
+    return satir is not None and satir["sinif"] == "yetiyor" and kirlilik == "yuksek"
+
+
+def sonuc_basligi(satir, kirlilik):
     """Acilir kutunun en ustundeki tek sonuc; grup sonucu yoksa da kesin sonuc yoktur."""
     if satir is None:
         return SONUC_BASLIKLARI["belirsiz"]
+    if notr_baslik_mi(satir, kirlilik):
+        return YAGMUR_ETKISI_BASLIGI
     return SONUC_BASLIKLARI[satir["sinif"]]
 
 
-def baslik_rengi(satir):
-    """Sonuc basliginin yazi rengi."""
-    if satir is None:
+def baslik_rengi(satir, kirlilik):
+    """Sonuc basliginin yazi rengi; notr baslik yesil olmaz."""
+    if satir is None or notr_baslik_mi(satir, kirlilik):
         return BASLIK_RENKLERI["belirsiz"]
     return BASLIK_RENKLERI[satir["sinif"]]
+
+
+def yuzde_metni(oran):
+    """Orani Turkce yuzde olarak yazar: 0.232 -> %23,2; 0.10 -> %10 (gereksiz ",0" yazilmaz)."""
+    metin = f"{100 * oran:.1f}".replace(".", ",")
+    if metin.endswith(",0"):
+        metin = metin[:-2]
+    return "%" + metin
+
+
+def yuzde_eki(yuzde):
+    """Yuzdeye okunusuna uygun iyelik ekini ekler: %8'i, %23'u, %10'u, %7,6'si."""
+    son = yuzde[-1]
+    if son != "0":
+        return f"{yuzde}'{BIRLER_EKI[son]}"
+    rakamlar = yuzde.lstrip("%")
+    if rakamlar.endswith("00"):
+        return f"{yuzde}'ü"  # yuz
+    onlar = rakamlar[-2] if len(rakamlar) >= 2 else "0"
+    return f"{yuzde}'{ONLAR_EKI[onlar]}"
+
+
+def kirli_plaj_uyarisi(istasyon):
+    """Yuksek kirlilikli istasyonda, yagmur olmadan da sinirin ne siklikla asildigini soyleyen uyari."""
+    if istasyon["kirlilik"] != "yuksek":
+        return None
+    return KIRLI_PLAJ_UYARISI.format(yuzde=yuzde_eki(yuzde_metni(istasyon["kuru_oran"])), saat=KURAL_GUN * 24)
+
+
+def oneri_basligi(tip, miktar, ilk):
+    """Genel oneri basligi: "Acik plajlar · Orta yagmur (10–25 mm)"."""
+    parcalar = [TIP_COGUL.get(tip, TIP_ADLARI[tip]), YAGIS_BASLIKLARI[miktar]]
+    if ilk == "ilk yagis":
+        parcalar.append("sezonun ilk yağışı")
+    return " · ".join(parcalar)
 
 
 def genel_oneri(tip, satir):
     """Tip ve senaryo icin sade bir cumle. Sayilar yalniz ana sonuc tablosundan gelir; belirsizde sayi yok."""
     if satir is None:
         return "Bu istasyonun tipi belirlenemediği için grup sonucu yok."
-    basi = f"{TIP_YERLERI[tip]} {YAGIS_IFADELERI[(satir['miktar'], satir['ilk'])]} sonra"
+    senaryo = (satir["miktar"], satir["ilk"])
     if satir["sinif"] == "belirsiz":
-        return f"{basi} {BELIRSIZ_METNI}."
+        metin = (f"Bu tip plajlarda {YAGIS_SONRASI[senaryo]} sonrası ne kadar beklenmesi gerektiği veriden kesin "
+                 "olarak çıkmıyor.")
+        # Sinif kesin degil ama ana esikteki tahmin 3 gunu asiyorsa okur temkine yonlendirilir.
+        if satir["ana_gun"] > KURAL_GUN:
+            metin += (f" Eğilim {KURAL_GUN} günden uzun. Temkinli olmak için {KURAL_GUN * 24} saatten fazla "
+                      "bekleyin ve resmi uyarıları takip edin.")
+        return metin
+    basi = f"{TIP_YERLERI[tip]} {YAGIS_IFADELERI[senaryo]} sonra"
     if satir["ana_gun"] >= DONMEDI:
         return f"{basi} kirlilik {PENCERE_GUN} günden uzun sürebiliyor."
     if satir["ana_gun"] <= KURAL_GUN:
@@ -149,7 +220,8 @@ def ayrinti_metni(satir):
                   "eşiklerinde de aynıysa kesindir. Yalnızca kış yağışları (Kasım–Mart).")
     if satir is None or satir["sinif"] == "belirsiz":
         return esik_metni
-    return f"Önerilen bekleme: {bekleme_metni(satir)}. {esik_metni}"
+    # Sinif burada yazilmaz: yuksek kirlilikli plajda notr baslikla celisen bir "72 saat yetiyor" olurdu.
+    return f"Toparlanma günü: {toparlanma_metni(satir)}. {esik_metni}"
 
 
 def ondalik(deger):
@@ -198,5 +270,4 @@ def kirlilik_metni(istasyon):
     seviye = KIRLILIK_ADLARI[istasyon["kirlilik"]]
     if pd.isna(istasyon["kuru_oran"]) or istasyon["kirlilik"] == "veri yetersiz":
         return f"{seviye} (kış kuru günü {int(istasyon['kuru_gun'])})"
-    yuzde = f"{100 * istasyon['kuru_oran']:.1f}".replace(".", ",")  # Turkce ondalik ayiraci virgul
-    return f"{seviye} (kış kuru günlerinde aşım oranı %{yuzde})"
+    return f"{seviye} (kış kuru günlerinde aşım oranı {yuzde_metni(istasyon['kuru_oran'])})"

@@ -14,10 +14,10 @@ import folium
 import streamlit as st
 from folium.plugins import MarkerCluster
 
-from uygulama_veri import (BUYUK_YAGIS, KIRLILIK_ADLARI, KIRLILIK_RENKLERI, SINIF_ADLARI, SINIF_RENKLERI,
-                           TIP_ADLARI, UYARI, YAGIS_SINIFLARI, ayrinti_metni, baslik_rengi, belirsizlik_notlari,
-                           gecmis_notu, genel_oneri, grup_satiri, kirlilik_metni, kirlilik_rengi,
-                           ozet_tablosu, sinif_rengi, sonuc_basligi, tablolari_oku)
+from uygulama_veri import (BUYUK_YAGIS, KIRLILIK_ADLARI, KIRLILIK_RENKLERI, NASIL_OKUNUR, SINIF_ADLARI, SINIF_RENKLERI,
+                           UYARI, YAGIS_SINIFLARI, ayrinti_metni, baslik_rengi, belirsizlik_notlari, gecmis_notu,
+                           genel_oneri, grup_satiri, kirli_plaj_uyarisi, kirlilik_metni, kirlilik_rengi,
+                           oneri_basligi, ozet_tablosu, sinif_rengi, sonuc_basligi, tablolari_oku)
 
 GORUNUMLER = ["Önerilen bekleme", "Kirlilik seviyesi"]
 SECILI_YAKINLIK = 13
@@ -28,6 +28,7 @@ KUME_YARICAPI = 20
 KAYNAK_NOTU = ("Kaynak: Kaliforniya BeachWatch plaj ölçümleri (1998–2026) ve NOAA yağış verisi. "
                "Altlık: © OpenStreetMap katkıcıları.")
 OZET_ISARETLERI = {"yetiyor": "✓", "yetmiyor": "✗", "belirsiz": "?"}
+UYARI_KUTUSU = "margin:6px 0;padding:6px 8px;background:#fff3cd;border-left:4px solid #b45309;color:#3d2a00"
 # Kume simgesi: icindeki noktalarin renk oranlarini gosteren bir halka, ortada istasyon sayisi.
 # Varsayilan yesil-sari-turuncu simgeler bekleme gorunumundeki siniflarla karisirdi; duz gri ise eyalet
 # gorunumunde butun renkleri saklardi.
@@ -66,10 +67,15 @@ def secimleri_al(istasyonlar):
     """Kenar cubugundaki secimler: gorunum, yagis sinifi, ilk yagis ve aranan istasyon."""
     st.sidebar.header("Seçimler")
     gorunum = st.sidebar.radio("Görünüm", GORUNUMLER)
-    yagis_adi = st.sidebar.radio("Yağış sınıfı", list(YAGIS_SINIFLARI))
+    # Kirlilik gorunumunde renkler yagisa bagli degil; secim soluk (kapali) gosterilir, son secim acilir kutuda kalir.
+    kirlilik_gorunumu = gorunum == GORUNUMLER[1]
+    yagis_adi = st.sidebar.radio("Yağış sınıfı", list(YAGIS_SINIFLARI), disabled=kirlilik_gorunumu)
+    if kirlilik_gorunumu:
+        st.sidebar.caption("Bu görünümde yağış seçimi renkleri değiştirmez; açılır kutudaki bekleme bilgisi "
+                           "seçili yağışa göredir.")
     miktar = YAGIS_SINIFLARI[yagis_adi]
     # Ana sonuc tablosu sezonun ilk yagisini yalniz buyuk yagis icin veriyor; digerlerinde secim kapali.
-    ilk_mi = st.sidebar.checkbox("Sezonun ilk yağışı", disabled=miktar != BUYUK_YAGIS)
+    ilk_mi = st.sidebar.checkbox("Sezonun ilk yağışı", disabled=miktar != BUYUK_YAGIS or kirlilik_gorunumu)
     if miktar != BUYUK_YAGIS:
         st.sidebar.caption("Sezonun ilk yağışı ana sonuç tablosunda yalnızca büyük yağış için var.")
         ilk_mi = False
@@ -91,35 +97,46 @@ def ozet_goster(gruplar):
                                                                 "color:#fff;text-align:center"))
     st.sidebar.subheader("Ana sonuç (72 saat)")
     st.sidebar.table(isaretler.style.apply(lambda _: renkler, axis=None))
-    st.sidebar.caption("✓ yetiyor · ✗ yetmiyor · ? belirsiz. \"Büyük, ilk\": sezonun ilk büyük yağışı.")
+    st.sidebar.caption("✓ yetiyor · ✗ yetmiyor · ? belirsiz")
+    st.sidebar.subheader("Nasıl okunur?")
+    st.sidebar.markdown(NASIL_OKUNUR)
 
 
-def acilir_kutu(istasyon, satir, senaryo_adi):
-    """Bir istasyonun acilir kutu HTML'i: ustte tek sonuc, sonra tip onerisi, plajin gecmisi, en altta ayrinti.
+def acilir_kutu(istasyon, satir, gorunum):
+    """Bir istasyonun acilir kutu HTML'i. Bekleme gorunumunde ustte tek sonuc, kirlilik gorunumunde kirlilik
+    seviyesi yer alir; yuksek kirlilik uyarisi hemen altindadir, ayrintilar en altta kucuk yazidir.
     Metinler kaynak tablodan geldigi icin kacirilir."""
-    tip_adi = TIP_ADLARI[istasyon["tip"]]
+    bolum = "margin:10px 0 2px;font-weight:bold"
+    buyuk = "font-size:17px;font-weight:bold"
+    sonuc = (f"<div style='{buyuk};color:{baslik_rengi(satir, istasyon['kirlilik'])}'>"
+             f"{html.escape(sonuc_basligi(satir, istasyon['kirlilik']))}</div>")
+    kirlilik = f"<div style='{buyuk};color:#222'>Kirlilik seviyesi: {KIRLILIK_ADLARI[istasyon['kirlilik']]}</div>"
+    uyari_metni = kirli_plaj_uyarisi(istasyon)
+    uyari = f"<div style='{UYARI_KUTUSU}'>{html.escape(uyari_metni)}</div>" if uyari_metni else ""
+    ad = (f"<div style='color:#333'>{html.escape(str(istasyon['ad']))} ({html.escape(str(istasyon['kod']))}), "
+          f"{html.escape(str(istasyon['ilce']))}</div>")
+    baslik = oneri_basligi(istasyon["tip"], satir["miktar"], satir["ilk"]) if satir is not None else "Grup sonucu"
+    oneri = (f"<p style='{bolum}'>{html.escape(baslik)}</p>"
+             f"<div>{html.escape(genel_oneri(istasyon['tip'], satir))}</div>")
     gecmis = [f"Kirlilik seviyesi: {kirlilik_metni(istasyon)}", f"Küme: {istasyon['kume_adi']}"]
     ek_not = gecmis_notu(istasyon, satir)
     if ek_not:
         gecmis.append(ek_not)
     gecmis_html = "".join(f"<li>{html.escape(str(metin))}</li>" for metin in gecmis)
+    gecmis_bolumu = f"<p style='{bolum}'>Bu plajın geçmişi</p><ul style='margin:0;padding-left:18px'>{gecmis_html}</ul>"
     kucuk = [ayrinti_metni(satir)] + belirsizlik_notlari(istasyon, satir)
     kucuk_html = "".join(f"<p style='margin:2px 0'>{html.escape(metin)}</p>" for metin in kucuk)
-    bolum = "margin:10px 0 2px;font-weight:bold"
-    return (f"<div style='font-family:sans-serif;font-size:13px;width:300px'>"
-            f"<div style='font-size:17px;font-weight:bold;color:{baslik_rengi(satir)}'>"
-            f"{html.escape(sonuc_basligi(satir))}</div>"
-            f"<div style='color:#333'>{html.escape(str(istasyon['ad']))} ({html.escape(str(istasyon['kod']))}), "
-            f"{html.escape(str(istasyon['ilce']))}</div>"
-            f"<p style='{bolum}'>Bu tip plajlar için genel öneri ({html.escape(tip_adi)}, "
-            f"{html.escape(senaryo_adi)})</p>"
-            f"<div>{html.escape(genel_oneri(istasyon['tip'], satir))}</div>"
-            f"<p style='{bolum}'>Bu plajın geçmişi</p>"
-            f"<ul style='margin:0;padding-left:18px'>{gecmis_html}</ul>"
-            f"<div style='margin-top:10px;font-size:11px;color:#555'>{kucuk_html}</div></div>")
+    ayrinti = f"<div style='margin-top:10px;font-size:11px;color:#555'>{kucuk_html}</div>"
+    if gorunum == GORUNUMLER[0]:
+        parcalar = [sonuc, uyari, ad, oneri, gecmis_bolumu, ayrinti]
+    else:
+        # Kirlilik gorunumu kirlilikle baslar; yagis sonrasi bilgi altta, kendi basligiyla gelir.
+        yagis_bolumu = f"<p style='{bolum}'>Yağmur sonrası</p>" + sonuc.replace(buyuk, "font-weight:bold")
+        parcalar = [kirlilik, uyari, ad, gecmis_bolumu, yagis_bolumu, oneri, ayrinti]
+    return "<div style='font-family:sans-serif;font-size:13px;width:300px'>" + "".join(parcalar) + "</div>"
 
 
-def harita_kur(istasyonlar, gruplar, gorunum, miktar, ilk, senaryo_adi, secili_sira):
+def harita_kur(istasyonlar, gruplar, gorunum, miktar, ilk, secili_sira):
     """OpenStreetMap altligi uzerinde her istasyon bir nokta. Secili istasyon ortalanir ve kutusu acik gelir."""
     # folium'un varsayilan OpenStreetMap katmani atif satirini (© OpenStreetMap contributors) kendisi ekler.
     if secili_sira is None:
@@ -140,12 +157,12 @@ def harita_kur(istasyonlar, gruplar, gorunum, miktar, ilk, senaryo_adi, secili_s
         satir = grup_satiri(gruplar, istasyon["tip"], miktar, ilk)
         if gorunum == GORUNUMLER[0]:
             renk = sinif_rengi(None if satir is None else satir["sinif"])
-            ipucu = f"{istasyon['ad']}: {sonuc_basligi(satir)}"
+            ipucu = f"{istasyon['ad']}: {sonuc_basligi(satir, istasyon['kirlilik'])}"
         else:
             renk = kirlilik_rengi(istasyon["kirlilik"])
             ipucu = f"{istasyon['ad']}: kirlilik {KIRLILIK_ADLARI[istasyon['kirlilik']]}"
         secili_mi = sira == secili_sira
-        kutu = folium.Popup(acilir_kutu(istasyon, satir, senaryo_adi), max_width=340, show=secili_mi)
+        kutu = folium.Popup(acilir_kutu(istasyon, satir, gorunum), max_width=340, show=secili_mi)
         nokta = folium.CircleMarker(location=[istasyon["enlem"], istasyon["boylam"]], radius=NOKTA_YARICAPI,
                                     color="#333333", weight=1, fill=True, fill_color=renk, fill_opacity=0.9,
                                     tooltip=html.escape(ipucu), popup=kutu)
@@ -185,9 +202,12 @@ def main():
     gorunum, yagis_adi, miktar, ilk, secili_sira = secimleri_al(istasyonlar)
     ozet_goster(gruplar)
     senaryo_adi = yagis_adi + (", sezonun ilk yağışı" if ilk == "ilk yagis" else "")
-    st.markdown(f"**{gorunum}**: {senaryo_adi}. Noktaya tıklayınca ayrıntılar açılır.")
+    if gorunum == GORUNUMLER[0]:
+        st.markdown(f"**{gorunum}**: {senaryo_adi}. Noktaya tıklayınca ayrıntılar açılır.")
+    else:
+        st.markdown(f"**{gorunum}**: kış kuru günlerindeki aşım oranına göre. Noktaya tıklayınca ayrıntılar açılır.")
     gosterge(istasyonlar, gruplar, gorunum, miktar, ilk)
-    harita = harita_kur(istasyonlar, gruplar, gorunum, miktar, ilk, senaryo_adi, secili_sira)
+    harita = harita_kur(istasyonlar, gruplar, gorunum, miktar, ilk, secili_sira)
     # Harita kendi HTML'imiz (metinler kacirildi); tiklama Python'a geri gelmedigi icin iframe yeterli.
     st.iframe(harita.get_root().render(), height=HARITA_YUKSEKLIGI,
               alt=f"Kaliforniya plaj istasyonları haritası: {gorunum.lower()}, {senaryo_adi}")
