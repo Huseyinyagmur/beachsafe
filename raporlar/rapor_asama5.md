@@ -193,11 +193,22 @@ Uygulama ham veriyi ve `veri/` klasörünü okumuyor. Yalnızca repodaki üç k�
 - **Önerilen bekleme görünümü:** renk, istasyonun tipine ait ana tablo hücresinin sınıfı. Yeşil "72 saat yetiyor", kırmızı "72 saat yetmiyor", gri "belirsiz". Tipi belirlenemeyen 4 istasyon için grup sonucu yok; bunlar da gri.
 - **Kirlilik seviyesi görünümü:** renk kış kuru referansına göre kirlilik seviyesi. Düşük mavi, orta turuncu, yüksek mor, veri yetersiz gri. Kirlilik sıralı bir ölçü olduğu için yeşil-kırmızı kullanmadım; iki görünümün renkleri karışmasın diye.
 
-Açılır kutunun düzeni (Aşama 6c):
+Açılır kutunun düzeni (Aşama 6c ve 6d):
 1. **Tek sonuç:** en üstte, kalın ve renkli: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok".
-2. **Bu tip plajlar için genel öneri:** tip ve senaryo için sade bir cümle, ör. "Dere veya drenaj ağızlarında büyük yağmurdan sonra kirlilik 10 günden uzun sürebiliyor." Cümledeki gün ana sonuç tablosundan geliyor; belirsiz hücrede sayı yok.
+   - **Kirli plaj uyarısı:** kirlilik seviyesi yüksekse sonucun hemen altında çıkıyor: "⚠️ Bu plajda yağmur olmasa bile ölçümlerin %X'i sınırı aşıyor. 72 saat sonra yağmurun etkisi geçse de su sık sık kirli olabilir." %X istasyonun kış kuru oranı.
+   - **Nötr başlık:** kirlilik yüksek ve sonuç "yetiyor" ise başlık "Yağmurun etkisi 72 saatte geçiyor", yeşil değil nötr gri. Küçük yazıda da sınıf adı yazılmıyor, yalnızca toparlanma günü.
+2. **Genel öneri:** başlık "Açık plajlar · Orta yağmur (10–25 mm)" biçiminde. Altında tip ve senaryo için sade bir cümle var, ör. "Dere veya drenaj ağızlarında büyük yağmurdan sonra kirlilik 10 günden uzun sürebiliyor." Cümledeki gün ana sonuç tablosundan geliyor.
+   - Kesin sonuç yoksa şu yazıyor: "Bu tip plajlarda [senaryo] sonrası ne kadar beklenmesi gerektiği veriden kesin olarak çıkmıyor."
+   - Ana eşikteki tahmin 3 günü aşıyorsa şu ekleniyor: "Eğilim 3 günden uzun. Temkinli olmak için 72 saatten fazla bekleyin ve resmi uyarıları takip edin." Ana tablodaki yedi belirsiz hücrenin hepsinde tahmin 3 günü aşıyor.
 3. **Bu plajın geçmişi:** kirlilik seviyesi ve küme adı. Kirlilik düşük ama tip sonucu "yetmiyor" ise şu not ekleniyor: "Bu plaj kuru havada genelde temiz, ancak bu tip plajlarda büyük yağmurdan sonra kirlilik uzun sürebiliyor."
-4. **Küçük yazı, en altta:** önerilen bekleme ve %95 aralığı, eşikler ve aşağıdaki notlar.
+4. **Küçük yazı, en altta:** toparlanma günü ve %95 aralığı (iki ucu aynıysa tek sayı), eşikler ve aşağıdaki notlar.
+
+**Kirlilik seviyesi görünümünde** açılır kutu kirlilik seviyesi ve uyarıyla başlıyor; yağmur sonrası bilgi altta geliyor. Bu görünümde yağış seçimi renkleri değiştirmediği için kenar çubuğunda soluk (kapalı) gösteriliyor.
+
+**Kenar çubuğu:**
+- Yağış sınıflarının gündelik karşılıkları var: hafif yağmur (küçük), orta yağmur, sağanak veya fırtına (büyük).
+- Özet tablodaki son satırın adı "Büyük, sezonun ilk yağışı".
+- "Nasıl okunur?" bölümü: "72 saat yetiyor", yağmurun eklediği riskin 3 günde geçtiği anlamına gelir; plajın güvenli olduğu anlamına gelmez.
 
 Tip adları okunur yazılıyor: "Açık plaj", "Dere veya drenaj ağzı", "Kapalı koy". Küçük yazıdaki notların ilki her istasyonda aynı:
 
@@ -238,9 +249,21 @@ Kirlilik seviyesi:
 
 ![Büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
 
-Açılır kutu: Fletcher Cove outlet (kirliliği düşük bir dere ağzı), büyük yağış:
+Açılır kutu: Santa Monica Pier (kirliliği yüksek bir açık plaj), hafif yağmur. Başlık nötr, altında kirli plaj uyarısı:
 
 ![Açılır kutu](../sekiller/g30_uygulama_acilir_kutu.png)
+
+Kesin sonuç yok: Fletcher Cove outlet (dere ağzı), hafif yağmur:
+
+![Kesin sonuç yok](../sekiller/g31_uygulama_kesin_sonuc_yok.png)
+
+### Capitola istasyonlarının tipi (Aşama 6d kontrolü)
+
+O240 (Capitola Beach west of Jetty) ve O235 (east of Jetty) Soquel Creek ağzına yakın göründüğü için uydu görüntüsüyle yeniden bakıldı. Kural şuydu: dere ağzına 100 m içindeyse tip dere/drenaj yapılacaktı.
+- **O240:** OSM önerisindeki gerekçeye göre Soquel Creek'e 128 m uzakta (`cikti/istasyon_tipi_kontrol.csv`). Uydu görüntüsünde lagün ve derenin kumsala çıktığı yer daha da batıda.
+- **O235:** mendireğin doğusundaki küçük koyda. OSM önerisinde 150 m içinde su yolu yok.
+
+İkisi de 100 m içinde değil. Tipleri değişmedi (O240 ve O235 açık plaj), bu yüzden ana tablo, kümeleme ve rapor sayıları aynı kaldı. Mesafeler uydu görüntüsünde elle kontrol edildi; ayrı bir betik çıktısı yok.
 
 ### Kirlilik seviyesi ile küme her zaman uyuşmuyor
 

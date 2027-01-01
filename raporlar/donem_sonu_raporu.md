@@ -467,10 +467,11 @@ Sonuçlar, Streamlit ve Folium ile yazılmış bir karar destek prototipinde har
 - **Üst üste binen noktalar:** bir halkada toplanıyor. Halkanın renkleri içindeki istasyonların oranını gösteriyor; yakınlaştırınca noktalar ayrılıyor.
 - **Açılır kutu:**
   - En üstte tek sonuç var: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok".
-  - Altında önce tip için sade bir genel öneri, sonra plajın kendi geçmişi (kirlilik seviyesi ve küme) geliyor.
-  - Kuru havada temiz bir plajın tipi 72 saatte toparlanmıyorsa bu ayrıca not ediliyor.
+  - Kirlilik seviyesi yüksekse sonucun hemen altında bir uyarı çıkıyor: yağmur olmasa bile ölçümlerin ne kadarının sınırı aştığı. Bu plajlarda "yetiyor" sonucu "Yağmurun etkisi 72 saatte geçiyor" diye, yeşil olmayan nötr bir renkle yazılıyor. Böylece "yetiyor", plajın temiz olduğu biçiminde okunmuyor.
+  - Altında önce tip için sade bir genel öneri, sonra plajın kendi geçmişi (kirlilik seviyesi ve küme) geliyor. Kuru havada temiz bir plajın tipi 72 saatte toparlanmıyorsa bu ayrıca not ediliyor.
+  - Kesin sonuç yoksa şu yazıyor: "Bu tip plajlarda [senaryo] sonrası ne kadar beklenmesi gerektiği veriden kesin olarak çıkmıyor." Ana eşikteki tahmin 3 günü aşıyorsa okuyucu 72 saatten fazla beklemeye ve resmî uyarıları takip etmeye yönlendiriliyor. Bu hücrelerde gün sayısı verilmiyor.
   - Güven aralığı, eşikler ve "Bekleme süresi bu istasyonun tipine ait grup sonucudur; tek tek istasyonların toparlanma süresi veride güvenilir biçimde ölçülemedi" notu en altta küçük yazıyla duruyor.
-  - Belirsiz hücrelerde gün sayısı gösterilmiyor; yalnızca "veri bu durum için kesin bir süre göstermiyor" yazıyor.
+- **"Nasıl okunur?":** kenar çubuğundaki kısa bölüm, "72 saat yetiyor"un yağmurun eklediği riskin 3 günde geçtiği anlamına geldiğini, plajın güvenli olduğu anlamına gelmediğini söylüyor.
 
 ![Önerilen bekleme, büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
 
@@ -478,7 +479,7 @@ Sonuçlar, Streamlit ve Folium ile yazılmış bir karar destek prototipinde har
 
 ![Açılır kutu](../sekiller/g30_uygulama_acilir_kutu.png)
 
-*Şekil 8. Kirliliği düşük bir dere ağzı istasyonunun (Fletcher Cove outlet) büyük yağış senaryosundaki açılır kutusu.*
+*Şekil 8. Kirliliği yüksek bir açık plaj istasyonunun (Santa Monica Pier) hafif yağmur senaryosundaki açılır kutusu: başlık nötr, altında kirli plaj uyarısı.*
 
 ## 7. Tartışma
 
@@ -624,7 +625,7 @@ Metinde kullanılmayan şekiller `sekiller/` klasöründe:
   - [g21](../sekiller/g21_istasyon_egimi.png) istasyona özel etkiler,
   - [g22](../sekiller/g22_olcu_kuru_seviye.png) ölçü ve kuru seviye.
 - **Kümeleme:** [g25](../sekiller/g25_kume_siluet.png) siluet ve kararlılık.
-- **Uygulama:** [g27](../sekiller/g27_uygulama_bekleme.png) ve [g28](../sekiller/g28_uygulama_kirlilik.png) uygulamanın diğer görünümleri.
+- **Uygulama:** [g27](../sekiller/g27_uygulama_bekleme.png) ve [g28](../sekiller/g28_uygulama_kirlilik.png) uygulamanın diğer görünümleri, [g31](../sekiller/g31_uygulama_kesin_sonuc_yok.png) "kesin sonuç yok" açılır kutusu.
 
 ## Ek C. Sayı kontrol listesi
 
