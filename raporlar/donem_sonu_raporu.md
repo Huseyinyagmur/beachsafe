@@ -641,7 +641,7 @@ Rapordaki sayılar `betikler/33_rapor_kontrol.py` ile otomatik olarak karşıla�
 
 | Kontrol | Sonuç |
 |---|---|
-| Çıktı dosyalarında bulunan sayı | 534 |
+| Çıktı dosyalarında bulunan sayı | 539 |
 | Yalnızca aşama raporlarında bulunan sayı | 15 |
 | Bulunamayan sayı | 0 |
 | Uydurma sayı denemesi, 11 değer | 4–5 basamaklı ondalıklar ve büyük tam sayılardan oluşan 7 değer bulunamadı; 131.150, %71, 17 ve 0,47 rastlantıyla eşleşti |
