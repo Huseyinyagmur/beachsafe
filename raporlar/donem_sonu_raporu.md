@@ -460,17 +460,25 @@ Ki-kare = 110,3, serbestlik derecesi 4, p < 0,0001; Cramér's V = 0,333. Kümele
 
 Sonuçlar, Streamlit ve Folium ile yazılmış bir karar destek prototipinde haritaya döküldü.
 - **Veri:** uygulama yalnızca repodaki üç küçük özet tabloyu okuyor.
-- **Seçimler:** yağış sınıfı ve sezonun ilk yağışı.
-- **Önerilen bekleme görünümü:** her istasyon, tipinin ana tablodaki sınıfıyla renkleniyor. Belirsiz hücrelerde gün sayısı gösterilmiyor; yalnızca "veri bu durum için kesin bir süre göstermiyor" yazıyor.
-- **Açılır kutu:** her istasyonda "Bekleme süresi bu istasyonun tipine ait grup sonucudur; tek tek istasyonların toparlanma süresi veride güvenilir biçimde ölçülemedi" notu var.
+- **Seçimler:** yağış sınıfı, sezonun ilk yağışı ve istasyon arama. Arama, haritayı seçilen istasyona götürüyor ve açılır kutusunu açıyor. Kenar çubuğunda ana sonuç tablosunun renkli bir özeti de var.
+- **Görünümler:**
+  - Önerilen bekleme: her istasyon, tipinin ana tablodaki sınıfıyla renkleniyor.
+  - Kirlilik seviyesi: renk kış kuru oranına göre seviye.
+- **Üst üste binen noktalar:** bir halkada toplanıyor. Halkanın renkleri içindeki istasyonların oranını gösteriyor; yakınlaştırınca noktalar ayrılıyor.
+- **Açılır kutu:**
+  - En üstte tek sonuç var: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok".
+  - Altında önce tip için sade bir genel öneri, sonra plajın kendi geçmişi (kirlilik seviyesi ve küme) geliyor.
+  - Kuru havada temiz bir plajın tipi 72 saatte toparlanmıyorsa bu ayrıca not ediliyor.
+  - Güven aralığı, eşikler ve "Bekleme süresi bu istasyonun tipine ait grup sonucudur; tek tek istasyonların toparlanma süresi veride güvenilir biçimde ölçülemedi" notu en altta küçük yazıyla duruyor.
+  - Belirsiz hücrelerde gün sayısı gösterilmiyor; yalnızca "veri bu durum için kesin bir süre göstermiyor" yazıyor.
 
 ![Önerilen bekleme, büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
 
-*Şekil 7. Uygulama, büyük yağış senaryosu.*
+*Şekil 7. Uygulama, büyük yağış senaryosu. Kümelerin halkası içindeki istasyonların sınıf oranını, kenar çubuğundaki tablo ana sonucun özetini gösteriyor.*
 
 ![Açılır kutu](../sekiller/g30_uygulama_acilir_kutu.png)
 
-*Şekil 8. Bir istasyonun açılır kutusu.*
+*Şekil 8. Kirliliği düşük bir dere ağzı istasyonunun (Fletcher Cove outlet) büyük yağış senaryosundaki açılır kutusu.*
 
 ## 7. Tartışma
 
@@ -632,7 +640,7 @@ Rapordaki sayılar `betikler/33_rapor_kontrol.py` ile otomatik olarak karşıla�
 
 | Kontrol | Sonuç |
 |---|---|
-| Çıktı dosyalarında bulunan sayı | 531 |
+| Çıktı dosyalarında bulunan sayı | 534 |
 | Yalnızca aşama raporlarında bulunan sayı | 15 |
 | Bulunamayan sayı | 0 |
 | Uydurma sayı denemesi, 11 değer | 4–5 basamaklı ondalıklar ve büyük tam sayılardan oluşan 7 değer bulunamadı; 131.150, %71, 17 ve 0,47 rastlantıyla eşleşti |

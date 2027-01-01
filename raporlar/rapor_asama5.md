@@ -187,11 +187,19 @@ Uygulama ham veriyi ve `veri/` klasörünü okumuyor. Yalnızca repodaki üç k�
 
 - **Yağış sınıfı:** küçük (2,5–10 mm), orta (10–25 mm), büyük (≥25 mm).
 - **Sezonun ilk yağışı:** ana sonuç tablosu bu senaryoyu yalnızca büyük yağış için veriyor. Bu yüzden kutu küçük ve orta yağışta kapalı, yanında nedeni yazıyor.
-- **İstasyon ara:** seçilen istasyon ortalanıyor ve açılır kutusu açık geliyor.
+- **İstasyon ara:** seçilen istasyon ortalanıyor ve açılır kutusu açık geliyor. Harita bir iframe içinde olduğu için haritada tıklanan nokta arama kutusuna geri yansımıyor; kutunun altındaki açıklama bunu söylüyor.
+- **Ana sonuç özeti:** kenar çubuğunda tip × yağış tablosu, sınıf rengi ve işaretiyle (✓ yetiyor, ✗ yetmiyor, ? belirsiz).
+- **Üst üste binen noktalar:** MarkerCluster ile bir halkada toplanıyor ve yakınlaştırınca ayrılıyor. Halkanın renkleri içindeki istasyonların oranı; varsayılan yeşil-sarı-turuncu küme simgeleri sınıf renkleriyle karışacağı için kullanılmadı. Seçili istasyon kümeye girmiyor, yoksa açılır kutusu açılamıyor.
 - **Önerilen bekleme görünümü:** renk, istasyonun tipine ait ana tablo hücresinin sınıfı. Yeşil "72 saat yetiyor", kırmızı "72 saat yetmiyor", gri "belirsiz". Tipi belirlenemeyen 4 istasyon için grup sonucu yok; bunlar da gri.
-- **Kirlilik ve küme görünümü:** renk kış kuru referansına göre kirlilik seviyesi. Düşük mavi, orta turuncu, yüksek mor, veri yetersiz gri. Kirlilik sıralı bir ölçü olduğu için yeşil-kırmızı kullanmadım; iki görünümün renkleri karışmasın diye.
+- **Kirlilik seviyesi görünümü:** renk kış kuru referansına göre kirlilik seviyesi. Düşük mavi, orta turuncu, yüksek mor, veri yetersiz gri. Kirlilik sıralı bir ölçü olduğu için yeşil-kırmızı kullanmadım; iki görünümün renkleri karışmasın diye.
 
-Açılır kutuda istasyonun adı, tipi, kirlilik seviyesi (kış kuru oranıyla), küme adı, seçilen senaryo ve önerilen bekleme var. Belirsizlik notunun ilk maddesi her istasyonda aynı:
+Açılır kutunun düzeni (Aşama 6c):
+1. **Tek sonuç:** en üstte, kalın ve renkli: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok".
+2. **Bu tip plajlar için genel öneri:** tip ve senaryo için sade bir cümle, ör. "Dere veya drenaj ağızlarında büyük yağmurdan sonra kirlilik 10 günden uzun sürebiliyor." Cümledeki gün ana sonuç tablosundan geliyor; belirsiz hücrede sayı yok.
+3. **Bu plajın geçmişi:** kirlilik seviyesi ve küme adı. Kirlilik düşük ama tip sonucu "yetmiyor" ise şu not ekleniyor: "Bu plaj kuru havada genelde temiz, ancak bu tip plajlarda büyük yağmurdan sonra kirlilik uzun sürebiliyor."
+4. **Küçük yazı, en altta:** önerilen bekleme ve %95 aralığı, eşikler ve aşağıdaki notlar.
+
+Tip adları okunur yazılıyor: "Açık plaj", "Dere veya drenaj ağzı", "Kapalı koy". Küçük yazıdaki notların ilki her istasyonda aynı:
 
 > Bekleme süresi bu istasyonun tipine (X) ait grup sonucudur; tek tek istasyonların toparlanma süresi veride güvenilir biçimde ölçülemedi.
 
@@ -222,15 +230,15 @@ Sayılar doğrudan ana tablodan geliyor. 282 açık plaj, 238 dere/drenaj ve 172
 
 ![Önerilen bekleme, küçük yağış](../sekiller/g27_uygulama_bekleme.png)
 
-Kirlilik ve küme:
+Kirlilik seviyesi:
 
-![Kirlilik ve küme](../sekiller/g28_uygulama_kirlilik.png)
+![Kirlilik seviyesi](../sekiller/g28_uygulama_kirlilik.png)
 
 Önerilen bekleme, büyük yağış:
 
 ![Büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
 
-Açılır kutu: Malibu Lagoon State Beach, büyük yağış:
+Açılır kutu: Fletcher Cove outlet (kirliliği düşük bir dere ağzı), büyük yağış:
 
 ![Açılır kutu](../sekiller/g30_uygulama_acilir_kutu.png)
 
