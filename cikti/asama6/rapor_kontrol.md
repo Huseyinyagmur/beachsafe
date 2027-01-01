@@ -4,7 +4,7 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 
 | bulundugu | sayi adedi |
 |---|---|
-| cikti | 539 |
+| cikti | 548 |
 | asama raporu | 15 |
 | bulunamadi | 0 |
 
@@ -519,6 +519,15 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 | 457 | 0,099 | cikti | **Kirlilik seviyesi ile küme.** İki sınıflama aynı kış kuru oranını kullanıyor ve çoğunlukla uyuşuyor. 34 ista |
 | 457 | 34 | cikti | **Kirlilik seviyesi ile küme.** İki sınıflama aynı kış kuru oranını kullanıyor ve çoğunlukla uyuşuyor. 34 ista |
 | 457 | 6 | cikti | **Kirlilik seviyesi ile küme.** İki sınıflama aynı kış kuru oranını kullanıyor ve çoğunlukla uyuşuyor. 34 ista |
+| 463 | 3 | cikti | - **Seçimler:** yağış sınıfı, sezonun ilk yağışı ve istasyon arama. Arama, haritayı seçilen istasyona götürüyo |
+| 463 | 7 | cikti | - **Seçimler:** yağış sınıfı, sezonun ilk yağışı ve istasyon arama. Arama, haritayı seçilen istasyona götürüyo |
+| 466 | 10 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
+| 466 | 3 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
+| 466 | 4 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
+| 466 | 5 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
+| 466 | 6 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
+| 466 | 7 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
+| 466 | 9 | cikti | - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün s |
 | 469 | 72 | cikti | - En üstte tek sonuç var: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok". |
 | 469 | 72 | cikti | - En üstte tek sonuç var: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok". |
 | 470 | 72 | cikti | - Kirlilik seviyesi yüksekse sonucun hemen altında bir uyarı çıkıyor: yağmur olmasa bile ölçümlerin ne kadarın |

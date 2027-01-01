@@ -188,10 +188,14 @@ Uygulama ham veriyi ve `veri/` klasörünü okumuyor. Yalnızca repodaki üç k�
 - **Yağış sınıfı:** küçük (2,5–10 mm), orta (10–25 mm), büyük (≥25 mm).
 - **Sezonun ilk yağışı:** ana sonuç tablosu bu senaryoyu yalnızca büyük yağış için veriyor. Bu yüzden kutu küçük ve orta yağışta kapalı, yanında nedeni yazıyor.
 - **İstasyon ara:** seçilen istasyon ortalanıyor ve açılır kutusu açık geliyor. Harita bir iframe içinde olduğu için haritada tıklanan nokta arama kutusuna geri yansımıyor; kutunun altındaki açıklama bunu söylüyor.
-- **Ana sonuç özeti:** kenar çubuğunda tip × yağış tablosu, sınıf rengi ve işaretiyle (✓ yetiyor, ✗ yetmiyor, ? belirsiz).
-- **Üst üste binen noktalar:** MarkerCluster ile bir halkada toplanıyor ve yakınlaştırınca ayrılıyor. Halkanın renkleri içindeki istasyonların oranı; varsayılan yeşil-sarı-turuncu küme simgeleri sınıf renkleriyle karışacağı için kullanılmadı. Seçili istasyon kümeye girmiyor, yoksa açılır kutusu açılamıyor.
-- **Önerilen bekleme görünümü:** renk, istasyonun tipine ait ana tablo hücresinin sınıfı. Yeşil "72 saat yetiyor", kırmızı "72 saat yetmiyor", gri "belirsiz". Tipi belirlenemeyen 4 istasyon için grup sonucu yok; bunlar da gri.
-- **Kirlilik seviyesi görünümü:** renk kış kuru referansına göre kirlilik seviyesi. Düşük mavi, orta turuncu, yüksek mor, veri yetersiz gri. Kirlilik sıralı bir ölçü olduğu için yeşil-kırmızı kullanmadım; iki görünümün renkleri karışmasın diye.
+- **Ana sonuç özeti:** kenar çubuğunda tip × yağış tablosu. Her hücrede sınıf işareti ve toparlanma günü var (ör. "✓ 3 g", "✗ 6 g", "? 7 g"; dönmeyen grup "10+ g"). Hücre rengi haritadaki gün rengiyle aynı.
+- **Üst üste binen noktalar:** MarkerCluster ile bir halkada toplanıyor ve yakınlaştırınca ayrılıyor. Halkanın renkleri içindeki istasyonların oranı. Renk her noktanın simgesindeki değerden okunuyor, böylece halka noktalarla aynı renkleri kullanıyor. Varsayılan yeşil-sarı-turuncu küme simgeleri gün renkleriyle karışacağı için kullanılmadı. Seçili istasyon kümeye girmiyor, yoksa açılır kutusu açılamıyor.
+- **Önerilen bekleme görünümü (Aşama 6e):** renk, istasyonun tipine ait ana tablo hücresindeki toparlanma günü.
+  - Sıralı bir skala kullanılıyor: ≤3 gün yeşil, 4 gün sarı, 5–6 gün turuncu, 7–9 gün kırmızı, 10+ gün ya da dönmedi koyu kırmızı. Sınırlar `ayarlar.GUN_RENK_SINIRLARI`'nda.
+  - İlk dört renk renk körlüğüne uygun Okabe–Ito paletinden (#009E73, #F0E442, #E69F00, #D55E00). Son sınıf koyu kırmızı (#8B0000); koyuluğu sayesinde renk körlerince de ayırt ediliyor.
+  - Kesin sonuç içi dolu nokta, belirsiz sonuç aynı gün renginde içi boş halka. Tipi belirlenemeyen 4 istasyonun gün sayısı yok; bunlar gri.
+  - Kirliliği yüksek istasyonlar kalın koyu kenarla, diğerleri ince kenarla çiziliyor.
+- **Kirlilik seviyesi görünümü (varsayılan):** renk kış kuru referansına göre kirlilik seviyesi. Düşük mavi, orta turuncu, yüksek mor, veri yetersiz gri. Kirlilik sıralı bir ölçü olduğu için yeşil-kırmızı kullanmadım; iki görünümün renkleri karışmasın diye.
 
 Açılır kutunun düzeni (Aşama 6c ve 6d):
 1. **Tek sonuç:** en üstte, kalın ve renkli: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok".
@@ -203,7 +207,18 @@ Açılır kutunun düzeni (Aşama 6c ve 6d):
 3. **Bu plajın geçmişi:** kirlilik seviyesi ve küme adı. Kirlilik düşük ama tip sonucu "yetmiyor" ise şu not ekleniyor: "Bu plaj kuru havada genelde temiz, ancak bu tip plajlarda büyük yağmurdan sonra kirlilik uzun sürebiliyor."
 4. **Küçük yazı, en altta:** toparlanma günü ve %95 aralığı (iki ucu aynıysa tek sayı), eşikler ve aşağıdaki notlar.
 
-**Kirlilik seviyesi görünümünde** açılır kutu kirlilik seviyesi ve uyarıyla başlıyor; yağmur sonrası bilgi altta geliyor. Bu görünümde yağış seçimi renkleri değiştirmediği için kenar çubuğunda soluk (kapalı) gösteriliyor.
+**Kirlilik seviyesi görünümünde** açılır kutu kirlilik seviyesi ve uyarıyla başlıyor; seçili yağış için tipin bekleme sonucu altta geliyor. Aşama 6e'de bu görünüm varsayılan oldu. Açılır kutu seçili yağışa göre bilgi verdiği için yağış seçimi bu görünümde de açık. 6d'deki soluk gösterim bu yüzden kaldırıldı; yerine seçimin renkleri değiştirmediğini söyleyen bir not var.
+
+**Harita güncelleme hatası (Aşama 6e).** Bildirilen hata şuydu: sağanak seçilince lejant "yetmiyor (692)" diyordu, ama harita orta yağmurun renklerinde kalıyordu. Bunu yeniden üretmeye çalıştım:
+- **Sunucu tarafı:** Streamlit'in `AppTest` aracıyla orta → sağanak → ilk yağış → sağanak → kirlilik sırasını denedim. Her adımda haritanın HTML'indeki nokta renkleri lejantla birebir aynıydı.
+- **Tarayıcı:** iframe her senaryoda yeniden yüklendi. Küme simgesi sağanakta kırmızıyı doğru eşledi.
+- **Bulunan tek tutarsızlık:** lejant haritadan önce çiziliyordu. Harita 1,7 MB'lık HTML'i kurarken yaklaşık 0,6 saniye eski hâliyle ekranda kalıyordu. Yavaş bir makinede ya da başka bir tarayıcıda bu süre uzayabilir, ya da eski iframe yeniden kullanılabilir.
+
+Kalıcı bir hatayı yeniden üretemedim. Yine de iki önlem aldım:
+- Harita artık lejanttan önce kuruluyor; lejant ve harita aynı nokta listesinden, aynı anda çiziliyor.
+- Her senaryo ayrı anahtarlı bir kabın içinde; anahtar değişince tarayıcı iframe'i baştan kuruyor.
+
+`testler/test_harita_uygulama.py` her senaryo değişiminde haritanın yeniden çizildiğini ve renklerin lejantla uyuştuğunu denetliyor. Bu test sunucu tarafını sınıyor, tarayıcının iframe'i nasıl yenilediğini sınamıyor.
 
 **Kenar çubuğu:**
 - Yağış sınıflarının gündelik karşılıkları var: hafif yağmur (küçük), orta yağmur, sağanak veya fırtına (büyük).
@@ -237,15 +252,19 @@ Sayılar doğrudan ana tablodan geliyor. 282 açık plaj, 238 dere/drenaj ve 172
 
 ### Ekran görüntüleri
 
-Önerilen bekleme, küçük yağış:
-
-![Önerilen bekleme, küçük yağış](../sekiller/g27_uygulama_bekleme.png)
-
-Kirlilik seviyesi:
+Kirlilik seviyesi (varsayılan görünüm):
 
 ![Kirlilik seviyesi](../sekiller/g28_uygulama_kirlilik.png)
 
-Önerilen bekleme, büyük yağış:
+Önerilen bekleme, hafif yağmur:
+
+![Önerilen bekleme, hafif yağmur](../sekiller/g27_uygulama_bekleme.png)
+
+Önerilen bekleme, orta yağmur. Hafif yağmurla aynı, çünkü ana tabloda iki sınıfın toparlanma günleri her tipte aynı (açık plaj 3, dere/drenaj 7, kapalı koy 4):
+
+![Önerilen bekleme, orta yağmur](../sekiller/g32_uygulama_orta_yagis.png)
+
+Önerilen bekleme, sağanak veya fırtına:
 
 ![Büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
 

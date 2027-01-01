@@ -460,10 +460,10 @@ Ki-kare = 110,3, serbestlik derecesi 4, p < 0,0001; Cramér's V = 0,333. Kümele
 
 Sonuçlar, Streamlit ve Folium ile yazılmış bir karar destek prototipinde haritaya döküldü.
 - **Veri:** uygulama yalnızca repodaki üç küçük özet tabloyu okuyor.
-- **Seçimler:** yağış sınıfı, sezonun ilk yağışı ve istasyon arama. Arama, haritayı seçilen istasyona götürüyor ve açılır kutusunu açıyor. Kenar çubuğunda ana sonuç tablosunun renkli bir özeti de var.
+- **Seçimler:** yağış sınıfı, sezonun ilk yağışı ve istasyon arama. Arama, haritayı seçilen istasyona götürüyor ve açılır kutusunu açıyor. Kenar çubuğunda ana sonuç tablosunun özeti var: her hücrede sınıf işareti ve toparlanma günü (ör. "✓ 3 g", "? 7 g").
 - **Görünümler:**
-  - Önerilen bekleme: her istasyon, tipinin ana tablodaki sınıfıyla renkleniyor.
-  - Kirlilik seviyesi: renk kış kuru oranına göre seviye.
+  - Kirlilik seviyesi (varsayılan): renk kış kuru oranına göre seviye. Plaja özel bilgi bu; açılır kutuda seçili yağış için tipin bekleme sonucu da var.
+  - Önerilen bekleme: renk, tipin ana tablodaki toparlanma günü. Renkler sıralı bir skala: ≤3 gün yeşil, 4 gün sarı, 5–6 gün turuncu, 7–9 gün kırmızı, 10+ gün ya da dönmedi koyu kırmızı. İlk dört renk renk körlüğüne uygun Okabe–Ito paletinden. Belirsiz hücreler aynı gün renginde ama içi boş halka olarak çiziliyor. Gün sayısı olmayan istasyon gri. Kirliliği yüksek istasyonlar kalın koyu kenarla ayrılıyor.
 - **Üst üste binen noktalar:** bir halkada toplanıyor. Halkanın renkleri içindeki istasyonların oranını gösteriyor; yakınlaştırınca noktalar ayrılıyor.
 - **Açılır kutu:**
   - En üstte tek sonuç var: "72 saat YETİYOR", "72 saat YETMİYOR" ya da "Kesin sonuç yok".
@@ -471,15 +471,15 @@ Sonuçlar, Streamlit ve Folium ile yazılmış bir karar destek prototipinde har
   - Altında önce tip için sade bir genel öneri, sonra plajın kendi geçmişi (kirlilik seviyesi ve küme) geliyor. Kuru havada temiz bir plajın tipi 72 saatte toparlanmıyorsa bu ayrıca not ediliyor.
   - Kesin sonuç yoksa şu yazıyor: "Bu tip plajlarda [senaryo] sonrası ne kadar beklenmesi gerektiği veriden kesin olarak çıkmıyor." Ana eşikteki tahmin 3 günü aşıyorsa okuyucu 72 saatten fazla beklemeye ve resmî uyarıları takip etmeye yönlendiriliyor. Bu hücrelerde gün sayısı verilmiyor.
   - Güven aralığı, eşikler ve "Bekleme süresi bu istasyonun tipine ait grup sonucudur; tek tek istasyonların toparlanma süresi veride güvenilir biçimde ölçülemedi" notu en altta küçük yazıyla duruyor.
-- **"Nasıl okunur?":** kenar çubuğundaki kısa bölüm, "72 saat yetiyor"un yağmurun eklediği riskin 3 günde geçtiği anlamına geldiğini, plajın güvenli olduğu anlamına gelmediğini söylüyor.
+- **"Nasıl okunur?":** kenar çubuğundaki kısa bölüm, "72 saat yetiyor"un yağmurun eklediği riskin 3 günde geçtiği anlamına geldiğini, plajın güvenli olduğu anlamına gelmediğini söylüyor. Aynı tipteki plajların bekleme görünümünde neden aynı rengi aldığını da açıklıyor: tek tek plajların toparlanma süresi veride güvenilir biçimde ölçülemedi.
 
 ![Önerilen bekleme, büyük yağış](../sekiller/g29_uygulama_buyuk_yagis.png)
 
-*Şekil 7. Uygulama, büyük yağış senaryosu. Kümelerin halkası içindeki istasyonların sınıf oranını, kenar çubuğundaki tablo ana sonucun özetini gösteriyor.*
+*Şekil 7. Önerilen bekleme görünümü, büyük yağış senaryosu. Renk tipin toparlanma günü; kümelerin halkası içindeki istasyonların gün rengi oranını, kenar çubuğundaki tablo her hücrenin sınıfını ve gününü gösteriyor.*
 
 ![Açılır kutu](../sekiller/g30_uygulama_acilir_kutu.png)
 
-*Şekil 8. Kirliliği yüksek bir açık plaj istasyonunun (Santa Monica Pier) hafif yağmur senaryosundaki açılır kutusu: başlık nötr, altında kirli plaj uyarısı.*
+*Şekil 8. Kirliliği yüksek bir açık plaj istasyonunun (Santa Monica Pier) hafif yağmur senaryosundaki açılır kutusu: başlık nötr, altında kirli plaj uyarısı. Haritada kirliliği yüksek istasyonlar kalın koyu kenarlı, belirsiz sonuçlar içi boş halka.*
 
 ## 7. Tartışma
 
@@ -625,7 +625,7 @@ Metinde kullanılmayan şekiller `sekiller/` klasöründe:
   - [g21](../sekiller/g21_istasyon_egimi.png) istasyona özel etkiler,
   - [g22](../sekiller/g22_olcu_kuru_seviye.png) ölçü ve kuru seviye.
 - **Kümeleme:** [g25](../sekiller/g25_kume_siluet.png) siluet ve kararlılık.
-- **Uygulama:** [g27](../sekiller/g27_uygulama_bekleme.png) ve [g28](../sekiller/g28_uygulama_kirlilik.png) uygulamanın diğer görünümleri, [g31](../sekiller/g31_uygulama_kesin_sonuc_yok.png) "kesin sonuç yok" açılır kutusu.
+- **Uygulama:** [g27](../sekiller/g27_uygulama_bekleme.png) ve [g28](../sekiller/g28_uygulama_kirlilik.png) uygulamanın diğer görünümleri, [g32](../sekiller/g32_uygulama_orta_yagis.png) orta yağmur senaryosu, [g31](../sekiller/g31_uygulama_kesin_sonuc_yok.png) "kesin sonuç yok" açılır kutusu.
 
 ## Ek C. Sayı kontrol listesi
 
@@ -641,7 +641,7 @@ Rapordaki sayılar `betikler/33_rapor_kontrol.py` ile otomatik olarak karşıla�
 
 | Kontrol | Sonuç |
 |---|---|
-| Çıktı dosyalarında bulunan sayı | 539 |
+| Çıktı dosyalarında bulunan sayı | 548 |
 | Yalnızca aşama raporlarında bulunan sayı | 15 |
 | Bulunamayan sayı | 0 |
 | Uydurma sayı denemesi, 11 değer | 4–5 basamaklı ondalıklar ve büyük tam sayılardan oluşan 7 değer bulunamadı; 131.150, %71, 17 ve 0,47 rastlantıyla eşleşti |
