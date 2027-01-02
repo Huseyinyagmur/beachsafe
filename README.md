@@ -13,16 +13,47 @@ Veri Madenciliği dönem projesi.
 | Aşama | Durum | Çıktı |
 |---|---|---|
 | Fizibilite: yeterli ölçüm ve yağış olayı var mı? | ✓ | [cikti/ozet.txt](cikti/ozet.txt) |
-| Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [raporlar/rapor_asama2.md](raporlar/rapor_asama2.md) |
-| Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [raporlar/rapor_asama3.md](raporlar/rapor_asama3.md) |
+| Aşama 2: temizlik, yağış eşleşmesi, 72 saat ön analizi | ✓ | [cikti/asama2/](cikti/asama2/) |
+| Aşama 3: tekrar üretilebilirlik, yağış günü hizalaması, takip örnekleri, uyarı verisi, duyarlılık | ✓ | [cikti/asama3/g5_duyarlilik.md](cikti/asama3/g5_duyarlilik.md) |
 | İstasyon tipleri: OpenStreetMap önerisi, yapay zekâ destekli uydu kontrolü (bağımsız elle doğrulama yok) | ✓ | [cikti/asama3/g3_son_tip.md](cikti/asama3/g3_son_tip.md) |
-| Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi, istasyona özel yağış etkisi, eşik duyarlılığı, ham veriyle grup doğrulaması ve ana sonuç tablosu | ✓ | [raporlar/rapor_asama4.md](raporlar/rapor_asama4.md) |
-| Aşama 5: kümeleme (tekrarlanabilir özelliklerle, K-means) | ✓ | [raporlar/rapor_asama5.md](raporlar/rapor_asama5.md) |
+| Aşama 4: model veri seti, lojistik regresyon, LightGBM, istasyon bazında toparlanma süresi, istasyona özel yağış etkisi, eşik duyarlılığı, ham veriyle grup doğrulaması ve ana sonuç tablosu | ✓ | [cikti/asama4/g4c_ana_sonuc.md](cikti/asama4/g4c_ana_sonuc.md) |
+| Aşama 5: kümeleme (tekrarlanabilir özelliklerle, K-means) | ✓ | [cikti/asama5/k1_kumeleme.md](cikti/asama5/k1_kumeleme.md) |
 | Aşama 5: harita uygulaması (Streamlit + Folium, karar destek prototipi) | ✓ | [uygulama/harita.py](uygulama/harita.py) |
-| Aşama 6: tek kuru oran tanımı ve dönem sonu raporu | ✓ | [raporlar/donem_sonu_raporu.md](raporlar/donem_sonu_raporu.md) |
+| Aşama 6: tek kuru oran tanımı (kirlilik seviyesi ve kümeleme aynı tanımla) | ✓ | [cikti/asama4/g4c_istasyon.md](cikti/asama4/g4c_istasyon.md) |
 | Sonuçların resmi uyarı kayıtlarıyla karşılaştırılması | planlandı | |
 
-Bulgu: tipik istasyonda aşım oranı, yağıştan sonraki 3. günde kuru hava düzeyine iniyor. 25 mm'nin üzerindeki yağışlarda, dere/drenaj noktalarında ve bazı bölgelerde (Tijuana çevresi, Long Beach) fazlalık daha uzun sürüyor. Aşama 3'teki yağış günü, sınır, kuru gün ve takip örneği kontrolleri bu sonucu değiştirmedi. Aşama 4'teki modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük. Ana sonuç tip × yağış düzeyinde ve ham ölçümlerle doğrulanmış olarak veriliyor (raporun 4c bölümü). Kuru seviye olarak her istasyonun kendi kış kuru oranı kullanılıyor. 2,5–25 mm yağıştan sonra açık plajlarda 72 saat yetiyor. ≥25 mm yağıştan sonra (medyan olay ~47 mm) üç tipte de yetmiyor. Dere ve drenaj ağızlarında küçük yağıştan sonra fazla risk ana eşikte ancak 7. günde kuru düzeye iniyor, ama sonuç eşiğe bağlı (belirsiz). Sonuçlar yalnızca kış yağışları için. İstasyon için yalnızca tip ve kirlilik seviyesi veriliyor, çünkü istasyona özel toparlanma süresi veride zayıf tekrarlanıyor.
+## Sonuçlar
+
+Veri: 696 istasyonda 597.981 istasyon-gün (1998–2026). Her yağış sonrası ölçüm, aynı istasyonun kendi kış kuru aşım oranıyla karşılaştırıldı.
+
+- Tipik istasyonda aşım oranı yağıştan sonraki 3. günde kuru hava düzeyine iniyor, ama bu plaj tipine ve yağış miktarına göre değişiyor.
+- Açık plajlarda küçük ve orta yağmurdan (2,5–25 mm) sonra 72 saat yetiyor. Büyük yağmurdan (≥25 mm) sonra üç tipte de yetmiyor.
+- Dere ağızları ve kapalı koylarda küçük ve orta yağmurdaki sonuç belirsiz: eğilim 3 günden uzun, ama sınıf seçilen eşiğe göre değişiyor.
+- Veriye dayalı modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük.
+- İstasyonların kirlilik düzeyi veride tekrarlanıyor, toparlanma hızı tekrarlanmıyor. Bu yüzden bekleme süresi tip × yağış düzeyinde veriliyor; istasyon için yalnızca tip ve kirlilik seviyesi var.
+- Toparlanma güvenli demek değil: kirliliği yüksek plajlarda su kuru havada da sık sık sınırı aşıyor. Sonuçlar yalnızca kış (Kasım–Mart) yağışları için.
+
+**Ana sonuç tablosu:** toparlanma günü [%95 istasyon bootstrap aralığı] ve 72 saat sınıfı. Kaynak: [cikti/asama4/g4c_ana_sonuc.md](cikti/asama4/g4c_ana_sonuc.md).
+
+| Tip | 2,5–10 mm | 10–25 mm | Büyük yağış (≥25 mm, medyan ~47 mm) | Büyük yağış, sezonun ilk yağışı |
+|---|---|---|---|---|
+| Açık plaj | 3 [2–3], **yetiyor** | 3 [3–3], **yetiyor** | 6 [4–dönmedi], **yetmiyor** | 4 [2–9], belirsiz |
+| Dere/drenaj | 7 [3–7], belirsiz | 7 [3–8], belirsiz | dönmedi [8–dönmedi], **yetmiyor** | dönmedi [8–dönmedi]\*, belirsiz |
+| Kapalı koy | 4 [3–4], belirsiz | 4 [3–6], belirsiz | 4 [4–5], **yetmiyor** | dönmedi [6–dönmedi]\*, belirsiz |
+
+"dönmedi": 10 gün içinde kuru düzeye inmedi. \* Grup ham veriyle sınanamadı; değer modelin tahmini, hücre bu yüzden belirsiz.
+
+**Model karşılaştırması:** yağış sonrası 0–10. günler (129.509 satır), sezon dışarıda tahmin, 29 sezon. Kaynak: [cikti/asama4/g1_kiyas.md](cikti/asama4/g1_kiyas.md), [g2_lojistik.md](cikti/asama4/g2_lojistik.md), [g3_lightgbm.md](cikti/asama4/g3_lightgbm.md).
+
+| Yöntem | Brier | Kurala göre kazanç | ROC-AUC | Duyarlılık* |
+|---|---|---|---|---|
+| 72 saat kuralı | 0,1222 | 0 | 0,632 | 0,672 |
+| Son ölçüm | 0,1219 | 0,002 | 0,611 | 0,556 |
+| Kuru referans | 0,1188 | 0,028 | 0,716 | 0,720 |
+| Lojistik regresyon | 0,0931 | 0,238 | 0,843 | 0,880 |
+| LightGBM | 0,0881 | 0,279 | 0,853 | 0,886 |
+
+\* 72 saat kuralıyla aynı özgüllükte (0,592). Kurala göre kazanç = 1 − Brier(model) / Brier(kural).
 
 ## Veri
 
@@ -39,7 +70,7 @@ Veri sözlüğü: [kaynaklar/sozluk/beach-watch-data-dictionary.pdf](kaynaklar/s
 
 İstasyon tipi önerileri © OpenStreetMap katkıcılarının verisinden üretildi ([ODbL](https://www.openstreetmap.org/copyright)). Uydu görüntüleri Esri World Imagery'ye ait (kaynak: Esri ve veri sağlayıcıları); repoda yok, yalnızca istasyon tipini kontrol etmek için kullanıldı.
 
-Kaynak veriler güncellenebilir. Bugün indirilen dosyalarla rapordaki sayılar birebir çıkmayabilir.
+Kaynak veriler güncellenebilir. Bugün indirilen dosyalarla buradaki sayılar birebir çıkmayabilir.
 
 ## Kurulum
 
@@ -110,7 +141,6 @@ python betikler/29_ham_grup_dogrulama.py
 python betikler/30_ana_sonuc.py
 python betikler/31_istasyon_kirlilik.py
 python betikler/32_kumeleme.py
-python betikler/33_rapor_kontrol.py
 ```
 
 Sızıntı kurallarının ve metriklerin testleri: `python -m pytest testler`
@@ -157,7 +187,6 @@ python betikler/16_oneri_dogrulugu.py
 | `30_ana_sonuc.py` | Ana sonuç tablosu: tip × senaryo toparlanma günü, aralığı ve 72 saat sınıfı |
 | `31_istasyon_kirlilik.py` | İstasyon tablosu: tip ve kış kuru referansına göre kirlilik seviyesi |
 | `32_kumeleme.py` | İstasyon özelliklerinin tekrarlanabilirliği, K-means / Ward kümeleme, kararlılık, tiplerle karşılaştırma, harita |
-| `33_rapor_kontrol.py` | Dönem sonu raporundaki sayıların çıktı dosyalarıyla karşılaştırılması |
 | `ortak.py` | 04–25'in paylaştığı hesaplar; tek başına çalıştırılmaz |
 | `../uygulama/harita.py` | Harita uygulaması (Streamlit); veri katmanı `uygulama/uygulama_veri.py` |
 
@@ -170,7 +199,7 @@ Eşikler ve varsayılan ayarlar [betikler/ayarlar.py](betikler/ayarlar.py) dosya
 | `betikler/` | Analiz betikleri | evet |
 | `testler/` | Hesapların küçük örneklerle testleri | evet |
 | `uygulama/` | Harita uygulaması | evet |
-| `raporlar/` | Aşama raporları | evet |
+| `raporlar/` | Aşama raporları (yerel) | hayır |
 | `sekiller/` | PNG şekiller | evet |
 | `cikti/` | Özet tablolar (büyük `olay_istasyon.csv` hariç) | evet |
 | `kaynaklar/` | Veri sözlüğü | evet |

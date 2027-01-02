@@ -1,16 +1,16 @@
 # BeachSafe çalışma kuralları
 
-Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Son bulgular ve modelleme tanımları: raporlar/rapor_asama3.md; açık sorunlar listesi: raporlar/rapor_asama2.md.
+Proje özeti, veri kaynakları ve çalıştırma sırası: README.md. Ana sonuçlar README'nin Sonuçlar bölümünde ve `cikti/` altında.
 
 ## Veri ve dosyalar
 - `ham/` içindeki dosyaları değiştirme. Ara sonuçları `veri/` klasörüne yaz.
 - Dosya silmeden önce kullanıcıya sor.
-- `ham/`, `veri/`, `ghcn_cache/` ve `rain_cache/` repoya girmez.
+- `ham/`, `veri/`, `ghcn_cache/`, `rain_cache/` ve `raporlar/` repoya girmez.
 - Repo herkese açık: kişisel bilgi, e-posta, şifre veya API anahtarı ekleme.
 
 ## Sayılar ve raporlar
 - Sayı uydurma. Rapordaki her sayı bir betiğin çıktısından gelmeli. Doğrulanmayan bilgiyi "doğrulanmadı" diye belirt.
-- Raporları Türkçe yaz ve `raporlar/` klasörüne koy.
+- Raporları Türkçe yaz ve `raporlar/` klasörüne koy. Bu klasör repoya girmez (`.gitignore`).
 - Plaj için "güvenli" veya "güvensiz" kararı verme. Aşım olasılığını ve tahmini toparlanma süresini belirsizliğiyle ver.
 
 ## Sızıntı kuralları

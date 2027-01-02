@@ -2,7 +2,7 @@
 Kaynak etiketleri:
   [AB 411]     California Code of Regulations, Title 17, Sec. 7958 (AB 411 plaj standardi)
   [Ocean Plan] California Ocean Plan, 2018 bakteri hukumleri
-  [proje]      proje karari; gerekcesi raporlar/rapor_asama2.md icinde veya yaninda yazili
+  [proje]      proje karari; gerekcesi yaninda yazili
 """
 
 # ------------------------------------------------------------ Enterococcus siniri
