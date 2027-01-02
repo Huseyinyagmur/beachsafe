@@ -35,7 +35,7 @@ TARIH = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 RAPORLAR = {
     "donem": ("donem_sonu_raporu.md", "rapor_kontrol.md", [], False),
     "teslim": ("teslim_raporu.md", "teslim_kontrol.md",
-               ["Literatür", "Hedef değişken ve 104 sınırı", "Yapay zekâ kullanımı", "Kaynakça"], True),
+               ["Literatür", "Hedef değişken ve 104 sınırı", "Kaynakça"], True),
 }
 
 

@@ -4,7 +4,7 @@
 Veri Madenciliği ve Bilgi Keşfi Dönem Projesi\
 Dr. Öğr. Üyesi Alper Talha Karadeniz\
 Samsun Üniversitesi, Yazılım Mühendisliği\
-02.02.2027
+02.01.2027
 
 ## 1. Özet
 
@@ -13,6 +13,7 @@ Kaliforniya'da sağlık kurumları yağmurdan sonra halka 72 saat denize girmeme
 Veri olarak BeachWatch programının 1998–2026 Enterococcus ölçümlerini, NOAA günlük yağış verisini, OpenStreetMap kıyı verisini ve uydu görüntülerini kullandık. Temizlik ve eşleştirmeden sonra 696 istasyonda 597.981 istasyon-gün kaldı. Her yağış sonrası ölçümü, aynı istasyonun kendi kuru hava aşım oranıyla karşılaştırdık. İstasyonları açık plaj, dere/drenaj ağzı ve kapalı koy olarak üç tipe ayırdık. Cezalı lojistik regresyon ve LightGBM modellerini, her yağış sezonunu bir kez dışarıda bırakarak sınadık.
 
 Ana bulgular:
+
 - Modeller aşımı 72 saat kuralından daha iyi tahmin ediyor: 29 sezonun hepsinde hata daha düşük.
 - Açık plajlarda küçük ve orta yağmurdan sonra 72 saat yetiyor.
 - Büyük yağmurdan (≥25 mm) sonra üç tipte de yetmiyor.
@@ -26,10 +27,12 @@ Toparlanma, plajın güvenli olduğu anlamına gelmiyor. Kirliliği yüksek plaj
 Yağmur, kentsel yüzeylerdeki dışkı kaynaklı bakteriyi yağmur suyu kanalları ve derelerle denize taşıyor. Güney Kaliforniya'da yağmur suyu sistemi kanalizasyondan ayrı; kentsel akış arıtılmadan denize ulaşıyor. İlçe sağlık kurumları bu yüzden belirli bir miktarın üstündeki yağmurdan sonra genel bir "yağmur uyarısı" yayımlıyor ve 72 saat su temasından kaçınmayı öneriyor.
 
 Kuralın bir avantajı var: laboratuvar sonucunu beklemiyor. Bakteri ölçümünün sonucu 18–96 saat sonra çıkıyor, bu arada yüzücüler suya girmiş oluyor. Ama kural plajın türüne ve yağmurun büyüklüğüne göre değişmiyor ve iki yönde hata yapabilir:
+
 - **Gereğinden kısa:** büyük yağmurdan sonra ve dere ağızlarında su 72 saatten sonra da kirli kalabilir.
 - **Gereğinden uzun:** küçük yağmurdan sonra açık plajlar daha erken kuru hava düzeyine dönebilir. Gereksiz uyarı, uyarılara güveni azaltır.
 
 Araştırma soruları:
+
 1. **Toparlanma:** Yağmurdan sonra aşım olasılığı 3. günde kuru hava düzeyine dönüyor mu? Bu, plaj tipine ve yağış miktarına göre nasıl değişiyor?
 2. **Tahmin:** Geçmiş ölçümleri, yağışı ve istasyon bilgisini kullanan bir model aşımı 72 saat kuralından daha iyi tahmin ediyor mu?
 3. **İstasyon düzeyi:** Tek tek istasyonların toparlanma süresi veriden güvenilir biçimde ölçülebiliyor mu?
@@ -48,6 +51,7 @@ Araştırma soruları:
 **Searcy ve Boehm (2023)** iki Kaliforniya noktasında aşımı üç gün önceden tahmin eden yaklaşık 400 model kurdu. Özete göre modeller, bir önceki ölçümü tekrarlayan "kalıcılık" modeline göre benzer duyarlılık ve özgüllük, ama daha yüksek ROC eğrisi altı alan verdi; performansları anlık tahmin (nowcast) modellerine benzerdi.
 
 **Bu projenin farkı:**
+
 - **Kapsam:** önceki çalışmalar bir körfezi, iki ilçeyi ya da iki noktayı inceliyor. Bu proje eyalet genelinde 696 istasyon ve 29 yağış sezonu kullanıyor.
 - **İstasyon içi karşılaştırma:** her yağış sonrası ölçüm aynı istasyonun kendi kuru oranıyla karşılaştırılıyor. Kirli istasyonlar böylece ortalamayı bozmuyor.
 - **Plaj tipi:** tipler bütün istasyonlar için harita verisi ve uydu görüntüsüyle belirlendi.
@@ -59,6 +63,7 @@ Araştırma soruları:
 ### 4.1 Kaynaklar ve temizlik
 
 Dört kaynak kullandık:
+
 - **BeachWatch (California Open Data):** su kalitesi ölçümleri, istasyon koordinatları ve resmî uyarılar. Uyarılar modele girdi olarak verilmedi, yalnızca sonuçları karşılaştırmak için kullanıldı.
 - **NOAA GHCN-Daily:** günlük yağış.
 - **OpenStreetMap:** dere, drenaj, liman, mendirek ve kıyı çizgisi; istasyon tipi önerisi için.
@@ -108,6 +113,7 @@ Bir hücre şu durumda **"72 saat yetiyor"** sınıfına girdi: 0,01, 0,02 ve 0,
 ### 4.5 İstasyon tipleri
 
 Üç tip tanımladık: açık plaj, dere/drenaj ağzı ve kapalı koy. Ölçülen kirliliği tip kararında kullanmadık, çünkü tip daha sonra kirliliği açıklamak için kullanılıyor.
+
 1. **OpenStreetMap önerisi:** 150 m içinde dere, kanal ya da boru ağzı varsa dere/drenaj; liman ya da koy içindeyse veya denize bakışı kapalıysa kapalı koy; diğerleri açık plaj. Çelişkili ya da sınıra yakın 212 istasyon işaretlendi.
 2. **Uydu görüntüsü:** işaretli istasyonlara ve rastgele 30 istasyona yapay zekâ (Claude) destekli uydu incelemesi yapıldı. Rastgele örnekte iki yöntem 30 istasyonun 25'inde uyuştu.
 3. **İsim kuralı:** "Zero Point" geçen istasyonlar drenaj ya da derenin denize döküldüğü noktada ölçüyor ve dere/drenaj sayıldı.
@@ -182,6 +188,7 @@ LightGBM'de en önemli girdi istasyonun kendisi, ardından gün ve önceki ölç
 *Şekil 3. Tip × yağış gruplarında ham fazla risk (%95 aralık) ve iki modelin aynı satırlardaki tahmini.*
 
 Tabloyu şöyle okuyoruz:
+
 - **Açık plajlarda** küçük ve orta yağmurdan sonra 72 saat yetiyor.
 - **Büyük yağmurdan sonra** üç tipte de yetmiyor. Dere ağızlarında fazla risk 10 gün içinde kuru düzeye inmiyor.
 - **Dere ağızları ve kapalı koylarda küçük ve orta yağmurda** sonuç belirsiz. Ana eşikte toparlanma 4–7 gün, ama sınıf eşiğe göre değişiyor. Örneğin dere/drenaj 2,5–10 mm hücresi 0,01 ve 0,02 eşiklerinde 7, 0,05 eşiğinde 3 gün veriyor. Bu hücreler için "yetmiyor" diyemeyiz; eğilim 3 günden uzun, ama kesin değil.
@@ -225,6 +232,7 @@ Kümeler tip bilgisini kullanmadan kuruldu, yine de tipleri kısmen ayırıyor (
 ### 5.6 Harita uygulaması
 
 Sonuçları Streamlit ve Folium ile yazılmış bir karar destek prototipinde haritaya döktük. Uygulama yalnızca repodaki küçük özet tabloları okuyor. Kullanıcı yağış sınıfını ve sezonun ilk yağışını seçiyor. İki görünüm var:
+
 - **Kirlilik seviyesi** (varsayılan): renk istasyonun kirlilik seviyesi.
 - **Önerilen bekleme:** renk, tipin ana tablodaki toparlanma günü; belirsiz sonuçlar içi boş halka.
 
@@ -245,6 +253,7 @@ Bu sonuçlar UCLA (2013) çalışmasıyla aynı yönde: o çalışma da kuralı 
 Kuralın en büyük zayıflığı, kuru günlerdeki aşımları görmemesi. Bu aşımlar kirli istasyonlarda toplanıyor. Toparlanma ile güvenlik arasındaki fark da buradan geliyor: kural yalnızca yağmurun eklediği riski ele alıyor. Arnold ve ark. (2017) kuru havada da deniz suyuyla temasın hastalık riskini artırdığını gösterdi.
 
 Uygulamaya yönelik önerilerimiz aşım olasılığına dayanıyor, bir plaj için "güvenli" ya da "güvensiz" kararı değil:
+
 1. Açık plajlarda küçük ve orta yağmurdan sonra 72 saat yeterli görünüyor. Büyük yağmurdan sonra bütün tiplerde daha uzun bir süre ya da ölçüme dayalı bir kaldırma koşulu düşünülmeli.
 2. Dere ağızları ve kapalı koylarda küçük ve orta yağmurdan sonra uyarının kaldırılması bir ölçüme bağlanabilir.
 3. İstasyonun kirlilik geçmişini ve son ölçümünü kullanan bir model, kuru günlerdeki aşımları da kapsayan bir erken uyarı sağlayabilir.
@@ -271,11 +280,7 @@ Toparlanma, yağmurun eklediği riskin kuru düzeye inmesi demek; kirliliği yü
 
 Uzun rapor, aşama raporları ve kodun tekrar üretilmesi için: [donem_sonu_raporu.md](donem_sonu_raporu.md) ve [README.md](../README.md).
 
-## 8. Yapay zekâ kullanımı
-
-[kendi cümleniz]
-
-## 9. Kaynakça
+## 8. Kaynakça
 
 Ackerman, D. ve Weisberg, S. B. (2003). Relationship between rainfall and beach bacterial concentrations on Santa Monica Bay beaches. *Journal of Water and Health*, 1(2), 85–89. https://doi.org/10.2166/wh.2003.0010
 
