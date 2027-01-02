@@ -1,18 +1,22 @@
-"""Adim 33 (Asama 6, Gorev 2): Donem sonu raporundaki sayilarin cikti dosyalariyla karsilastirilmasi.
-Okur : raporlar/donem_sonu_raporu.md, cikti/ altindaki butun .md ve .txt dosyalari, raporlar/rapor_asama*.md
-Yazar: cikti/asama6/rapor_kontrol.md
-Kullanim: python betikler/33_rapor_kontrol.py
+"""Adim 33 (Asama 6 ve 7): Donem sonu ve teslim raporundaki sayilarin cikti dosyalariyla karsilastirilmasi.
+Okur : raporlar/donem_sonu_raporu.md ya da raporlar/teslim_raporu.md, cikti/ altindaki butun .md ve .txt
+       dosyalari, raporlar/rapor_asama*.md
+Yazar: cikti/asama6/rapor_kontrol.md (donem sonu raporu) ya da cikti/asama6/teslim_kontrol.md (teslim raporu)
+Kullanim: python betikler/33_rapor_kontrol.py          (donem sonu raporu)
+          python betikler/33_rapor_kontrol.py teslim   (teslim raporu)
 
 Rapordaki her sayi (Turkce yazim: 597.981, 0,0561, %88) once cikti dosyalarinda, bulunamazsa asama raporlarinda
 aranir. Ondalikli sayi, kaynaktaki bir sayi rapordaki basamak sayisina yuvarlaninca ayni degeri veriyorsa
 "bulundu" sayilir; tam sayi birebir aranir; yuzde, kaynakta oran (0,88) ya da yuzde (88) olarak aranir.
 "<!-- kontrol: dis kaynak -->" ile "<!-- kontrol: son -->" arasindaki bolumler (literatur, kaynakca, olcutlerin
-dis kaynaklari) denetlenmez, cunku o sayilar yayinlardan gelir.
+dis kaynaklari) denetlenmez, cunku o sayilar yayinlardan gelir. Teslim raporunda HTML yorumu olmadigi icin
+ayni bolumler basliklarindan taninir; ilk bolum basligindan onceki baslik blogu (ad, numara, tarih) da atlanir.
 Bulunamayan sayilar satir ve baglamiyla listelenir; her birinin elle aciklanmasi gerekir.
 Sinir: bir sayinin bir dosyada gecmesi, rapordaki anlamiyla ayni yerden geldigini kanitlamaz.
 """
 import glob
 import re
+import sys
 
 import numpy as np
 import pandas as pd
@@ -27,17 +31,38 @@ TURKCE_SAYI = re.compile(r"(?<![\w.,])(%)?([−-])?(\d{1,3}(?:\.\d{3})+|\d+)(?:,
 INGILIZCE_SAYI = re.compile(r"(?<![\w.])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e-?\d+)?")
 TARIH = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 
+# Her rapor: (rapor dosyasi, sonuc dosyasi, dis kaynak bolumlerinin basliklari, baslik blogu atlansin mi).
+RAPORLAR = {
+    "donem": ("donem_sonu_raporu.md", "rapor_kontrol.md", [], False),
+    "teslim": ("teslim_raporu.md", "teslim_kontrol.md",
+               ["Literatür", "Hedef değişken ve 104 sınırı", "Yapay zekâ kullanımı", "Kaynakça"], True),
+}
 
-def denetlenecek_satirlar():
+
+def dis_kaynak_basligi_mi(satir, dis_basliklar):
+    """Satir, sayilari yayinlardan gelen bir bolumun basligi mi."""
+    if not satir.startswith("#"):
+        return False
+    return any(baslik in satir for baslik in dis_basliklar)
+
+
+def denetlenecek_satirlar(rapor_adi, dis_basliklar, baslik_blogu_atla):
     """Raporun denetlenecek satirlari: (satir no, temizlenmis metin). Dis kaynak bolumleri atlanir."""
-    with open(yol("raporlar", "donem_sonu_raporu.md"), encoding="utf-8") as dosya:
+    with open(yol("raporlar", rapor_adi), encoding="utf-8") as dosya:
         satirlar = dosya.read().splitlines()
     sonuc = []
     atla = False
+    # Baslik blogundaki ogrenci numarasi ve tarih bir analiz sonucu degil.
+    baslik_blogunda = baslik_blogu_atla
     for sira, satir in enumerate(satirlar, start=1):
+        if satir.startswith("## "):
+            baslik_blogunda = False
+        if satir.startswith("#") and dis_basliklar:
+            # Teslim raporunda bir bolum, bir sonraki basliga kadar surer.
+            atla = dis_kaynak_basligi_mi(satir, dis_basliklar)
         if ATLA_BASI in satir:
             atla = True
-        if not atla:
+        if not atla and not baslik_blogunda:
             sonuc.append((sira, satir_temizle(satir)))
         if ATLA_SONU in satir:
             atla = False
@@ -80,7 +105,8 @@ def kaynak_degerleri():
     cikti_dosyalari = sorted(glob.glob(yol("cikti", "**", "*.md"), recursive=True) +
                              glob.glob(yol("cikti", "**", "*.txt"), recursive=True))
     # Bu betigin kendi ciktisi kaynak sayilmaz; yoksa onceki calismadaki sayilar kendini dogrular.
-    cikti_dosyalari = [ad for ad in cikti_dosyalari if not ad.endswith("rapor_kontrol.md")]
+    kendi_ciktilari = [sonuc_dosyasi for _, sonuc_dosyasi, _, _ in RAPORLAR.values()]
+    cikti_dosyalari = [ad for ad in cikti_dosyalari if not ad.endswith(tuple(kendi_ciktilari))]
     rapor_dosyalari = sorted(glob.glob(yol("raporlar", "rapor_asama*.md")))
     cikti_metni = "\n".join(dosya_oku(ad) for ad in cikti_dosyalari)
     rapor_metni = "\n".join(dosya_oku(ad) for ad in rapor_dosyalari)
@@ -142,8 +168,10 @@ def sayilari_denetle(satirlar, kaynaklar):
 
 
 def main():
-    print("1/3 Rapor ve kaynaklar okunuyor...")
-    satirlar = denetlenecek_satirlar()
+    secim = sys.argv[1] if len(sys.argv) > 1 else "donem"
+    rapor_adi, sonuc_dosyasi, dis_basliklar, baslik_blogu_atla = RAPORLAR[secim]
+    print(f"1/3 Rapor ({rapor_adi}) ve kaynaklar okunuyor...")
+    satirlar = denetlenecek_satirlar(rapor_adi, dis_basliklar, baslik_blogu_atla)
     kaynaklar = kaynak_degerleri()
     for ad, (degerler, _) in kaynaklar.items():
         print(f"   {ad}: {len(degerler)} sayi")
@@ -159,11 +187,11 @@ def main():
     print(tablo_md(bulunamayan))
 
     print("3/3 Sonuc yaziliyor...")
-    metin = ("Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca, olcut kaynaklari) "
+    metin = (f"Rapor: raporlar/{rapor_adi}. Dis kaynak bolumleri (literatur, kaynakca, olcut kaynaklari) "
              "denetlenmedi.\n\n### Ozet\n\n" + tablo_md(ozet) +
              "\n### Bulunamayan sayilar\n\n" + tablo_md(bulunamayan) +
              "\n### Butun sayilar\n\n" + tablo_md(denetim))
-    metin_yaz(yol("cikti", "asama6", "rapor_kontrol.md"), metin)
+    metin_yaz(yol("cikti", "asama6", sonuc_dosyasi), metin)
 
 
 if __name__ == "__main__":
