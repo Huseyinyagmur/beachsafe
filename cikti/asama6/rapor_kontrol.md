@@ -4,7 +4,7 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 
 | bulundugu | sayi adedi |
 |---|---|
-| cikti | 548 |
+| cikti | 561 |
 | asama raporu | 15 |
 | bulunamadi | 0 |
 
@@ -39,10 +39,13 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 | 23 | 2,5 | cikti | Açık plajlarda küçük ve orta yağmurdan (2,5–25 mm) sonra 72 saat yetiyor. |
 | 23 | 25 | cikti | Açık plajlarda küçük ve orta yağmurdan (2,5–25 mm) sonra 72 saat yetiyor. |
 | 23 | 72 | cikti | Açık plajlarda küçük ve orta yağmurdan (2,5–25 mm) sonra 72 saat yetiyor. |
-| 24 | 10 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında fa |
-| 24 | 25 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında fa |
-| 24 | 47 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında fa |
-| 24 | 72 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında fa |
+| 24 | 10 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında bü |
+| 24 | 25 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında bü |
+| 24 | 47 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında bü |
+| 24 | 72 | cikti | Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında bü |
+| 25 | 3 | cikti | Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç seçilen eşiğe bağlı; bu hücreler "belirsiz" |
+| 25 | 4 | cikti | Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç seçilen eşiğe bağlı; bu hücreler "belirsiz" |
+| 25 | 7 | cikti | Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç seçilen eşiğe bağlı; bu hücreler "belirsiz" |
 | 26 | 0,21 | cikti | İstasyonlar yağmurdan hemen sonraki kirlenme düzeyinde tutarlı biçimde ayrışıyor (Spearman 0,80). Toparlanma h |
 | 26 | 0,80 | cikti | İstasyonlar yağmurdan hemen sonraki kirlenme düzeyinde tutarlı biçimde ayrışıyor (Spearman 0,80). Toparlanma h |
 | 32 | 72 | cikti | 72 saat kuralı |
@@ -176,22 +179,23 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 | 235 | 1 | cikti | - **Kurala göre kazanç:** Brier skill = 1 − Brier(model) / Brier(72 saat kuralı). |
 | 235 | 72 | cikti | - **Kurala göre kazanç:** Brier skill = 1 − Brier(model) / Brier(72 saat kuralı). |
 | 237 | 72 | cikti | - **Aynı özgüllükte duyarlılık:** modelin, 72 saat kuralıyla aynı yanlış alarm oranında aşımların ne kadarını  |
-| 239 | 0,10 | cikti | NowCast ölçütü olarak "duyarlılık ≥0,30 ve mevcut yöntemden ≥0,10 yüksek" kullanıldı. Bu ölçütün resmî kaynağı |
-| 239 | 0,30 | cikti | NowCast ölçütü olarak "duyarlılık ≥0,30 ve mevcut yöntemden ≥0,10 yüksek" kullanıldı. Bu ölçütün resmî kaynağı |
-| 245 | 10 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
-| 245 | 10 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
-| 245 | 2,5 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
-| 245 | 25 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
-| 245 | 25 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
-| 246 | 30 | cikti | - Her ölçümden kendi istasyonunun kış kuru oranı çıkarıldı. Kış kuru günü 30'dan az olan istasyon bu hesaba gi |
-| 249 | 0,02 | cikti | **Toparlanma günü:** fazla riskin ilk kez 0,02'nin altına düştüğü gün. |
-| 250 | 0,02 | cikti | - 0,02 mutlak bir eşik. Halk sağlığı ölçütleri mutlak hastalık oranıyla tanımlandığı için ana ölçü mutlak fark |
-| 250 | 2012 | cikti | - 0,02 mutlak bir eşik. Halk sağlığı ölçütleri mutlak hastalık oranıyla tanımlandığı için ana ölçü mutlak fark |
-| 251 | 0,01 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
-| 251 | 0,05 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
-| 251 | 1,1 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
-| 251 | 1,25 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
-| 251 | 1,5 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
+| 243 | 10 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
+| 243 | 10 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
+| 243 | 2,5 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
+| 243 | 25 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
+| 243 | 25 | cikti | - Gruplar: tip × olay yağışı (2,5–10 / 10–25 / ≥25 mm) × sezonun ilk yağışı mı. |
+| 244 | 30 | cikti | - Her ölçümden kendi istasyonunun kış kuru oranı çıkarıldı. Kış kuru günü 30'dan az olan istasyon bu hesaba gi |
+| 247 | 0,02 | cikti | **Toparlanma günü:** fazla riskin ilk kez 0,02'nin altına düştüğü gün. |
+| 248 | 0,02 | cikti | - 0,02 mutlak bir eşik. Halk sağlığı ölçütleri mutlak hastalık oranıyla tanımlandığı için ana ölçü mutlak fark |
+| 248 | 2012 | cikti | - 0,02 mutlak bir eşik. Halk sağlığı ölçütleri mutlak hastalık oranıyla tanımlandığı için ana ölçü mutlak fark |
+| 249 | 0,01 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
+| 249 | 0,05 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
+| 249 | 1,1 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
+| 249 | 1,25 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
+| 249 | 1,5 | cikti | - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi. |
+| 251 | %7 | cikti | **Toparlanma güvenli demek değil.** Toparlanma, yağmurun eklediği riskin istasyonun kendi kuru hava düzeyine i |
+| 251 | 0,559 | cikti | **Toparlanma güvenli demek değil.** Toparlanma, yağmurun eklediği riskin istasyonun kendi kuru hava düzeyine i |
+| 251 | 3 | cikti | **Toparlanma güvenli demek değil.** Toparlanma, yağmurun eklediği riskin istasyonun kendi kuru hava düzeyine i |
 | 253 | 0 | cikti | **Belirsizlik:** tip içinde istasyonlar yeniden örneklendi (1000 tekrar). Bir grup, 0–10. günlerin her birinde |
 | 253 | 10 | cikti | **Belirsizlik:** tip içinde istasyonlar yeniden örneklendi (1000 tekrar). Bir grup, 0–10. günlerin her birinde |
 | 253 | 10 | cikti | **Belirsizlik:** tip içinde istasyonlar yeniden örneklendi (1000 tekrar). Bir grup, 0–10. günlerin her birinde |
@@ -345,9 +349,10 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 | 339 | %27 | cikti | - Bütün aşımların yalnızca %27'sini yakalıyor, çünkü aşımların çoğu kuru günlerde oluyor. |
 | 340 | %41 | cikti | - Yağış sonrasında aşımların %67'sini yakalıyor, ama temiz günlerin %41'inde de uyarı veriyor. |
 | 340 | %67 | cikti | - Yağış sonrasında aşımların %67'sini yakalıyor, ama temiz günlerin %41'inde de uyarı veriyor. |
+| 344 | 0,361 | cikti | - Ama aynı yanlış alarm oranında kıyas yöntemlerinin duyarlılığı kuralınkinden ancak biraz yüksek (bütün satır |
 | 347 | 29 | cikti | - Lojistik model ve LightGBM 29 sezonun hepsinde kuraldan düşük Brier verdi. |
-| 348 | 0,208 | cikti | - Lojistik model NowCast ölçütünü karşılıyor: bütün satırlarda duyarlılık kuraldan 0,269, yağış sonrasında 0,2 |
-| 348 | 0,269 | cikti | - Lojistik model NowCast ölçütünü karşılıyor: bütün satırlarda duyarlılık kuraldan 0,269, yağış sonrasında 0,2 |
+| 348 | 0,208 | cikti | - Lojistik modelin duyarlılığı, kuralla aynı yanlış alarm oranında, bütün satırlarda 0,269, yağış sonrasında 0 |
+| 348 | 0,269 | cikti | - Lojistik modelin duyarlılığı, kuralla aynı yanlış alarm oranında, bütün satırlarda 0,269, yağış sonrasında 0 |
 | 349 | 28 | cikti | - LightGBM 29 sezonun 28'inde lojistikten iyi, ama fark küçük. |
 | 349 | 29 | cikti | - LightGBM 29 sezonun 28'inde lojistikten iyi, ama fark küçük. |
 | 350 | 0,650 | cikti | - Kalibrasyon iyi. Lojistik model yalnızca çok kirli günlerde riski biraz abartıyor: yağış sonrası 0,704 dediğ |
@@ -440,9 +445,11 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 | 389 | 10 | cikti | - **Tipin ortak kuru oranı:** 12 hücrenin yalnızca birinin sınıfını değiştiriyor. Dere/drenaj 2,5–10 mm "yetmi |
 | 389 | 12 | cikti | - **Tipin ortak kuru oranı:** 12 hücrenin yalnızca birinin sınıfını değiştiriyor. Dere/drenaj 2,5–10 mm "yetmi |
 | 389 | 2,5 | cikti | - **Tipin ortak kuru oranı:** 12 hücrenin yalnızca birinin sınıfını değiştiriyor. Dere/drenaj 2,5–10 mm "yetmi |
-| 397 | 72 | cikti | - Küçük yağmurda açık plajlarda 72 saat yetiyor. |
-| 398 | 15 | cikti | - Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. |
-| 398 | 72 | cikti | - Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. |
+| 397 | 72 | cikti | - Küçük yağmurda açık plajlarda 72 saat yetiyor. Bu, ana tabloyla uyumlu. |
+| 398 | 10 | cikti | - Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. Ana tabloda (ham veri) kapalı koyun 10–25 mm hücresi ise  |
+| 398 | 15 | cikti | - Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. Ana tabloda (ham veri) kapalı koyun 10–25 mm hücresi ise  |
+| 398 | 25 | cikti | - Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. Ana tabloda (ham veri) kapalı koyun 10–25 mm hücresi ise  |
+| 398 | 72 | cikti | - Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. Ana tabloda (ham veri) kapalı koyun 10–25 mm hücresi ise  |
 | 407 | 0,834 | cikti | | Kış kuru aşım oranı | 0,834 | |
 | 408 | 0,804 | cikti | | Yaz kuru aşım oranı | 0,804 | |
 | 409 | 0 | cikti | | Yağıştan sonraki 0–2. gün fazla riski | 0,802 | |
@@ -544,39 +551,45 @@ Rapor: raporlar/donem_sonu_raporu.md. Dis kaynak bolumleri (literatur, kaynakca,
 | 489 | 2,5 | cikti | - **Küçük ve orta yağmurdan sonra açık plajlar:** 72 saat yetiyor; 2,5–10 mm'de toparlanma aralığı 2–3 gün. |
 | 489 | 3 | cikti | - **Küçük ve orta yağmurdan sonra açık plajlar:** 72 saat yetiyor; 2,5–10 mm'de toparlanma aralığı 2–3 gün. |
 | 489 | 72 | cikti | - **Küçük ve orta yağmurdan sonra açık plajlar:** 72 saat yetiyor; 2,5–10 mm'de toparlanma aralığı 2–3 gün. |
-| 490 | 10 | cikti | - **Büyük yağmurdan sonra bütün tipler ve her yağmurdan sonra dere ağızları:** fazla risk 3. günden sonra da s |
-| 490 | 3 | cikti | - **Büyük yağmurdan sonra bütün tipler ve her yağmurdan sonra dere ağızları:** fazla risk 3. günden sonra da s |
-| 517 | 72 | cikti | **Tip ve yağış miktarına göre farklılaştırma:** açık plajlarda küçük ve orta yağmurdan sonra 72 saat yeterli g |
-| 518 | 2 | cikti | **Geçmiş ölçümü kullanan bir tahmin:** istasyonun kirlilik geçmişini ve son ölçümünü kullanan bir model, kuru  |
-| 526 | 0,21 | cikti | **Toparlanma süresi istasyon düzeyinde ölçülemiyor.** Geç toparlanma özellikleri tekrarlanmıyor (Spearman 0,21 |
-| 526 | 0,30 | cikti | **Toparlanma süresi istasyon düzeyinde ölçülemiyor.** Geç toparlanma özellikleri tekrarlanmıyor (Spearman 0,21 |
-| 528 | 89.658 | cikti | **Art arda yağışlı dönemler incelenmedi.** 89.658 satır bağımsız olay penceresine girmediği için dışarıda. Son |
-| 529 | 56 | cikti | **İstasyon tipleri bağımsız doğrulanmadı.** Tipler OpenStreetMap ve yapay zekâ destekli uydu incelemesiyle bel |
-| 530 | 0,02 | cikti | **Sonuç eşiğe bağlı.** Dere ağızları ve kapalı koylarda küçük ve orta yağmurdaki sınıf, 0,02 eşiğinin seçimine |
-| 532 | %23,8 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 532 | %56,3 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 532 | 0,023 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 532 | 0,033 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 532 | 1 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 532 | 3 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 532 | 3 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
-| 536 | 17 | cikti | - 17 istasyon yağışla eşleşmedi. |
-| 537 | %45 | cikti | **Saat bilgisi yok.** "72 saat" "3. gün" olarak yaklaşıklandı. Satırların %45'inde saat bilgisi yok. |
-| 537 | 3 | cikti | **Saat bilgisi yok.** "72 saat" "3. gün" olarak yaklaşıklandı. Satırların %45'inde saat bilgisi yok. |
-| 537 | 72 | cikti | **Saat bilgisi yok.** "72 saat" "3. gün" olarak yaklaşıklandı. Satırların %45'inde saat bilgisi yok. |
-| 539 | %19 | cikti | **Zaman içinde değişim.** Kuru referansın kurala üstünlüğü yıllar içinde azalıyor. Aşım odds'u on yılda yaklaş |
-| 539 | 0,81 | cikti | **Zaman içinde değişim.** Kuru referansın kurala üstünlüğü yıllar içinde azalıyor. Aşım odds'u on yılda yaklaş |
-| 542 | 5.131 | asama raporu | - Orange'daki 5.131 satır belirsiz kaldı. |
-| 544 | %33 | cikti | **Uyarı verisi eksik.** Uyarı kayıtları her yağışı kapsamıyor ve %33'ünde neden belirtilmemiş. Sonuçlarla karş |
-| 552 | 3 | cikti | **Toparlanma:** tipik istasyon 3. günde kuru düzeye dönüyor, ama bu tip ve yağışa göre değişiyor. Açık plajlar |
-| 552 | 72 | cikti | **Toparlanma:** tipik istasyon 3. günde kuru düzeye dönüyor, ama bu tip ve yağışa göre değişiyor. Açık plajlar |
-| 553 | %67 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
-| 553 | %88 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
-| 553 | 29 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
-| 553 | 72 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
-| 553 | 89 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
-| 555 | 0,333 | cikti | **Gruplar:** veriden üç küme çıkıyor: temiz, yağmurla kirlenen ve sürekli kirli. Bu kümeler istasyon tiplerini |
-| 561 | 3 | cikti | - **Ölçüm sıklığı:** istasyon düzeyinde toparlanmayı ölçebilmek için yağmurdan sonraki 3–7. günlerde daha sık  |
-| 561 | 7 | cikti | - **Ölçüm sıklığı:** istasyon düzeyinde toparlanmayı ölçebilmek için yağmurdan sonraki 3–7. günlerde daha sık  |
-| 613 | 2 | cikti | - [g5] Aşama 2 gün eğrisi, |
-| 618 | 3 | cikti | - **Aşama 3 kontrolleri:** [g8] yağış günü hizalaması, [g9] takip örneği, [g10] duyarlılık. |
+| 490 | 10 | cikti | - **Büyük yağmurdan sonra bütün tipler:** 72 saat yetmiyor. Dere ağızlarında büyük yağmurdan sonra fazla risk  |
+| 490 | 72 | cikti | - **Büyük yağmurdan sonra bütün tipler:** 72 saat yetmiyor. Dere ağızlarında büyük yağmurdan sonra fazla risk  |
+| 491 | 3 | cikti | - **Küçük ve orta yağmurdan sonra dere ağızları ve kapalı koylar:** sonuç belirsiz. Ana eşikte toparlanma 4–7  |
+| 491 | 4 | cikti | - **Küçük ve orta yağmurdan sonra dere ağızları ve kapalı koylar:** sonuç belirsiz. Ana eşikte toparlanma 4–7  |
+| 491 | 7 | cikti | - **Küçük ve orta yağmurdan sonra dere ağızları ve kapalı koylar:** sonuç belirsiz. Ana eşikte toparlanma 4–7  |
+| 498 | 3 | cikti | Kuralın en büyük zayıflığı, kuru günlerdeki aşımların çoğunu hiç görmemesi. Bu aşımlar kirli istasyonlarda top |
+| 498 | 72 | cikti | Kuralın en büyük zayıflığı, kuru günlerdeki aşımların çoğunu hiç görmemesi. Bu aşımlar kirli istasyonlarda top |
+| 518 | 72 | cikti | **Tip ve yağış miktarına göre farklılaştırma:** açık plajlarda küçük ve orta yağmurdan sonra 72 saat yeterli g |
+| 519 | 2 | cikti | **Geçmiş ölçümü kullanan bir tahmin:** istasyonun kirlilik geçmişini ve son ölçümünü kullanan bir model, kuru  |
+| 521 | 3 | cikti | **Belirsiz hücrelerde ölçüm:** dere ağızları ve kapalı koylarda küçük ve orta yağmurdan sonra eğilim 3 günden  |
+| 528 | 0,21 | cikti | **Toparlanma süresi istasyon düzeyinde ölçülemiyor.** Geç toparlanma özellikleri tekrarlanmıyor (Spearman 0,21 |
+| 528 | 0,30 | cikti | **Toparlanma süresi istasyon düzeyinde ölçülemiyor.** Geç toparlanma özellikleri tekrarlanmıyor (Spearman 0,21 |
+| 530 | 89.658 | cikti | **Art arda yağışlı dönemler incelenmedi.** 89.658 satır bağımsız olay penceresine girmediği için dışarıda. Son |
+| 531 | 56 | cikti | **İstasyon tipleri bağımsız doğrulanmadı.** Tipler OpenStreetMap ve yapay zekâ destekli uydu incelemesiyle bel |
+| 532 | 0,02 | cikti | **Sonuç eşiğe bağlı.** Dere ağızları ve kapalı koylarda küçük ve orta yağmurdaki sınıf, 0,02 eşiğinin seçimine |
+| 534 | %23,8 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 534 | %56,3 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 534 | 0,023 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 534 | 0,033 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 534 | 1 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 534 | 3 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 534 | 3 | cikti | **Takip örnekleri.** Aşımdan sonra ölçüm daha sık yapılıyor (kuru havada aşımdan sonra 1–3 gün içinde yeniden  |
+| 538 | 17 | cikti | - 17 istasyon yağışla eşleşmedi. |
+| 539 | %45 | cikti | **Saat bilgisi yok.** "72 saat" "3. gün" olarak yaklaşıklandı. Satırların %45'inde saat bilgisi yok. |
+| 539 | 3 | cikti | **Saat bilgisi yok.** "72 saat" "3. gün" olarak yaklaşıklandı. Satırların %45'inde saat bilgisi yok. |
+| 539 | 72 | cikti | **Saat bilgisi yok.** "72 saat" "3. gün" olarak yaklaşıklandı. Satırların %45'inde saat bilgisi yok. |
+| 541 | %19 | cikti | **Zaman içinde değişim.** Kuru referansın kurala üstünlüğü yıllar içinde azalıyor. Aşım odds'u on yılda yaklaş |
+| 541 | 0,81 | cikti | **Zaman içinde değişim.** Kuru referansın kurala üstünlüğü yıllar içinde azalıyor. Aşım odds'u on yılda yaklaş |
+| 544 | 5.131 | asama raporu | - Orange'daki 5.131 satır belirsiz kaldı. |
+| 546 | %33 | cikti | **Uyarı verisi eksik.** Uyarı kayıtları her yağışı kapsamıyor ve %33'ünde neden belirtilmemiş. Sonuçlarla karş |
+| 553 | 3 | cikti | **Toparlanma:** tipik istasyon 3. günde kuru düzeye dönüyor, ama bu tip ve yağışa göre değişiyor. Açık plajlar |
+| 553 | 72 | cikti | **Toparlanma:** tipik istasyon 3. günde kuru düzeye dönüyor, ama bu tip ve yağışa göre değişiyor. Açık plajlar |
+| 554 | %67 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
+| 554 | %88 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
+| 554 | 29 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
+| 554 | 72 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
+| 554 | 89 | cikti | **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında |
+| 556 | 0,333 | cikti | **Gruplar:** veriden üç küme çıkıyor: temiz, yağmurla kirlenen ve sürekli kirli. Bu kümeler istasyon tiplerini |
+| 562 | 3 | cikti | - **Ölçüm sıklığı:** istasyon düzeyinde toparlanmayı ölçebilmek için yağmurdan sonraki 3–7. günlerde daha sık  |
+| 562 | 7 | cikti | - **Ölçüm sıklığı:** istasyon düzeyinde toparlanmayı ölçebilmek için yağmurdan sonraki 3–7. günlerde daha sık  |
+| 614 | 2 | cikti | - [g5] Aşama 2 gün eğrisi, |
+| 619 | 3 | cikti | - **Aşama 3 kontrolleri:** [g8] yağış günü hizalaması, [g9] takip örneği, [g10] duyarlılık. |

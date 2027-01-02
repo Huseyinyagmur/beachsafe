@@ -21,11 +21,11 @@ Bu rapordaki sayılar `cikti/` klasöründeki betik çıktılarından ve aşama 
 **Ana bulgular.**
 1. Veriye dayalı modeller aşımı 72 saat kuralından daha iyi tahmin ediyor. 29 sezonun hepsinde hata daha düşük. Aynı yanlış alarm oranında, yağmurdan sonraki aşımların kural %67'sini, lojistik model %88'ini yakalıyor.
 2. Açık plajlarda küçük ve orta yağmurdan (2,5–25 mm) sonra 72 saat yetiyor.
-3. Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında fazla risk 10 gün içinde kuru düzeye inmiyor.
-4. Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç seçilen eşiğe bağlı; bu hücreler "belirsiz".
+3. Büyük yağmurdan (≥25 mm, medyan olay ~47 mm) sonra üç tipte de 72 saat yetmiyor. Dere ve drenaj ağızlarında büyük yağmurdan sonra fazla risk 10 gün içinde kuru düzeye inmiyor.
+4. Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç seçilen eşiğe bağlı; bu hücreler "belirsiz". Ana eşikteki tahmin bu hücrelerde 3 günden uzun (4–7 gün), ama kesin bir sonuç değil.
 5. İstasyonlar yağmurdan hemen sonraki kirlenme düzeyinde tutarlı biçimde ayrışıyor (Spearman 0,80). Toparlanma hızında ayrışmıyor (0,21). Bu yüzden ana sonuç istasyon düzeyinde değil, tip × yağış düzeyinde veriliyor.
 
-Sonuçlar yalnızca kış (Kasım–Mart) yağışları için geçerli. Sonuçlar bir aşım olasılığıdır; bir plaj için "güvenli" ya da "güvensiz" kararı değildir.
+Sonuçlar yalnızca kış (Kasım–Mart) yağışları için geçerli. Sonuçlar bir aşım olasılığıdır; bir plaj için "güvenli" ya da "güvensiz" kararı değildir. "Toparlanma", yağmurun eklediği riskin istasyonun kendi kuru hava düzeyine inmesi demek. Kirliliği yüksek istasyonlarda su kuru havada da sık kirli; bu istasyonlarda toparlanma, suyun temiz olduğu anlamına gelmiyor.
 
 ## 2. Giriş
 
@@ -73,7 +73,7 @@ Kuralın sınandığı çalışmalar sınırlı bölgelerde ve birkaç yıllık 
 
 Bu bulgu, yağış sonrası Enterococcus aşımının sağlık riskini yansıttığını destekliyor.
 
-**Searcy ve Boehm (2022)** iki Kaliforniya noktasının tarihsel verisiyle, plaj bakterisi aşımını üç gün önceden tahmin eden yaklaşık 400 istatistiksel ve makine öğrenmesi modeli kurdu. Modeller, bir önceki ölçümü tekrarlayan "kalıcılık" modeline ve anlık tahmin (nowcast) modeline göre ROC eğrisi altında anlamlı olarak daha büyük alan verdi.
+**Searcy ve Boehm (2023)** iki Kaliforniya noktasının tarihsel verisiyle, plaj bakterisi aşımını üç gün önceden tahmin eden yaklaşık 400 istatistiksel ve makine öğrenmesi modeli kurdu. Modeller, bir önceki ölçümü tekrarlayan "kalıcılık" modeline göre benzer duyarlılık ve özgüllük, ama daha büyük ROC eğrisi altı alan verdi. Performansları anlık tahmin (nowcast) modellerine benzerdi.
 
 ### Bu projenin farkı
 
@@ -236,8 +236,6 @@ Tipler bağımsız bir insan tarafından doğrulanmadı.
 - **Sıralama:** PR-AUC ve ROC-AUC.
 - **Aynı özgüllükte duyarlılık:** modelin, 72 saat kuralıyla aynı yanlış alarm oranında aşımların ne kadarını yakaladığı.
 
-NowCast ölçütü olarak "duyarlılık ≥0,30 ve mevcut yöntemden ≥0,10 yüksek" kullanıldı. Bu ölçütün resmî kaynağı doğrulanmadı.
-
 ### 5.6 Toparlanma günü ve eşikler
 
 **Fazla risk:** gün k'daki aşım oranı eksi kuru seviye. Ana sonuçta model kullanılmadı, ham ölçümler kullanıldı.
@@ -249,6 +247,8 @@ NowCast ölçütü olarak "duyarlılık ≥0,30 ve mevcut yöntemden ≥0,10 yü
 **Toparlanma günü:** fazla riskin ilk kez 0,02'nin altına düştüğü gün.
 - 0,02 mutlak bir eşik. Halk sağlığı ölçütleri mutlak hastalık oranıyla tanımlandığı için ana ölçü mutlak fark seçildi (EPA, 2012). Göreli ölçü, temiz plajlarda pratikte önemsiz farkları "toparlanmamış" sayıyor.
 - Duyarlılık için mutlak eşikler 0,01 ve 0,05, göreli eşikler (oran) 1,1, 1,25 ve 1,5 denendi.
+
+**Toparlanma güvenli demek değil.** Toparlanma, yağmurun eklediği riskin istasyonun kendi kuru hava düzeyine inmesidir. Kuru düzey istasyondan istasyona çok farklı: kirliliği yüksek istasyonlarda kış kuru günlerindeki aşım oranı %7'nin üstünde; sürekli kirli kümenin medyanı 0,559. Böyle bir istasyon 3. günde "toparlanmış" olabilir, ama suyu kuru havada da sık sık sınırı aşıyor. Bu yüzden toparlanma günü her zaman kirlilik seviyesiyle birlikte okunmalı.
 
 **Belirsizlik:** tip içinde istasyonlar yeniden örneklendi (1000 tekrar). Bir grup, 0–10. günlerin her birinde en az 10 istasyonun ölçümü varsa "sınanabilir" sayıldı.
 
@@ -341,11 +341,11 @@ Sezon dışarıda tahminler, 29 sezon:
 
 **Basit kıyas yöntemleri.**
 - İstasyonun kendi geçmişi (kuru referans) yağmuru hiç bilmeden kuraldan iyi.
-- Yalnızca geçmiş bilgiyle çalışan hiçbir kıyas yöntemi NowCast ölçütünü karşılamıyor.
+- Ama aynı yanlış alarm oranında kıyas yöntemlerinin duyarlılığı kuralınkinden ancak biraz yüksek (bütün satırlarda en çok 0,361).
 
 **Modeller.**
 - Lojistik model ve LightGBM 29 sezonun hepsinde kuraldan düşük Brier verdi.
-- Lojistik model NowCast ölçütünü karşılıyor: bütün satırlarda duyarlılık kuraldan 0,269, yağış sonrasında 0,208 yüksek.
+- Lojistik modelin duyarlılığı, kuralla aynı yanlış alarm oranında, bütün satırlarda 0,269, yağış sonrasında 0,208 daha yüksek.
 - LightGBM 29 sezonun 28'inde lojistikten iyi, ama fark küçük.
 - Kalibrasyon iyi. Lojistik model yalnızca çok kirli günlerde riski biraz abartıyor: yağış sonrası 0,704 dediği satırlarda gerçekleşen oran 0,650.
 
@@ -393,10 +393,10 @@ Hücre: grup eğrisinin toparlanma günü [%95 istasyon bootstrap aralığı] ve
 
 *Şekil 5. Tip ve yağış senaryosuna göre medyan toparlanma günü, altı eşikte (4b modeli).*
 
-Eşikten bağımsız sonuçlar:
-- Küçük yağmurda açık plajlarda 72 saat yetiyor.
-- Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor.
-- Daha çok yağış ve sezonun ilk yağışı her eşikte süreyi uzatıyor.
+Şekil 5, ana tablodan farklı olarak 4b modelinin tahminine dayanıyor. 4b modeline göre şu sonuçlar altı eşiğin hepsinde aynı:
+- Küçük yağmurda açık plajlarda 72 saat yetiyor. Bu, ana tabloyla uyumlu.
+- Kapalı koylarda 15 mm ve üstünde 72 saat yetmiyor. Ana tabloda (ham veri) kapalı koyun 10–25 mm hücresi ise belirsiz; raporda ham veri esas alınıyor.
+- Daha çok yağış ve sezonun ilk yağışı süreyi uzatıyor.
 
 ### 6.4 İstasyon düzeyinde tekrarlanabilirlik
 
@@ -487,14 +487,15 @@ Sonuçlar, Streamlit ve Folium ile yazılmış bir karar destek prototipinde har
 
 72 saat kuralı ortalama bir plaj için kabaca doğru. Tipik istasyon 3. günde kuru düzeye dönüyor ve resmî uyarılar da son yağıştan medyanda 3 gün sonra kaldırılıyor. Ama tek tip süre iki farklı durumu gizliyor:
 - **Küçük ve orta yağmurdan sonra açık plajlar:** 72 saat yetiyor; 2,5–10 mm'de toparlanma aralığı 2–3 gün.
-- **Büyük yağmurdan sonra bütün tipler ve her yağmurdan sonra dere ağızları:** fazla risk 3. günden sonra da sürüyor. Dere ağızlarında büyük yağmurdan sonra 10 gün içinde kuru düzeye inmiyor.
+- **Büyük yağmurdan sonra bütün tipler:** 72 saat yetmiyor. Dere ağızlarında büyük yağmurdan sonra fazla risk 10 gün içinde kuru düzeye inmiyor.
+- **Küçük ve orta yağmurdan sonra dere ağızları ve kapalı koylar:** sonuç belirsiz. Ana eşikte toparlanma 4–7 gün sürüyor, ama sınıf eşiğe göre değişiyor. Bu yüzden "yetmiyor" denemez; "kesin değil, eğilim 3 günden uzun" denebilir.
 
 Model sonuçları aynı yönde. Kuralın kullanmadığı üç bilgi tahmini belirgin biçimde iyileştiriyor:
 - istasyonun kendi kirlilik geçmişi,
 - son ölçümün sonucu,
 - yağmurun miktarı.
 
-Kuralın en büyük zayıflığı, kuru günlerdeki aşımların çoğunu hiç görmemesi. Bu aşımlar kirli istasyonlarda toplanıyor.
+Kuralın en büyük zayıflığı, kuru günlerdeki aşımların çoğunu hiç görmemesi. Bu aşımlar kirli istasyonlarda toplanıyor. Toparlanma ile güvenlik arasındaki fark da buradan geliyor: 72 saat kuralı yalnızca yağmurun eklediği riski ele alıyor. Kirliliği yüksek bir plajda yağmurun etkisi 3 günde geçse bile su kuru havada da sık sık kirli.
 
 İstasyon düzeyindeki bulgu yöntemsel olarak önemli. Bir istasyonun kirlilik düzeyi ve yağmura ilk tepkisi tekrarlanıyor; geç toparlanması tekrarlanmıyor. İstasyon başına "X günde toparlanır" diye bir sonuç vermek bu yüzden veriyle desteklenmiyor. İstasyon bazında farklılaştırılmış bir bekleme süresi, eldeki ölçüm sıklığıyla güvenilir biçimde kurulamaz.
 
@@ -502,11 +503,11 @@ Kuralın en büyük zayıflığı, kuru günlerdeki aşımların çoğunu hiç g
 
 <!-- kontrol: dis kaynak -->
 
-- **UCLA IoES (2013):** sonuçlarımız bu çalışmayla en yakın uyumu gösteriyor. O çalışma da 3 gün kuralının kapalı plajlar ve drenaj etkili plajlar için yetersiz olduğunu, açık plajların ancak çok şiddetli yağışta standardı aştığını buldu. Bu proje aynı yönü eyalet ölçeğinde, 29 sezonla ve istasyon içi kuru referansla görüyor. Kapalı koylarda küçük ve orta yağmurdaki sonucu ise eşiğe bağlı buluyor.
+- **UCLA IoES (2013):** sonuçlarımız bu çalışmayla en yakın uyumu gösteriyor. O çalışma da 3 gün kuralının kapalı plajlar ve drenaj etkili plajlar için yetersiz olduğunu, açık plajların ancak çok şiddetli yağışta standardı aştığını buldu. Bu proje aynı yönü eyalet ölçeğinde, 29 sezonla ve istasyon içi kuru referansla görüyor. Dere ağızları ve kapalı koylarda küçük ve orta yağmurdaki sonucu ise eşiğe bağlı buluyor; bu hücreler belirsiz.
 - **Ackerman ve Weisberg (2003):** bu çalışmada da bakteri genellikle üç gün içinde standart altına inerken daha büyük fırtınalarda etki daha belirgindi. Yağış miktarının toparlanmayı uzatması bizim bulgumuzla uyumlu. Bir fark var: Ackerman ve Weisberg öncesindeki kuru dönemin etkisini küçük buldu. Bu projede sezonun ilk yağışı, özellikle büyük yağışta, toparlanmayı uzatıyor; ama bu veri az olduğu için bu hücreler belirsiz kaldı.
-- **Noble ve ark. (2003):** kentsel akış çıkışlarına yakın kıyılarda fırtına sonrası aşımın çok daha yaygın olduğunu gösterdi. Dere/drenaj noktalarının en yavaş toparlanan tip çıkması bununla tutarlı.
+- **Noble ve ark. (2003):** kentsel akış çıkışlarına yakın kıyılarda fırtına sonrası aşımın çok daha yaygın olduğunu gösterdi. Dere/drenaj noktalarının büyük yağmurdan sonra 10 gün içinde toparlanmaması bununla tutarlı.
 - **Arnold ve ark. (2017):** gösterge bakterilerin yağıştan sonra hastalıkla güçlü biçimde ilişkili olduğunu buldu. Bu, yağış sonrası aşım olasılığını sonuç ölçüsü olarak kullanmayı destekliyor. Aynı çalışma kuru havada da sağlık riskini gösterdi. Kuru günlerdeki aşımlar da önemsiz değil.
-- **Searcy ve Boehm (2022):** veriye dayalı modellerin kalıcılık modelini geçtiğini iki noktada gösterdi. Bu projede de modeller hem 72 saat kuralını hem son ölçüm yöntemini geçiyor ve bunu 696 istasyonda yapıyor.
+- **Searcy ve Boehm (2023):** veriye dayalı modellerin ROC eğrisi altı alanda kalıcılık modelini geçtiğini iki noktada gösterdi. Bu projede de modeller hem 72 saat kuralını hem son ölçüm yöntemini (kalıcılığın karşılığı) geçiyor, ve bunu 696 istasyonda yapıyor.
 
 <!-- kontrol: son -->
 
@@ -514,10 +515,11 @@ Kuralın en büyük zayıflığı, kuru günlerdeki aşımların çoğunu hiç g
 
 Bu öneriler aşım olasılığına dayanıyor; bir plajın güvenli ya da güvensiz olduğu anlamına gelmiyor.
 
-1. **Tip ve yağış miktarına göre farklılaştırma:** açık plajlarda küçük ve orta yağmurdan sonra 72 saat yeterli görünüyor. Büyük yağmurdan sonra, ve dere ve drenaj ağızlarında her yağmurdan sonra daha uzun bir süre ya da ölçüme dayalı bir kaldırma koşulu düşünülmeli.
+1. **Tip ve yağış miktarına göre farklılaştırma:** açık plajlarda küçük ve orta yağmurdan sonra 72 saat yeterli görünüyor. Büyük yağmurdan sonra bütün tiplerde daha uzun bir süre ya da ölçüme dayalı bir kaldırma koşulu düşünülmeli.
 2. **Geçmiş ölçümü kullanan bir tahmin:** istasyonun kirlilik geçmişini ve son ölçümünü kullanan bir model, kuru günlerdeki aşımları da kapsayan bir erken uyarı sağlayabilir. Model laboratuvar gecikmesine dayanıklı: 2 günlük gecikme kazancı az düşürüyor.
 3. **İstasyona özel bekleme süresi vermeme:** istasyon düzeyinde yalnızca kirlilik seviyesi ve tip bilgisi verilmeli. Toparlanma süresi tipin grup sonucundan alınmalı ve belirsizliğiyle birlikte sunulmalı.
-4. **Belirsiz hücrelerde ölçüm:** dere ağızları ve kapalı koylarda küçük ve orta yağmurdan sonra uyarının kaldırılması bir ölçüme bağlanabilir.
+4. **Belirsiz hücrelerde ölçüm:** dere ağızları ve kapalı koylarda küçük ve orta yağmurdan sonra eğilim 3 günden uzun ama sonuç kesin değil. Bu durumlarda uyarının kaldırılması bir ölçüme bağlanabilir.
+5. **Kirlilik seviyesini ayrıca bildirme:** toparlanma güvenli demek olmadığı için, kirliliği yüksek plajlarda yağmurdan bağımsız bir uyarı ya da bilgi notu düşünülmeli.
 
 ## 8. Sınırlılıklar
 
@@ -542,14 +544,13 @@ En önemlilerinden başlayarak:
     - Orange'daki 5.131 satır belirsiz kaldı.
     - ddPCR ölçümleri kullanılmadı.
 13. **Uyarı verisi eksik.** Uyarı kayıtları her yağışı kapsamıyor ve %33'ünde neden belirtilmemiş. Sonuçlarla karşılaştırma için uygun, "uyarı yoksa yağış yoktu" demek için değil.
-14. **NowCast ölçütünün kaynağı doğrulanmadı.**
-15. **Bu bir prototip.** Harita uygulaması kullanıcılarla sınanmadı ve resmî plaj uyarılarının yerine geçmez.
+14. **Bu bir prototip.** Harita uygulaması kullanıcılarla sınanmadı ve resmî plaj uyarılarının yerine geçmez.
 
 ## 9. Sonuç ve gelecek çalışmalar
 
 ### 9.1 Sonuç
 
-1. **Toparlanma:** tipik istasyon 3. günde kuru düzeye dönüyor, ama bu tip ve yağışa göre değişiyor. Açık plajlarda küçük ve orta yağmurdan sonra 72 saat yetiyor. Büyük yağmurdan sonra üç tipte de yetmiyor. Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç eşiğe bağlı.
+1. **Toparlanma:** tipik istasyon 3. günde kuru düzeye dönüyor, ama bu tip ve yağışa göre değişiyor. Açık plajlarda küçük ve orta yağmurdan sonra 72 saat yetiyor. Büyük yağmurdan sonra üç tipte de yetmiyor. Dere ağızlarında ve kapalı koylarda küçük ve orta yağmurdaki sonuç eşiğe bağlı (belirsiz). Toparlanma, yağmurun eklediği riskin kuru düzeye inmesi demek; kirliliği yüksek plajlarda bu, suyun temiz olduğu anlamına gelmiyor.
 2. **Tahmin:** veriye dayalı modeller 72 saat kuralından 29 sezonun hepsinde daha iyi. Aynı yanlış alarm oranında yağış sonrası aşımların %88–89'unu yakalıyorlar; kural %67'sini yakalıyor.
 3. **İstasyon düzeyi:** istasyonun kirlilik düzeyi ve yağmura ilk tepkisi tekrarlanıyor, toparlanma hızı tekrarlanmıyor. Toparlanma süresi grup düzeyinde verilmeli.
 4. **Gruplar:** veriden üç küme çıkıyor: temiz, yağmurla kirlenen ve sürekli kirli. Bu kümeler istasyon tiplerini kısmen kendiliğinden ayırıyor (Cramér's V = 0,333).
@@ -583,7 +584,7 @@ Noble, R. T., Weisberg, S. B., Leecaster, M. K., McGee, C. D., Dorsey, J. H., Va
 
 Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J. ve ark. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*, 40(8), 913–929. https://doi.org/10.1111/ecog.02881
 
-Searcy, R. T. ve Boehm, A. B. (2022). Know before you go: Data-driven beach water quality forecasting. *Environmental Science & Technology*, 57(46), 17930–17939. https://doi.org/10.1021/acs.est.2c05972 (çevrimiçi yayın 2022, sayı 2023)
+Searcy, R. T. ve Boehm, A. B. (2023). Know before you go: Data-driven beach water quality forecasting. *Environmental Science & Technology*, 57(46), 17930–17939. https://doi.org/10.1021/acs.est.2c05972
 
 UCLA Institute of the Environment and Sustainability (2013). *Los Angeles County and Orange County beach water quality: A re-evaluation of the 3-day rule.* Heal the Bay için hazırlanan lisans uygulama projesi (öğrenciler: M. Alvarado, K. Alvarez, M. Anderson, A. Arnold, S. Lomonico, J. Slater, L. Tsukayama; danışman: M. Gold). https://www.ioes.ucla.edu/project/los-angeles-county-and-orange-county-beach-water-quality-a-re-evaluation-of-the-3-day-rule
 
@@ -631,7 +632,7 @@ Metinde kullanılmayan şekiller `sekiller/` klasöründe:
 
 <!-- kontrol: dis kaynak -->
 
-Rapordaki sayılar `betikler/33_rapor_kontrol.py` ile otomatik olarak karşılaştırıldı. Sonuç [cikti/asama6/rapor_kontrol.md](../cikti/asama6/rapor_kontrol.md) dosyasında; her sayı satır numarası ve bağlamıyla listeleniyor.
+Rapordaki sayılar `betikler/33_rapor_kontrol.py` ile otomatik olarak karşılaştırıldı. Sonuç [cikti/asama6/rapor_kontrol.md](../cikti/asama6/rapor_kontrol.md) dosyasında; her sayı satır numarası ve bağlamıyla listeleniyor. Kısa teslim raporu ([teslim_raporu.md](teslim_raporu.md)) aynı betikle denetlendi (`python betikler/33_rapor_kontrol.py teslim`); sonucu [cikti/asama6/teslim_kontrol.md](../cikti/asama6/teslim_kontrol.md).
 
 **Yöntem:**
 - Rapordaki her sayı önce `cikti/` altındaki bütün çıktı dosyalarında, bulunamazsa aşama raporlarında arandı.
@@ -641,7 +642,7 @@ Rapordaki sayılar `betikler/33_rapor_kontrol.py` ile otomatik olarak karşıla�
 
 | Kontrol | Sonuç |
 |---|---|
-| Çıktı dosyalarında bulunan sayı | 548 |
+| Çıktı dosyalarında bulunan sayı | 561 |
 | Yalnızca aşama raporlarında bulunan sayı | 15 |
 | Bulunamayan sayı | 0 |
 | Uydurma sayı denemesi, 11 değer | 4–5 basamaklı ondalıklar ve büyük tam sayılardan oluşan 7 değer bulunamadı; 131.150, %71, 17 ve 0,47 rastlantıyla eşleşti |
